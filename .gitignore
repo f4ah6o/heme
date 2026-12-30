@@ -3,4 +3,5 @@ _build/
 target/
 _work/
 tests/generated_test_isolation/
+pkg.generated.mbti
 *.log
