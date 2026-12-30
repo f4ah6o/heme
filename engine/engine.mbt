@@ -166,6 +166,7 @@ pub struct Context {
   mut instruction_budget : UInt64
   mut timeout_ms : UInt64
   mut host_mod_id : UInt?
+  mut host_ctx_slot : Int?
   host_fns : Array[(HostCall) -> JsValue raise HostError]
   promises : Array[PromiseSlot]
   free_promise_slots : Array[Int]
@@ -253,6 +254,7 @@ pub fn Context::new(
     instruction_budget: config.instruction_budget,
     timeout_ms: config.timeout_ms,
     host_mod_id: None,
+    host_ctx_slot: None,
     host_fns: [],
     promises: [],
     free_promise_slots: [],
@@ -318,6 +320,7 @@ fn Context::finalize_dispose(self : Context) -> Unit {
   }
   self.free_root_slots.clear()
   self.host_fns.clear()
+  self.release_host_ctx_slot()
   self.promises.clear()
   self.free_promise_slots.clear()
   self.host_queue.clear()

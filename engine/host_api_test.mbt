@@ -299,10 +299,13 @@ test "H2 owner-thread enforcement and post-dispose / reentrant-dispose safety" {
   assert_eq(ctx.eval("10 + 20"), Number(30.0))
 
   // Reentrant dispose inside host callback unwinds cleanly without crashing
+  // and releases its host context slot once the call unwinds.
+  let active_before_reentrant = active_host_context_count()
   ctx.define_global_function("selfDispose", fn(call) {
     call.ctx.dispose()
     Undefined
   })
+  assert_eq(active_host_context_count(), active_before_reentrant + 1)
   let reentrant_disposed = try {
     ignore(ctx.eval("selfDispose()"))
     false
@@ -311,6 +314,7 @@ test "H2 owner-thread enforcement and post-dispose / reentrant-dispose safety" {
   }
   assert_true(reentrant_disposed)
   assert_true(ctx.is_disposed())
+  assert_eq(active_host_context_count(), active_before_reentrant)
 
   // Post-dispose operations fail with DisposedError
   let post_eval = try {
@@ -451,4 +455,34 @@ test "H2 outer timeout enforced across reentrant host calls and no test262 hooks
   assert_true(timed_out)
 
   ctx.dispose()
+}
+
+///|
+test "H2 host_mod dispose breaks Runtime RC cycle and recycles slots across 200 contexts" {
+  let base_active = active_host_context_count()
+  // 2 concurrent host-enabled contexts must dispatch independently without cross-talk
+  let ctx_a = Context::new()
+  let ctx_b = Context::new()
+  ctx_a.define_global_function("who", fn(_call) { String("ctx_a") })
+  ctx_b.define_global_function("who", fn(_call) { String("ctx_b") })
+  assert_eq(active_host_context_count(), base_active + 2)
+  assert_eq(ctx_a.eval("who()"), String("ctx_a"))
+  assert_eq(ctx_b.eval("who()"), String("ctx_b"))
+  ctx_a.dispose()
+  assert_eq(active_host_context_count(), base_active + 1)
+  assert_eq(ctx_b.eval("who()"), String("ctx_b"))
+  ctx_b.dispose()
+  assert_eq(active_host_context_count(), base_active)
+
+  // 200 sequential create -> register host fn -> eval -> dispose cycles must
+  // recycle slots (no unbounded registry growth and no Context->Runtime RC cycle)
+  for i = 0; i < 200; i = i + 1 {
+    let ctx = Context::new()
+    let expected = i
+    ctx.define_global_function("seq", fn(_call) { Number(expected.to_double()) })
+    assert_eq(ctx.eval("seq()"), Number(expected.to_double()))
+    ctx.dispose()
+  }
+  assert_eq(active_host_context_count(), base_active)
+  assert_true(host_context_slot_capacity() <= base_active + 4)
 }
