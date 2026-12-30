@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "blood_browser": {
+      "repo": "context-dot-dev/blood-browser",
+      "commit": "b19ecb0e0e1c3501ef0f910569a9e6e826faf8fb",
+      "corpus_dir": "pkg/engine/js"
+    },
+    "bmoon": {
+      "repo": "f4ah6o/bmoon",
+      "commit": "806e4e41d780fa4eeac73982cd0793aa14d61a6f"
+    }
+  },
+  "options": {
+    "prod_mode": true,
+    "corpus_strict": true,
+    "pkg_prefix": "f4ah6o/heme/generated",
+    "runtime_pkg": "f4ah6o/heme/runtime",
+    "emit_modules": "js.regexp.data,js.json,js.num,js.big,js.date,js.regexp,js.parse,js"
+  },
+  "toolchain": {
+    "moon": "pending-h1b-regenerate",
+    "node": "pending-h1b-regenerate"
+  },
+  "digests": {
+    "runtime": {},
+    "generated": {}
+  }
+}

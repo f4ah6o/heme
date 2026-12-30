@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify-scaffolding:
+    name: verify H1a scaffolding & 2-dir deterministic regen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Validate scripts and lockfile
+        run: |
+          set -euo pipefail
+          bash -n scripts/regenerate.sh
+          node -e "JSON.parse(require('fs').readFileSync('upstream.lock', 'utf8'))"
+
+      - name: Verify deterministic 2-empty-directory regeneration from upstream.lock
+        run: |
+          set -euo pipefail
+          ./scripts/regenerate.sh --write
+          ./scripts/regenerate.sh --verify-only
+
+      - name: Check and test regenerated runtime on native, js, wasm-gc
+        run: |
+          set -euo pipefail
+          moon version --all
+          moon check runtime --deny-warn
+          moon test runtime --target native
+          moon test runtime --target js
+          moon test runtime --target wasm-gc
