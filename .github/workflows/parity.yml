@@ -1,0 +1,256 @@
+name: parity
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upstream-391:
+    name: parity — upstream blood-browser 391 tests (isolated, native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Run upstream 391 transpiled tests in isolated directory
+        run: |
+          set -euo pipefail
+          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
+          BB_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).blood_browser_repo)")
+          BB_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).blood_browser_commit)")
+
+          git init /tmp/bmoon
+          git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
+          git -C /tmp/bmoon fetch --depth 1 origin "${BMOON_COMMIT}"
+          git -C /tmp/bmoon checkout --detach FETCH_HEAD
+
+          git init /tmp/blood-browser
+          git -C /tmp/blood-browser remote add origin "${BB_REPO}"
+          git -C /tmp/blood-browser fetch --depth 1 origin "${BB_COMMIT}"
+          git -C /tmp/blood-browser checkout --detach FETCH_HEAD
+
+          mkdir -p /tmp/heme_391/generated
+          cp -r runtime /tmp/heme_391/runtime
+          cat > /tmp/heme_391/moon.mod << 'EOF'
+          name = "f4ah6o/bmoon"
+          version = "0.1.0"
+          preferred_target = "native"
+          EOF
+
+          (cd /tmp/bmoon && \
+            BMOON_BLOOD_BROWSER_DIR=/tmp/blood-browser \
+            BMOON_CODEGEN_OUT=/tmp/heme_391/generated \
+            BMOON_MIN_EMITTED_TESTS=391 \
+            moon run src/cmd/main -- --include-tests)
+
+          cd /tmp/heme_391
+          total_passed=0
+          for d in generated/*/; do
+            if ls "${d}"*_test.mbt >/dev/null 2>&1; then
+              echo "=== Testing ${d} ==="
+              out=$(moon test "${d}" --target native --release 2>&1)
+              echo "${out}" | grep -E "Total tests:|failed" | tail -n 5
+              if echo "${out}" | grep -qE "failed: [1-9]"; then
+                echo "${out}" | tail -n 60
+                exit 1
+              fi
+              p=$(echo "${out}" | grep -oE "passed: [0-9]+" | awk '{s+=$2} END{print s+0}')
+              total_passed=$((total_passed + p))
+            fi
+          done
+          echo "Upstream 391 total passed: ${total_passed}"
+          test "${total_passed}" -ge 391
+
+  differential-240:
+    name: parity — Node 24 differential 240 (native, js, wasm-gc, wasm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Run 240-case Node 24 differential suite against f4ah6o/heme/engine
+        run: |
+          set -euo pipefail
+          HEME_DIR="$(pwd)"
+          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
+
+          git init /tmp/bmoon
+          git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
+          git -C /tmp/bmoon fetch --depth 1 origin "${BMOON_COMMIT}"
+          git -C /tmp/bmoon checkout --detach FETCH_HEAD
+
+          mkdir -p /tmp/heme_diff_ws/diff_runner
+          cat > /tmp/heme_diff_ws/moon.work << EOF
+          members = [
+            ".",
+            "${HEME_DIR}",
+          ]
+          EOF
+          cat > /tmp/heme_diff_ws/moon.mod << 'EOF'
+          name = "f4ah6o/heme_diff_runner"
+          version = "0.1.0"
+          import {
+            "f4ah6o/heme@0.1.0",
+          }
+          preferred_target = "native"
+          EOF
+          cat > /tmp/heme_diff_ws/diff_runner/moon.pkg << 'EOF'
+          import {
+            "f4ah6o/heme/engine",
+          }
+          pkgtype(kind: "executable")
+          EOF
+
+          cp /tmp/bmoon/packages/bmoon_js/diff_runner/main.mbt /tmp/heme_diff_ws/diff_runner/main.mbt
+          node -e '
+            const fs = require("fs");
+            const p = "/tmp/heme_diff_ws/diff_runner/main.mbt";
+            let s = fs.readFileSync(p, "utf8");
+            s = s.replace("DisposedError => \"DisposedError\"", "DisposedError => \"DisposedError\"\n    OwnerThreadError => \"OwnerThreadError\"");
+            fs.writeFileSync(p, s);
+          '
+
+          (cd /tmp/bmoon && node scripts/gen_diff_corpus.mjs tests/differential/corpus.json /tmp/heme_diff_ws/diff_runner/corpus_gen.mbt)
+          mkdir -p /tmp/diff_out
+          node /tmp/bmoon/scripts/run_node_ref.mjs /tmp/bmoon/tests/differential/corpus.json /tmp/diff_out/node24.jsonl
+
+          cd /tmp/heme_diff_ws
+          for target in native js wasm-gc wasm; do
+            echo "=== Running differential runner on ${target} ==="
+            moon run diff_runner --target "${target}" --release > "/tmp/diff_out/heme_${target}.jsonl"
+            wc -l "/tmp/diff_out/heme_${target}.jsonl"
+          done
+
+          node /tmp/bmoon/scripts/compare_differential.mjs \
+            --node /tmp/diff_out/node24.jsonl \
+            --native /tmp/diff_out/heme_native.jsonl \
+            --js /tmp/diff_out/heme_js.jsonl \
+            --wasm-gc /tmp/diff_out/heme_wasm-gc.jsonl \
+            --wasm /tmp/diff_out/heme_wasm.jsonl \
+            --known-diffs /tmp/bmoon/tests/differential/known_diffs.json \
+            --out /tmp/diff_out/report.json
+          cat /tmp/diff_out/report.json
+
+      - name: Upload differential report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heme-differential-240-report
+          path: /tmp/diff_out/report.json
+
+  test262-47995:
+    name: parity — Test262 47,995 case-ID verification (native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Build isolated test-only CLI against f4ah6o/heme/engine and run Test262 47,995
+        run: |
+          set -euo pipefail
+          HEME_DIR="$(pwd)"
+          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
+
+          git init /tmp/bmoon
+          git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
+          git -C /tmp/bmoon fetch --depth 1 origin "${BMOON_COMMIT}"
+          git -C /tmp/bmoon checkout --detach FETCH_HEAD
+
+          mkdir -p /tmp/heme_cli_ws/cli
+          cat > /tmp/heme_cli_ws/moon.work << EOF
+          members = [
+            ".",
+            "${HEME_DIR}",
+          ]
+          EOF
+          cat > /tmp/heme_cli_ws/moon.mod << 'EOF'
+          name = "f4ah6o/heme_test262_cli"
+          version = "0.1.0"
+          import {
+            "f4ah6o/heme@0.1.0",
+          }
+          preferred_target = "native"
+          EOF
+          cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/host_native.mbt /tmp/heme_cli_ws/cli/
+          cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/host_stubs.c /tmp/heme_cli_ws/cli/
+          cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/main.mbt /tmp/heme_cli_ws/cli/
+          cat > /tmp/heme_cli_ws/cli/moon.pkg << 'EOF'
+          import {
+            "f4ah6o/heme/engine",
+          }
+          pkgtype(kind: "executable")
+          supported_targets = "native"
+          options(
+            "native-stub": [ "host_stubs.c" ],
+          )
+          EOF
+          node -e '
+            const fs = require("fs");
+            const p = "/tmp/heme_cli_ws/cli/main.mbt";
+            let s = fs.readFileSync(p, "utf8");
+            s = s.replace("DisposedError => \"DisposedError\"", "DisposedError => \"DisposedError\"\n    OwnerThreadError => \"OwnerThreadError\"");
+            s = s.replace("DisposedError => 7", "DisposedError => 7\n    OwnerThreadError => 8");
+            fs.writeFileSync(p, s);
+          '
+
+          (cd /tmp/heme_cli_ws && moon build cli --target native --release)
+          BIN="/tmp/heme_cli_ws/_build/native/release/build/cli/cli.exe"
+          test -x "${BIN}"
+
+          # Negative check: production engine without --test262 exposes NO $262 hook
+          "${BIN}" -e 'typeof $262' | grep -qx '"undefined"'
+          # Positive check: --test262 hook only enabled in test CLI
+          "${BIN}" --test262 -e 'typeof $262.evalScript + ":" + typeof print' | grep -qx '"function:function"'
+
+          TEST262_COMMIT=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/bmoon/docs/test262/config.json","utf8")).test262_commit)')
+          TEST262_REPO=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/bmoon/docs/test262/config.json","utf8")).test262_repo)')
+          git init /tmp/test262
+          git -C /tmp/test262 remote add origin "${TEST262_REPO}"
+          git -C /tmp/test262 fetch --depth 1 origin "${TEST262_COMMIT}"
+          git -C /tmp/test262 checkout --detach FETCH_HEAD
+
+          mkdir -p /tmp/test262-out
+          node /tmp/bmoon/scripts/run_test262.mjs \
+            --config /tmp/bmoon/docs/test262/config.json \
+            --test262-dir /tmp/test262 \
+            --bin "${BIN}" \
+            --out /tmp/test262-out/summary.json \
+            --jsonl /tmp/test262-out/results.jsonl
+
+          cat /tmp/test262-out/summary.json
+          node /tmp/bmoon/scripts/check_test262_ratchet.mjs /tmp/test262-out/summary.json /tmp/bmoon/docs/test262/baseline.json
+
+      - name: Upload Test262 report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heme-test262-47995-report
+          path: |
+            /tmp/test262-out/summary.json
+            /tmp/test262-out/results.jsonl

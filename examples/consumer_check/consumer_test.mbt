@@ -95,3 +95,30 @@ test "clean external consumer uses f4ah6o/heme/engine for eval, functions, excep
   assert_true(disposed_err)
   ctx_b.dispose()
 }
+
+///|
+test "clean external consumer uses H2 host functions and async Promise owner queue" {
+  let ctx = @engine.Context::new()
+  assert_eq(ctx.eval("typeof $262"), @engine.JsValue::String("undefined"))
+
+  let p_ref : Ref[@engine.DeferredPromise?] = { val: None }
+  ctx.define_global_function("hostFetch", arity=1, fn(call) {
+    let p = call.ctx.new_promise() catch {
+      @engine.EngineError(e) => raise @engine.HostError::EngineFailure(e)
+    }
+    p_ref.val = Some(p)
+    @engine.JsValue::Object(p.promise_handle())
+  })
+
+  ignore(ctx.eval_and_drain("var fetched = null; hostFetch('ok').then(v => { fetched = v; });"))
+  let p = match p_ref.val {
+    Some(dp) => dp
+    None => abort("expected DeferredPromise")
+  }
+  assert_eq(ctx.enqueue_resolve(p, @engine.JsValue::String("payload-ok")), true)
+  assert_eq(ctx.enqueue_resolve(p, @engine.JsValue::String("ignored")), false)
+  assert_eq(ctx.drain_host_queue(), 1)
+  assert_eq(ctx.eval("fetched"), @engine.JsValue::String("payload-ok"))
+  ctx.release_promise(p)
+  ctx.dispose()
+}

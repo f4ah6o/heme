@@ -7,7 +7,7 @@
 
 ///|
 pub fn engine_version() -> String {
-  "0.1.0-h1"
+  "0.1.0-h2"
 }
 
 ///|
@@ -50,6 +50,7 @@ pub(all) enum JsErrorKind {
   TimeoutError
   HeapLimitError
   DisposedError
+  OwnerThreadError
   RuntimeError
 }
 
@@ -153,7 +154,10 @@ struct RootSlot {
 pub struct Context {
   id : Int
   rt : @js.Runtime
+  owner_token : UInt64
   mut disposed : Bool
+  mut dispose_pending : Bool
+  mut in_call_depth : Int
   roots : Array[RootSlot]
   free_root_slots : Array[Int]
   console_entries : Array[ConsoleEntry]
@@ -161,6 +165,11 @@ pub struct Context {
   mut heap_limit_bytes : UInt64
   mut instruction_budget : UInt64
   mut timeout_ms : UInt64
+  mut host_mod_id : UInt?
+  host_fns : Array[(HostCall) -> JsValue raise HostError]
+  promises : Array[PromiseSlot]
+  free_promise_slots : Array[Int]
+  host_queue : Array[PendingSettlement]
 }
 
 ///|
@@ -232,7 +241,10 @@ pub fn Context::new(
   let ctx : Context = {
     id,
     rt,
+    owner_token: current_owner_token(),
     disposed: false,
+    dispose_pending: false,
+    in_call_depth: 0,
     roots: [],
     free_root_slots: [],
     console_entries: entries,
@@ -240,6 +252,11 @@ pub fn Context::new(
     heap_limit_bytes: config.heap_limit_bytes,
     instruction_budget: config.instruction_budget,
     timeout_ms: config.timeout_ms,
+    host_mod_id: None,
+    host_fns: [],
+    promises: [],
+    free_promise_slots: [],
+    host_queue: [],
   }
   if config.enable_console {
     console_sinks[id] = fn(level, message) {
@@ -287,10 +304,7 @@ pub fn Context::is_disposed(self : Context) -> Bool {
 }
 
 ///|
-pub fn Context::dispose(self : Context) -> Unit {
-  if self.disposed {
-    return
-  }
+fn Context::finalize_dispose(self : Context) -> Unit {
   for i = 0; i < self.roots.length(); i = i + 1 {
     let slot = self.roots[i]
     match slot.root {
@@ -303,10 +317,27 @@ pub fn Context::dispose(self : Context) -> Unit {
     }
   }
   self.free_root_slots.clear()
+  self.host_fns.clear()
+  self.promises.clear()
+  self.free_promise_slots.clear()
+  self.host_queue.clear()
   console_sinks.remove(self.id)
   self.on_console = None
   self.rt.close()
+  self.dispose_pending = false
+}
+
+///|
+pub fn Context::dispose(self : Context) -> Unit {
+  if self.disposed || current_owner_token() != self.owner_token {
+    return
+  }
   self.disposed = true
+  if self.in_call_depth > 0 {
+    self.dispose_pending = true
+    return
+  }
+  self.finalize_dispose()
 }
 
 ///|
@@ -366,6 +397,21 @@ pub fn Context::collect_garbage(self : Context) -> Unit {
 }
 
 ///|
+fn Context::ensure_owner_thread(self : Context) -> Unit raise EngineError {
+  if current_owner_token() != self.owner_token {
+    raise EngineError({
+      kind: OwnerThreadError,
+      name: "OwnerThreadError",
+      message: "JavaScript context accessed from non-owner thread",
+      filename: "<context>",
+      line: 0,
+      column: 0,
+      stack: "",
+    })
+  }
+}
+
+///|
 fn Context::ensure_alive(self : Context) -> Unit raise EngineError {
   if self.disposed {
     raise EngineError({
@@ -378,6 +424,7 @@ fn Context::ensure_alive(self : Context) -> Unit raise EngineError {
       stack: "",
     })
   }
+  self.ensure_owner_thread()
 }
 
 ///|
@@ -734,14 +781,34 @@ pub fn Context::eval(
   filename? : String = "<eval>",
 ) -> JsValue raise EngineError {
   self.ensure_alive()
-  let guard_state = self.begin_limits()
+  let outermost = self.in_call_depth == 0
+  let guard_state = if outermost {
+    Some(self.begin_limits())
+  } else {
+    None
+  }
+  self.in_call_depth = self.in_call_depth + 1
   try {
     let v = self.eval_armed(source, filename)
-    end_limits(guard_state)
+    self.in_call_depth = self.in_call_depth - 1
+    match guard_state {
+      Some(gs) => end_limits(gs)
+      None => ()
+    }
+    if self.in_call_depth == 0 && self.dispose_pending {
+      self.finalize_dispose()
+    }
     v
   } catch {
     EngineError(e) => {
-      end_limits(guard_state)
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
       raise EngineError(e)
     }
   }
@@ -750,13 +817,33 @@ pub fn Context::eval(
 ///|
 pub fn Context::drain_microtasks(self : Context) -> Unit raise EngineError {
   self.ensure_alive()
-  let guard_state = self.begin_limits()
+  let outermost = self.in_call_depth == 0
+  let guard_state = if outermost {
+    Some(self.begin_limits())
+  } else {
+    None
+  }
+  self.in_call_depth = self.in_call_depth + 1
   try {
     self.drain_microtasks_armed()
-    end_limits(guard_state)
+    self.in_call_depth = self.in_call_depth - 1
+    match guard_state {
+      Some(gs) => end_limits(gs)
+      None => ()
+    }
+    if self.in_call_depth == 0 && self.dispose_pending {
+      self.finalize_dispose()
+    }
   } catch {
     EngineError(e) => {
-      end_limits(guard_state)
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
       raise EngineError(e)
     }
   }
@@ -769,15 +856,37 @@ pub fn Context::eval_and_drain(
   filename? : String = "<eval>",
 ) -> JsValue raise EngineError {
   self.ensure_alive()
-  let guard_state = self.begin_limits()
+  let outermost = self.in_call_depth == 0
+  let guard_state = if outermost {
+    Some(self.begin_limits())
+  } else {
+    None
+  }
+  self.in_call_depth = self.in_call_depth + 1
   try {
     let v = self.eval_armed(source, filename)
-    self.drain_microtasks_armed()
-    end_limits(guard_state)
+    if !self.disposed {
+      self.drain_microtasks_armed()
+    }
+    self.in_call_depth = self.in_call_depth - 1
+    match guard_state {
+      Some(gs) => end_limits(gs)
+      None => ()
+    }
+    if self.in_call_depth == 0 && self.dispose_pending {
+      self.finalize_dispose()
+    }
     v
   } catch {
     EngineError(e) => {
-      end_limits(guard_state)
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
       raise EngineError(e)
     }
   }
@@ -825,24 +934,62 @@ pub fn Context::call_function(
 ) -> JsValue raise EngineError {
   self.ensure_alive()
   let f_raw = self.resolve_handle(func)
+  if !self.rt.is_callable(f_raw) {
+    raise EngineError({
+      kind: TypeError,
+      name: "TypeError",
+      message: "JsHandle is not callable",
+      filename: "<call>",
+      line: 0,
+      column: 0,
+      stack: "",
+    })
+  }
   let this_raw = self.to_raw(this_arg)
   let raw_args : Array[@js.Value] = []
   for a in args {
     raw_args.push(self.to_raw(a))
   }
-  let guard_state = self.begin_limits()
+  let outermost = self.in_call_depth == 0
+  let guard_state = if outermost {
+    Some(self.begin_limits())
+  } else {
+    None
+  }
+  self.in_call_depth = self.in_call_depth + 1
   try {
     let res = self.rt.call(f_raw, this_raw, raw_args)
     let out = self.from_raw(res)
-    end_limits(guard_state)
+    self.in_call_depth = self.in_call_depth - 1
+    match guard_state {
+      Some(gs) => end_limits(gs)
+      None => ()
+    }
+    if self.in_call_depth == 0 && self.dispose_pending {
+      self.finalize_dispose()
+    }
     out
   } catch {
     @js.Throw(v~) => {
-      end_limits(guard_state)
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
       raise EngineError(self.extract_error(v, "<call>"))
     }
     err => {
-      end_limits(guard_state)
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
       raise EngineError(unexpected_error(err, "<call>"))
     }
   }
