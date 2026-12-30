@@ -5,14 +5,19 @@ test "H2 host function registration: receiver, args, return, and JS exception pr
   // 1. Receiver (`this_arg`) + arguments + return value
   let method_fn = ctx.new_function("scaleAndTag", arity=2, fn(call) {
     let prefix = match call.this_arg {
-      Object(h) =>
-        match call.ctx.get_property(h, "tag") {
+      Object(h) => {
+        let prop = call.ctx.get_property(h, "tag") catch {
+          EngineError(e) => raise HostError::EngineFailure(e)
+        }
+        match prop {
           String(s) => s
-          other => {
-            call.ctx.release_value_if_handle(other)
+          Object(ph) | Array(ph) | Function(ph) | Symbol(ph) | Exception(ph) => {
+            call.ctx.release_handle(ph)
             "none"
           }
+          _ => "none"
         }
+      }
       _ => "unbound"
     }
     let a = match call.args.get(0) {
@@ -143,7 +148,7 @@ test "H2 invalid/foreign/stale JsHandle and non-function call rejection" {
 
   // Fabricated out-of-range handle rejected
   let bogus : JsHandle = {
-    context_id: ctx_a.id,
+    context_id: obj_a.context_id,
     id: 99999,
     generation: 1,
     kind: Object,

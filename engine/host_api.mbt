@@ -50,7 +50,7 @@ pub fn Context::retain_handle(
 
 ///|
 #derive(Eq, Debug)
-pub suberror HostError {
+pub(all) suberror HostError {
   ThrowError(JsErrorKind, String)
   ThrowValue(JsValue)
   EngineFailure(JsError)
