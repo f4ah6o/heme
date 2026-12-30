@@ -329,7 +329,7 @@ fn Context::finalize_dispose(self : Context) -> Unit {
 
 ///|
 pub fn Context::dispose(self : Context) -> Unit {
-  if self.disposed {
+  if self.disposed || current_owner_token() != self.owner_token {
     return
   }
   self.disposed = true
@@ -865,7 +865,9 @@ pub fn Context::eval_and_drain(
   self.in_call_depth = self.in_call_depth + 1
   try {
     let v = self.eval_armed(source, filename)
-    self.drain_microtasks_armed()
+    if !self.disposed {
+      self.drain_microtasks_armed()
+    }
     self.in_call_depth = self.in_call_depth - 1
     match guard_state {
       Some(gs) => end_limits(gs)

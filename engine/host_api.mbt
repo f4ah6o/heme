@@ -455,10 +455,13 @@ pub fn Context::is_promise_settled(
 pub fn Context::drain_host_queue(self : Context) -> Int raise EngineError {
   self.ensure_alive()
   let mut settled_count = 0
-  while self.host_queue.length() > 0 {
+  while !self.disposed && self.host_queue.length() > 0 {
     let batch = self.host_queue.copy()
     self.host_queue.clear()
     for item in batch {
+      if self.disposed {
+        break
+      }
       if item.promise_id < 0 || item.promise_id >= self.promises.length() {
         continue
       }
@@ -481,7 +484,9 @@ pub fn Context::drain_host_queue(self : Context) -> Int raise EngineError {
         None => ()
       }
     }
-    self.drain_microtasks()
+    if !self.disposed {
+      self.drain_microtasks()
+    }
   }
   settled_count
 }
