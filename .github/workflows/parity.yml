@@ -22,10 +22,10 @@ jobs:
       - name: Run upstream 391 transpiled tests in isolated directory
         run: |
           set -euo pipefail
-          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
-          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
-          BB_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).blood_browser_repo)")
-          BB_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).blood_browser_commit)")
+          BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
+          BB_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.blood_browser.repo + '.git')")
+          BB_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.blood_browser.commit)")
 
           git init /tmp/bmoon
           git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
@@ -40,34 +40,35 @@ jobs:
           mkdir -p /tmp/heme_391/generated
           cp -r runtime /tmp/heme_391/runtime
           cat > /tmp/heme_391/moon.mod << 'EOF'
-          name = "f4ah6o/bmoon"
+          name = "f4ah6o/heme"
           version = "0.1.0"
           preferred_target = "native"
           EOF
 
           (cd /tmp/bmoon && \
-            BMOON_BLOOD_BROWSER_DIR=/tmp/blood-browser \
-            BMOON_CODEGEN_OUT=/tmp/heme_391/generated \
+            BMOON_CORPUS_DIR=/tmp/blood-browser/pkg/engine/js \
+            BMOON_VFS_ROOT=/tmp/blood-browser \
+            BMOON_CORPUS_STRICT=1 \
+            BMOON_MAX_SKIPPED_TESTS=0 \
             BMOON_MIN_EMITTED_TESTS=391 \
-            moon run src/cmd/main -- --include-tests)
+            BMOON_OUT_DIR=/tmp/heme_391/generated \
+            BMOON_PKG_PREFIX=f4ah6o/heme/generated \
+            BMOON_RUNTIME_PKG=f4ah6o/heme/runtime \
+            BMOON_EMIT_MODULES=js.regexp.data,js.json,js.num,js.big,js.date,js.regexp,js.parse,js \
+            moon run tools/corpus_check --target js | tee /tmp/corpus_check_391.log)
 
           cd /tmp/heme_391
-          total_passed=0
-          for d in generated/*/; do
-            if ls "${d}"*_test.mbt >/dev/null 2>&1; then
-              echo "=== Testing ${d} ==="
-              out=$(moon test "${d}" --target native --release 2>&1)
-              echo "${out}" | grep -E "Total tests:|failed" | tail -n 5
-              if echo "${out}" | grep -qE "failed: [1-9]"; then
-                echo "${out}" | tail -n 60
-                exit 1
-              fi
-              p=$(echo "${out}" | grep -oE "passed: [0-9]+" | awk '{s+=$2} END{print s+0}')
-              total_passed=$((total_passed + p))
-            fi
+          : > /tmp/heme_391_all.log
+          for pkg in js_json js_num js_big js_date js_regexp js_parse js; do
+            echo "=== Testing generated/${pkg} ==="
+            moon test "generated/${pkg}" --target native --release 2>&1 | tee -a /tmp/heme_391_all.log | grep -E "Total tests:|failed" | tail -n 5
           done
-          echo "Upstream 391 total passed: ${total_passed}"
-          test "${total_passed}" -ge 391
+          EXECUTED=$(grep -E '^Total tests:' /tmp/heme_391_all.log | awk '{gsub(/[^0-9]/, "", $3); s+=$3} END {print s+0}')
+          PASSED=$(grep -E '^Total tests:' /tmp/heme_391_all.log | awk '{gsub(/[^0-9]/, "", $5); s+=$5} END {print s+0}')
+          FAILED=$(grep -E '^Total tests:' /tmp/heme_391_all.log | awk '{gsub(/[^0-9]/, "", $7); s+=$7} END {print s+0}')
+          echo "UPSTREAM_391_SUMMARY executed=${EXECUTED} passed=${PASSED} failed=${FAILED}"
+          test "${FAILED}" -eq 0
+          test "${PASSED}" -ge 391
 
   differential-240:
     name: parity — Node 24 differential 240 (native, js, wasm-gc, wasm)
@@ -88,8 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           HEME_DIR="$(pwd)"
-          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
-          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
+          BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
 
           git init /tmp/bmoon
           git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
@@ -127,33 +128,31 @@ jobs:
             fs.writeFileSync(p, s);
           '
 
-          (cd /tmp/bmoon && node scripts/gen_diff_corpus.mjs tests/differential/corpus.json /tmp/heme_diff_ws/diff_runner/corpus_gen.mbt)
+          (cd /tmp/bmoon && node scripts/gen_diff_corpus.mjs tests/differential/corpus.json /tmp/heme_diff_ws/diff_runner/cases_gen.mbt)
           mkdir -p /tmp/diff_out
           node /tmp/bmoon/scripts/run_node_ref.mjs /tmp/bmoon/tests/differential/corpus.json /tmp/diff_out/node24.jsonl
 
           cd /tmp/heme_diff_ws
           for target in native js wasm-gc wasm; do
             echo "=== Running differential runner on ${target} ==="
-            moon run diff_runner --target "${target}" --release > "/tmp/diff_out/heme_${target}.jsonl"
-            wc -l "/tmp/diff_out/heme_${target}.jsonl"
+            moon run diff_runner --target "${target}" --release > "/tmp/diff_out/heme_${target}.jsonl" 2> "/tmp/diff_out/heme_${target}.err"
+            echo "${target} lines=$(wc -l < "/tmp/diff_out/heme_${target}.jsonl")"
           done
 
           node /tmp/bmoon/scripts/compare_differential.mjs \
             --node /tmp/diff_out/node24.jsonl \
             --native /tmp/diff_out/heme_native.jsonl \
             --js /tmp/diff_out/heme_js.jsonl \
-            --wasm-gc /tmp/diff_out/heme_wasm-gc.jsonl \
+            --wasmgc /tmp/diff_out/heme_wasm-gc.jsonl \
             --wasm /tmp/diff_out/heme_wasm.jsonl \
-            --known-diffs /tmp/bmoon/tests/differential/known_diffs.json \
-            --out /tmp/diff_out/report.json
-          cat /tmp/diff_out/report.json
+            --known /tmp/bmoon/tests/differential/known_diffs.json | tee /tmp/diff_out/report.txt
 
       - name: Upload differential report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: heme-differential-240-report
-          path: /tmp/diff_out/report.json
+          path: /tmp/diff_out/report.txt
 
   test262-47995:
     name: parity — Test262 47,995 case-ID verification (native)
@@ -174,8 +173,8 @@ jobs:
         run: |
           set -euo pipefail
           HEME_DIR="$(pwd)"
-          BMOON_REPO=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_repo)")
-          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).bmoon_commit)")
+          BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
+          BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
 
           git init /tmp/bmoon
           git -C /tmp/bmoon remote add origin "${BMOON_REPO}"
@@ -220,7 +219,7 @@ jobs:
           '
 
           (cd /tmp/heme_cli_ws && moon build cli --target native --release)
-          BIN="/tmp/heme_cli_ws/_build/native/release/build/cli/cli.exe"
+          BIN=$(find /tmp/heme_cli_ws/_build/native/release/build -maxdepth 5 -type f \( -name 'cli.exe' -o -name 'cli' \) | head -n 1)
           test -x "${BIN}"
 
           # Negative check: production engine without --test262 exposes NO $262 hook
@@ -239,7 +238,7 @@ jobs:
           node /tmp/bmoon/scripts/run_test262.mjs \
             --config /tmp/bmoon/docs/test262/config.json \
             --test262-dir /tmp/test262 \
-            --bin "${BIN}" \
+            --cli-bin "${BIN}" \
             --out /tmp/test262-out/summary.json \
             --jsonl /tmp/test262-out/results.jsonl
 
