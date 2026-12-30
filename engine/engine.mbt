@@ -229,12 +229,12 @@ fn console_mod(rt : @js.Runtime, id : UInt, base : UInt, argc : UInt) -> Bool {
 }
 
 ///|
-pub fn Context::new(
-  config? : EngineConfig = EngineConfig::default(),
+fn Context::new_with_runtime(
+  rt : @js.Runtime,
+  config : EngineConfig,
 ) -> Context {
   let id = next_context_id.val
   next_context_id.val = id + 1
-  let rt = @js.Runtime::with_host(@runtime.WebHost::offline())
   if config.heap_limit_bytes > 0UL {
     rt.set_heap_limit(config.heap_limit_bytes)
   }
@@ -298,6 +298,28 @@ pub fn Context::new(
     ctx.rt.define_global("console", console_obj)
   }
   ctx
+}
+
+///|
+/// Create a new isolated JavaScript `Context` by cloning a pre-initialized
+/// bootstrap `@js.Runtime` template (skipping repeated builtin installation
+/// while deep-copying all mutable runtime state for strict isolation).
+pub fn Context::new(
+  config? : EngineConfig = EngineConfig::default(),
+) -> Context {
+  Context::new_with_runtime(clone_from_bootstrap_template(), config)
+}
+
+///|
+/// Create a new isolated JavaScript `Context` from scratch without using the
+/// bootstrap template snapshot (useful for cold-baseline benchmarking).
+pub fn Context::new_cold(
+  config? : EngineConfig = EngineConfig::default(),
+) -> Context {
+  Context::new_with_runtime(
+    @js.Runtime::with_host(@runtime.WebHost::offline()),
+    config,
+  )
 }
 
 ///|
