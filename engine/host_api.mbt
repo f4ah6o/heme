@@ -194,17 +194,102 @@ fn Context::dispatch_host_fn(
 }
 
 ///|
-fn Context::ensure_host_mod(self : Context) -> UInt {
-  match self.host_mod_id {
-    Some(m) => m
-    None => {
-      let m = self.rt.add_mod({
-        f: fn(rt, id, base, argc) {
-          self.dispatch_host_fn(rt, id, base, argc)
-        },
-      })
+let host_ctx_slots : Array[Context?] = []
+
+///|
+let free_host_ctx_slots : Array[Int] = []
+
+///|
+/// Number of live `Context` instances currently registered for host function
+/// dispatch (drops to 0 once disposed).
+pub fn active_host_context_count() -> Int {
+  let mut n = 0
+  for slot in host_ctx_slots {
+    if slot is Some(_) {
+      n = n + 1
+    }
+  }
+  n
+}
+
+///|
+/// High-water slot capacity of the global host-function context registry.
+pub fn host_context_slot_capacity() -> Int {
+  host_ctx_slots.length()
+}
+
+///|
+/// Top-level non-capturing dispatch shim for `@js.Runtime::add_mod`.
+/// Avoids a MoonBit native RC cycle (`Context -> Runtime -> mods -> Context`)
+/// so disposing and dropping a `Context` immediately frees the entire JS heap.
+fn host_fn_mod(
+  rt : @js.Runtime,
+  id : UInt,
+  base : UInt,
+  argc : UInt,
+) -> Bool {
+  let slot_id = (id >> 16).reinterpret_as_int()
+  let fn_idx = id & 0xFFFFU
+  if slot_id < 0 || slot_id >= host_ctx_slots.length() {
+    return rt.threw(
+      rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+    )
+  }
+  match host_ctx_slots[slot_id] {
+    Some(ctx) => ctx.dispatch_host_fn(rt, fn_idx, base, argc)
+    None =>
+      rt.threw(
+        rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+      )
+  }
+}
+
+///|
+fn Context::release_host_ctx_slot(self : Context) -> Unit {
+  match self.host_ctx_slot {
+    Some(slot_id) => {
+      if slot_id >= 0 && slot_id < host_ctx_slots.length() {
+        host_ctx_slots[slot_id] = None
+        free_host_ctx_slots.push(slot_id)
+      }
+      self.host_ctx_slot = None
+      self.host_mod_id = None
+    }
+    None => ()
+  }
+}
+
+///|
+fn Context::ensure_host_mod(self : Context) -> (UInt, Int) raise EngineError {
+  match (self.host_mod_id, self.host_ctx_slot) {
+    (Some(m), Some(slot_id)) => (m, slot_id)
+    _ => {
+      let slot_id = match free_host_ctx_slots.pop() {
+        Some(id) => {
+          host_ctx_slots[id] = Some(self)
+          id
+        }
+        None => {
+          let id = host_ctx_slots.length()
+          if id >= 65536 {
+            raise EngineError({
+              kind: RangeError,
+              name: "RangeError",
+              message: "Concurrent host-enabled Context limit exceeded (max 65536)",
+              filename: "<host>",
+              line: 0,
+              column: 0,
+              stack: "",
+            })
+          }
+          host_ctx_slots.push(Some(self))
+          id
+        }
+      }
+      let m = self.rt.add_mod({ f: host_fn_mod })
+      self.host_ctx_slot = Some(slot_id)
       self.host_mod_id = Some(m)
-      m
+      (m, slot_id)
     }
   }
 }
@@ -236,15 +321,12 @@ pub fn Context::new_function(
       stack: "",
     })
   }
-  let m = self.ensure_host_mod()
+  let (m, slot_id) = self.ensure_host_mod()
   self.host_fns.push(callback)
   let safe_arity = if arity < 0 { 0U } else { arity.reinterpret_as_uint() }
-  let raw_fn = self.rt.new_native(
-    m,
-    idx.reinterpret_as_uint(),
-    name,
-    safe_arity,
-  )
+  let packed_id = (slot_id.reinterpret_as_uint() << 16) |
+    idx.reinterpret_as_uint()
+  let raw_fn = self.rt.new_native(m, packed_id, name, safe_arity)
   self.root_handle(raw_fn, JsHandleKind::Function)
 }
 
