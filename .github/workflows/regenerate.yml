@@ -1,0 +1,58 @@
+name: Regenerate heme from upstream.lock
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Working branch (must start with gemini/) to commit regenerated runtime/ and generated/"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    name: regenerate and push to gemini/* branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate target branch prefix
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET_BRANCH" != gemini/* ]] || [[ "$TARGET_BRANCH" == *..* ]] || [[ ! "$TARGET_BRANCH" =~ ^gemini/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || ! git check-ref-format --branch "$TARGET_BRANCH" >/dev/null 2>&1; then
+            echo "ERROR: target_branch must be a valid git branch under gemini/ without '..' (got: $TARGET_BRANCH)" >&2
+            exit 2
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Run deterministic regeneration (--write)
+        run: ./scripts/regenerate.sh --write
+
+      - name: Commit and push regenerated artifacts
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runtime generated upstream.lock
+          if git diff --cached --quiet; then
+            echo "No regeneration changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(regen): regenerate runtime and generated packages from upstream.lock"
+          git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
