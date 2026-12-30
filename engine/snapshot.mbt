@@ -114,6 +114,19 @@ fn Context::eval_compiled_armed(
   script : CompiledScript,
   filename : String,
 ) -> JsValue raise EngineError {
+  if self.rt.heap_limit > 0UL &&
+    script.program.source.length().to_uint64() > self.rt.heap_limit {
+    self.rt.terminated = true
+    raise EngineError({
+      kind: HeapLimitError,
+      name: "RangeError",
+      message: "JavaScript source exceeds heap limit",
+      filename,
+      line: 0,
+      column: 0,
+      stack: "",
+    })
+  }
   // Construct a fresh `Program` struct shell sharing the immutable AST arrays
   // with `spans: []` so neither `discard_body` (on uncaught throw) nor
   // `@js_parse.shed` (under GC pressure) can ever mutate `script.program`.

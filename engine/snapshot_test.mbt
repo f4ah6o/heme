@@ -37,11 +37,11 @@ test "E5 bootstrap template cloning preserves strict cross-context isolation" {
   // Mutating console in ctx_a does not affect ctx_b or ctx_c
   ignore(ctx_a.eval("console.log('only-a')"))
   ignore(ctx_b.eval("console.log('only-b')"))
-  assert_eq(ctx_a.console_entries().length(), 1)
-  assert_eq(ctx_a.console_entries()[0].message, "only-a")
-  assert_eq(ctx_b.console_entries().length(), 1)
-  assert_eq(ctx_b.console_entries()[0].message, "only-b")
-  assert_eq(ctx_c.console_entries().length(), 0)
+  assert_eq(ctx_a.console_entries.length(), 1)
+  assert_eq(ctx_a.console_entries[0].message, "only-a")
+  assert_eq(ctx_b.console_entries.length(), 1)
+  assert_eq(ctx_b.console_entries[0].message, "only-b")
+  assert_eq(ctx_c.console_entries.length(), 0)
 
   ctx_a.dispose()
   ctx_b.dispose()
