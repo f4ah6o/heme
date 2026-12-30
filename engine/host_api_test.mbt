@@ -299,10 +299,13 @@ test "H2 owner-thread enforcement and post-dispose / reentrant-dispose safety" {
   assert_eq(ctx.eval("10 + 20"), Number(30.0))
 
   // Reentrant dispose inside host callback unwinds cleanly without crashing
+  // and releases its host context slot once the call unwinds.
+  let active_before_reentrant = active_host_context_count()
   ctx.define_global_function("selfDispose", fn(call) {
     call.ctx.dispose()
     Undefined
   })
+  assert_eq(active_host_context_count(), active_before_reentrant + 1)
   let reentrant_disposed = try {
     ignore(ctx.eval("selfDispose()"))
     false
@@ -311,6 +314,7 @@ test "H2 owner-thread enforcement and post-dispose / reentrant-dispose safety" {
   }
   assert_true(reentrant_disposed)
   assert_true(ctx.is_disposed())
+  assert_eq(active_host_context_count(), active_before_reentrant)
 
   // Post-dispose operations fail with DisposedError
   let post_eval = try {
