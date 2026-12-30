@@ -19,13 +19,34 @@ if [ ! -f "$LOCK_FILE" ]; then
   exit 1
 fi
 
-BLOOD_REPO="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.upstream.blood_browser.repo)" "$LOCK_FILE")"
-BLOOD_COMMIT="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.upstream.blood_browser.commit)" "$LOCK_FILE")"
-BMOON_REPO="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.upstream.bmoon.repo)" "$LOCK_FILE")"
-BMOON_COMMIT="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.upstream.bmoon.commit)" "$LOCK_FILE")"
-PKG_PREFIX="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.options.pkg_prefix)" "$LOCK_FILE")"
-RUNTIME_PKG="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.options.runtime_pkg)" "$LOCK_FILE")"
-EMIT_MODULES="$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.options.emit_modules)" "$LOCK_FILE")"
+readarray -t LOCK_FIELDS < <(node - "$LOCK_FILE" << 'NODE_EOF'
+const fs = require('fs');
+const d = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const repoRe = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const shaRe = /^[0-9a-f]{40}$/;
+for (const [name, entry] of [['blood_browser', d.upstream.blood_browser], ['bmoon', d.upstream.bmoon]]) {
+  if (!repoRe.test(entry.repo) || !shaRe.test(entry.commit)) {
+    console.error(`Invalid ${name} repo/commit in upstream.lock`);
+    process.exit(1);
+  }
+}
+console.log(d.upstream.blood_browser.repo);
+console.log(d.upstream.blood_browser.commit);
+console.log(d.upstream.bmoon.repo);
+console.log(d.upstream.bmoon.commit);
+console.log(d.options.pkg_prefix);
+console.log(d.options.runtime_pkg);
+console.log(d.options.emit_modules);
+NODE_EOF
+)
+BLOOD_REPO="${LOCK_FIELDS[0]}"
+BLOOD_COMMIT="${LOCK_FIELDS[1]}"
+BMOON_REPO="${LOCK_FIELDS[2]}"
+BMOON_COMMIT="${LOCK_FIELDS[3]}"
+PKG_PREFIX="${LOCK_FIELDS[4]}"
+RUNTIME_PKG="${LOCK_FIELDS[5]}"
+EMIT_MODULES="${LOCK_FIELDS[6]}"
+EXPECTED_MODULE_COUNT="$(awk -F',' '{print NF}' <<< "$EMIT_MODULES")"
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/heme-regen-XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
@@ -78,8 +99,14 @@ echo "=== Verifying 2-empty-directory determinism ==="
 diff -ruN "${WORK_DIR}/regen_a" "${WORK_DIR}/regen_b"
 
 echo "=== Verifying production mode audit (zero test VFS / zero emitted tests / zero violations) ==="
-grep -E 'PROD_MODE_AUDIT enabled=1 written_modules=8 emitted_tests=0 vfs_files=0 prod_violations=0' "${WORK_DIR}/regen_a.log"
-if find "${WORK_DIR}/regen_a" -name '*.blood' -o -name '*_test.mbt' -o -name '*vfs*' | grep -q .; then
+AUDIT_LINE="^PROD_MODE_AUDIT enabled=1 written_modules=${EXPECTED_MODULE_COUNT} emitted_tests=0 vfs_files=0 prod_violations=0$"
+grep -Eq "$AUDIT_LINE" "${WORK_DIR}/regen_a.log"
+grep -Eq "$AUDIT_LINE" "${WORK_DIR}/regen_b.log"
+if find "${WORK_DIR}/regen_a" "${WORK_DIR}/bmoon/runtime" -type l | grep -q .; then
+  echo "ERROR: symlinks are prohibited in runtime/ or generated/" >&2
+  exit 1
+fi
+if find "${WORK_DIR}/regen_a" \( -name '*.blood' -o -name '*_test.mbt' -o -name '*vfs*' \) | grep -q .; then
   echo "ERROR: prohibited test/VFS/Blood files found in generated output" >&2
   exit 1
 fi
@@ -112,7 +139,9 @@ function hashTree(relDir) {
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
+      if (entry.isSymbolicLink()) {
+        throw new Error(`Symlink not permitted: ${full}`);
+      } else if (entry.isDirectory()) {
         walk(full);
       } else if (entry.isFile()) {
         const rel = path.relative(repoRoot, full).split(path.sep).join('/');
@@ -157,7 +186,9 @@ function verifySection(name, expectedMap) {
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isSymbolicLink()) {
+        throw new Error(`Symlink not permitted: ${full}`);
+      } else if (entry.isDirectory()) walk(full);
       else if (entry.isFile()) {
         const rel = path.relative(repoRoot, full).split(path.sep).join('/');
         actualMap[rel] = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');

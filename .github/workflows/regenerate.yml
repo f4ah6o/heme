@@ -18,10 +18,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Validate target branch prefix
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
         run: |
-          BRANCH="${{ inputs.target_branch }}"
-          if [[ ! "$BRANCH" =~ ^gemini/[A-Za-z0-9._/-]+$ ]]; then
-            echo "ERROR: target_branch must start with gemini/ (got: $BRANCH)" >&2
+          set -euo pipefail
+          if [[ "$TARGET_BRANCH" != gemini/* ]] || [[ "$TARGET_BRANCH" == *..* ]] || [[ ! "$TARGET_BRANCH" =~ ^gemini/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || ! git check-ref-format --branch "$TARGET_BRANCH" >/dev/null 2>&1; then
+            echo "ERROR: target_branch must be a valid git branch under gemini/ without '..' (got: $TARGET_BRANCH)" >&2
             exit 2
           fi
 
@@ -41,6 +43,8 @@ jobs:
         run: ./scripts/regenerate.sh --write
 
       - name: Commit and push regenerated artifacts
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -51,4 +55,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore(regen): regenerate runtime and generated packages from upstream.lock"
-          git push origin "HEAD:${{ inputs.target_branch }}"
+          git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
