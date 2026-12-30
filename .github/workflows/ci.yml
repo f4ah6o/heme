@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify-scaffolding:
-    name: verify H1a scaffolding & 2-dir deterministic regen
+  verify-regen-and-drift:
+    name: verify deterministic regen, prod audit & zero drift
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,19 +27,35 @@ jobs:
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
 
-      - name: Validate scripts and lockfile
+      - name: Validate scripts, lockfile, and clean git status
         run: |
           set -euo pipefail
           bash -n scripts/regenerate.sh
           node -e "JSON.parse(require('fs').readFileSync('upstream.lock', 'utf8'))"
+          test -z "$(git status --porcelain)"
 
-      - name: Verify deterministic 2-empty-directory regeneration from upstream.lock
+      - name: Verify 2-empty-directory regeneration matches committed tree and digests
         run: |
           set -euo pipefail
-          ./scripts/regenerate.sh --write
           ./scripts/regenerate.sh --verify-only
+          test -z "$(git status --porcelain)"
 
-      - name: Check and test regenerated runtime on native, js, wasm-gc
+  engine-and-consumer:
+    name: test runtime, engine & external consumer (native, js, wasm-gc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Check and test runtime (native, js, wasm-gc)
         run: |
           set -euo pipefail
           moon version --all
@@ -47,3 +63,41 @@ jobs:
           moon test runtime --target native
           moon test runtime --target js
           moon test runtime --target wasm-gc
+
+      - name: Test f4ah6o/heme/engine (native mandatory + js, wasm-gc)
+        run: |
+          set -euo pipefail
+          run_moon() {
+            local log="/tmp/heme_step.log"
+            if ! "$@" > "${log}" 2>&1; then
+              awk '/^Error:/{p=1} /^Warning:/{p=0} p{print}' "${log}" | head -n 200
+              tail -n 60 "${log}"
+              exit 1
+            fi
+            grep -v 'Warning:' "${log}" | tail -n 60 || true
+          }
+          run_moon moon test -v engine --target native --release
+          run_moon moon test -v engine --target js --release
+          run_moon moon test -v engine --target wasm-gc --release
+
+      - name: Test clean external consumer (examples/consumer_check)
+        working-directory: examples/consumer_check
+        run: |
+          set -euo pipefail
+          run_moon() {
+            local log="/tmp/heme_consumer.log"
+            if ! "$@" > "${log}" 2>&1; then
+              awk '/^Error:/{p=1} /^Warning:/{p=0} p{print}' "${log}" | head -n 200
+              tail -n 60 "${log}"
+              exit 1
+            fi
+            grep -v 'Warning:' "${log}" | tail -n 60 || true
+          }
+          run_moon moon test -v . --target native --release
+          run_moon moon test -v . --target js --release
+          run_moon moon test -v . --target wasm-gc --release
+
+      - name: Verify zero untracked files or regeneration drift after tests
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)"
