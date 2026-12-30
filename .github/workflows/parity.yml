@@ -239,6 +239,7 @@ jobs:
             --config /tmp/bmoon/docs/test262/config.json \
             --test262-dir /tmp/test262 \
             --cli-bin "${BIN}" \
+            --timeout-ms 3000 \
             --out /tmp/test262-out/summary.json \
             --jsonl /tmp/test262-out/results.jsonl
 
