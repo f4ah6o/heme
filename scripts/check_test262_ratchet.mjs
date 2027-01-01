@@ -33,6 +33,17 @@ export function evaluateSmokeRatchet(summary, smokeCasesCount) {
   return { ok: failures.length === 0, failures };
 }
 
+function categoryKey(relPath) {
+  const parts = String(relPath || "").split("/");
+  if (parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+  return parts[0] || "unknown";
+}
+
+function caseStatus(entry) {
+  if (!entry) return "";
+  return typeof entry === "string" ? entry : entry.status || "";
+}
+
 export function evaluateFullRatchet(summary, baseline, options = {}) {
   const { currentNonPass = null, baselineNonPass = null, reverify = null } = options;
   const failures = [];
@@ -68,16 +79,72 @@ export function evaluateFullRatchet(summary, baseline, options = {}) {
     failures.push(`crash=${observedCrash} > max_crash=${maxCrash}`);
   }
 
-  if (summary.totals.pass < baseline.min_pass) {
-    failures.push(`pass=${summary.totals.pass} < min_pass=${baseline.min_pass}`);
-  } else if (summary.totals.pass > baseline.min_pass) {
+  // Strictly validate isolated timeout re-verification: never allow relaxed
+  // timeout_ms or multi-worker reverify to credit parallel timeouts.
+  const reverifyMap = new Map();
+  const recoveredSet = new Set();
+  const recoveredByCategory = new Map();
+  let reverifyValid = true;
+  if (reverify && Array.isArray(reverify.cases)) {
+    if (
+      reverify.timeout_ms != null &&
+      summary.timeout_ms != null &&
+      reverify.timeout_ms > summary.timeout_ms
+    ) {
+      reverifyValid = false;
+      failures.push(
+        `reverify timeout_ms=${reverify.timeout_ms} > summary timeout_ms=${summary.timeout_ms} (timeout relaxation disallowed)`,
+      );
+    }
+    if (reverify.workers != null && reverify.workers !== 1) {
+      reverifyValid = false;
+      failures.push(`reverify workers=${reverify.workers} (must be 1)`);
+    }
+    if (reverifyValid) {
+      const curCases = currentNonPass?.cases || null;
+      for (const c of reverify.cases) {
+        const caseId = `${c.path}#${c.variant}`;
+        reverifyMap.set(caseId, c);
+        if (
+          c.isolated_status === "PASS" &&
+          c.classification === "env_contention_recovered" &&
+          (!curCases || caseStatus(curCases[caseId]) === "TIMEOUT")
+        ) {
+          if (!recoveredSet.has(caseId)) {
+            recoveredSet.add(caseId);
+            const cat = categoryKey(c.path);
+            recoveredByCategory.set(cat, (recoveredByCategory.get(cat) ?? 0) + 1);
+          }
+        }
+      }
+    }
+  }
+
+  const rawPass = summary.totals.pass;
+  const rawTimeout = summary.totals.timeout;
+  const recoveredCount = Math.min(recoveredSet.size, rawTimeout);
+  const effectivePass = rawPass + recoveredCount;
+  const persistentTimeout = rawTimeout - recoveredCount;
+  const maxRawTimeout = baseline.max_raw_timeout ?? Math.max(baseline.max_timeout * 4, 50);
+
+  if (effectivePass < baseline.min_pass) {
+    failures.push(
+      `effective_pass=${effectivePass} (raw=${rawPass}, recovered=${recoveredCount}) < min_pass=${baseline.min_pass}`,
+    );
+  } else if (effectivePass > baseline.min_pass) {
     improvements.push(
-      `pass +${summary.totals.pass - baseline.min_pass} (${baseline.min_pass} -> ${summary.totals.pass})`,
+      `pass +${effectivePass - baseline.min_pass} (${baseline.min_pass} -> ${effectivePass})`,
     );
   }
 
-  if (summary.totals.timeout > baseline.max_timeout) {
-    failures.push(`timeout=${summary.totals.timeout} > max_timeout=${baseline.max_timeout}`);
+  if (persistentTimeout > baseline.max_timeout) {
+    failures.push(
+      `persistent_timeout=${persistentTimeout} (raw=${rawTimeout}, recovered=${recoveredCount}) > max_timeout=${baseline.max_timeout}`,
+    );
+  }
+
+  if (rawTimeout > maxRawTimeout) {
+    failures.push(`raw_timeout=${rawTimeout} > max_raw_timeout=${maxRawTimeout}`);
   }
 
   const observedShim = summary.by_cause?.transpiler_shim ?? 0;
@@ -88,21 +155,38 @@ export function evaluateFullRatchet(summary, baseline, options = {}) {
   }
 
   for (const [cat, minPass] of Object.entries(baseline.category_min_pass || {}).sort()) {
-    const actual = summary.by_category?.[cat]?.pass ?? 0;
-    if (actual < minPass) {
-      failures.push(`category ${cat}: pass=${actual} < min_pass=${minPass}`);
-    } else if (actual > minPass) {
-      improvements.push(`${cat}: +${actual - minPass}`);
+    const rawCatPass = summary.by_category?.[cat]?.pass ?? 0;
+    const effectiveCatPass = rawCatPass + (recoveredByCategory.get(cat) ?? 0);
+    if (effectiveCatPass < minPass) {
+      failures.push(
+        `category ${cat}: effective_pass=${effectiveCatPass} (raw=${rawCatPass}) < min_pass=${minPass}`,
+      );
+    } else if (effectiveCatPass > minPass) {
+      improvements.push(`${cat}: +${effectiveCatPass - minPass}`);
     }
   }
 
   const diffReport = {
-    schema_version: 1,
+    schema_version: 2,
     case_id_diff_enabled: false,
     test262_commit: summary.test262_commit,
     case_id_sha256: summary.case_id_sha256 || null,
     baseline_case_id_sha256: baselineNonPass?.case_id_sha256 || baseline.case_id_sha256 || null,
     case_id_set_match: null,
+    raw_totals: {
+      total: summary.totals.total,
+      pass: rawPass,
+      fail: summary.totals.fail,
+      crash: observedCrash,
+      skip: summary.totals.skip,
+      timeout: rawTimeout,
+      not_run: summary.totals.not_run,
+    },
+    effective_totals: {
+      pass: effectivePass,
+      persistent_timeout: persistentTimeout,
+      recovered_timeout: recoveredCount,
+    },
     new_fail_cases: [],
     new_crash_cases: [],
     new_skip_cases: [],
@@ -124,29 +208,27 @@ export function evaluateFullRatchet(summary, baseline, options = {}) {
       }
     }
 
-    const reverifyMap = new Map();
-    if (reverify && Array.isArray(reverify.cases)) {
-      for (const c of reverify.cases) {
-        reverifyMap.set(`${c.path}#${c.variant}`, c);
-      }
-    }
-
     const curCases = currentNonPass.cases || {};
     const baseCases = baselineNonPass.cases || {};
 
     for (const caseId of Object.keys(curCases).sort()) {
-      const cur = curCases[caseId];
-      const base = baseCases[caseId];
-      if (!base) {
-        if (cur.status === "CRASH") {
+      const curStatus = caseStatus(curCases[caseId]);
+      const baseStatus = caseStatus(baseCases[caseId]);
+      if (!baseStatus) {
+        if (curStatus === "CRASH") {
           diffReport.new_crash_cases.push(caseId);
-        } else if (cur.status === "FAIL") {
+        } else if (curStatus === "FAIL") {
           diffReport.new_fail_cases.push(caseId);
-        } else if (cur.status === "SKIP") {
+        } else if (curStatus === "SKIP") {
           diffReport.new_skip_cases.push(caseId);
-        } else if (cur.status === "TIMEOUT") {
+        } else if (curStatus === "TIMEOUT") {
           const rev = reverifyMap.get(caseId);
-          if (rev && rev.isolated_status === "PASS" && rev.classification === "env_contention_recovered") {
+          if (
+            reverifyValid &&
+            rev &&
+            rev.isolated_status === "PASS" &&
+            rev.classification === "env_contention_recovered"
+          ) {
             diffReport.contention_timeout_cases.push(caseId);
           } else {
             diffReport.persistent_timeout_regressions.push(caseId);
@@ -154,13 +236,13 @@ export function evaluateFullRatchet(summary, baseline, options = {}) {
         } else {
           diffReport.new_fail_cases.push(caseId);
         }
-      } else if (base.status !== cur.status) {
+      } else if (baseStatus !== curStatus) {
         diffReport.status_changed_cases.push({
           case_id: caseId,
-          from: base.status,
-          to: cur.status,
+          from: baseStatus,
+          to: curStatus,
         });
-        if (cur.status === "CRASH") {
+        if (curStatus === "CRASH") {
           diffReport.new_crash_cases.push(caseId);
         }
       }
@@ -283,8 +365,9 @@ function runCli() {
   }
 
   const observedShim = summary.by_cause?.transpiler_shim ?? 0;
+  const eff = res.diffReport.effective_totals;
   console.log(
-    `TEST262_RATCHET commit=${summary.test262_commit} pass=${summary.totals.pass}/${summary.totals.total} (min_pass=${baseline.min_pass}) crash=${summary.totals.crash ?? 0} (max=${baseline.max_crash ?? 0}) timeout=${summary.totals.timeout} (max=${baseline.max_timeout}) transpiler_shim=${observedShim} (max=${baseline.max_transpiler_shim})`,
+    `TEST262_RATCHET commit=${summary.test262_commit} raw_pass=${summary.totals.pass}/${summary.totals.total} effective_pass=${eff.pass}/${summary.totals.total} (min_pass=${baseline.min_pass}) crash=${summary.totals.crash ?? 0} (max=${baseline.max_crash ?? 0}) raw_timeout=${summary.totals.timeout} persistent_timeout=${eff.persistent_timeout} (max=${baseline.max_timeout}) recovered=${eff.recovered_timeout} transpiler_shim=${observedShim} (max=${baseline.max_transpiler_shim})`,
   );
 
   if (res.diffReport.case_id_diff_enabled) {

@@ -250,3 +250,76 @@ test("reverify honors negative and async frontmatter semantics instead of exitCo
   assert.equal(asyncMissingDone.isolatedStatus, "FAIL");
   assert.equal(asyncMissingDone.classification, "isolated_non_pass");
 });
+
+test("effective ratchet credits same-timeout isolated env_contention_recovered cases", () => {
+  const summary = makeBaseSummary();
+  summary.timeout_ms = 1500;
+  summary.totals.pass = 46042;
+  summary.totals.timeout = 19;
+  summary.by_category["built-ins/Array"].pass = 3074;
+  const reverifyCases = Array.from({ length: 17 }, (_, i) => ({
+    path: i === 0 ? "built-ins/Array/slow.js" : `language/expressions/slow_${i}.js`,
+    variant: "non-strict",
+    isolated_status: "PASS",
+    classification: "env_contention_recovered",
+  }));
+  const res = evaluateFullRatchet(summary, makeBaseline(), {
+    reverify: { timeout_ms: 1500, workers: 1, cases: reverifyCases },
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.diffReport.effective_totals.pass, 46059);
+  assert.equal(res.diffReport.effective_totals.persistent_timeout, 2);
+  assert.equal(res.diffReport.effective_totals.recovered_timeout, 17);
+});
+
+test("negative: reverify with relaxed timeout_ms MUST FAIL", () => {
+  const summary = makeBaseSummary();
+  summary.timeout_ms = 1500;
+  summary.totals.pass = 46042;
+  summary.totals.timeout = 19;
+  const res = evaluateFullRatchet(summary, makeBaseline(), {
+    reverify: {
+      timeout_ms: 3000,
+      workers: 1,
+      cases: [
+        {
+          path: "built-ins/Array/slow.js",
+          variant: "non-strict",
+          isolated_status: "PASS",
+          classification: "env_contention_recovered",
+        },
+      ],
+    },
+  });
+  assert.equal(res.ok, false);
+  assert.ok(res.failures.some((f) => f.includes("timeout relaxation disallowed")));
+});
+
+test("negative: raw_timeout exceeding max_raw_timeout MUST FAIL even when recovered", () => {
+  const summary = makeBaseSummary();
+  summary.timeout_ms = 1500;
+  summary.totals.pass = 46008;
+  summary.totals.timeout = 51;
+  const baseline = { ...makeBaseline(), max_raw_timeout: 50 };
+  const reverifyCases = Array.from({ length: 51 }, (_, i) => ({
+    path: `language/expressions/t_${i}.js`,
+    variant: "non-strict",
+    isolated_status: "PASS",
+    classification: "env_contention_recovered",
+  }));
+  const res = evaluateFullRatchet(summary, baseline, {
+    reverify: { timeout_ms: 1500, workers: 1, cases: reverifyCases },
+  });
+  assert.equal(res.ok, false);
+  assert.ok(res.failures.some((f) => f.includes("raw_timeout=51 > max_raw_timeout=50")));
+});
+
+test("compact string non_pass_cases.json format detects count-offsetting regression", () => {
+  const res = evaluateFullRatchet(makeBaseSummary(), makeBaseline(), {
+    currentNonPass: makeNonPass({ "new/fail.js#non-strict": "FAIL" }),
+    baselineNonPass: makeNonPass({ "old/fail.js#non-strict": "FAIL" }),
+  });
+  assert.equal(res.ok, false);
+  assert.deepEqual(res.diffReport.new_fail_cases, ["new/fail.js#non-strict"]);
+  assert.deepEqual(res.diffReport.new_pass_cases, ["old/fail.js#non-strict"]);
+});
