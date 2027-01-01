@@ -61,6 +61,13 @@ jobs:
         working-directory: tools/test262_cli
         run: |
           set -euo pipefail
+          moon update
+          status="$(git -C "${GITHUB_WORKSPACE}" status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "ERROR: dirty git status after moon update:"
+            echo "${status}"
+            exit 1
+          fi
           moon check cli --target native > /tmp/warn_cli.log 2>&1
           if grep -E 'Warning: \[[0-9]+\]' -A 2 /tmp/warn_cli.log | grep -E '(^|[/[:space:]])cli/'; then
             echo "ERROR: warnings detected in tools/test262_cli/cli"
@@ -100,6 +107,16 @@ jobs:
             --non-pass-out /tmp/test262-smoke/non_pass_cases.json
           node scripts/check_test262_ratchet.mjs --smoke /tmp/test262-smoke/summary.json test262/smoke_cases.txt
 
+      - name: Verify clean git status after Test262 smoke
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "ERROR: dirty git status after Test262 smoke:"
+            echo "${status}"
+            exit 1
+          fi
+
       - name: Upload Test262 smoke report
         if: always()
         uses: actions/upload-artifact@v4
@@ -138,6 +155,13 @@ jobs:
         working-directory: tools/test262_cli
         run: |
           set -euo pipefail
+          moon update
+          status="$(git -C "${GITHUB_WORKSPACE}" status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "ERROR: dirty git status after moon update:"
+            echo "${status}"
+            exit 1
+          fi
           moon check cli --target native > /tmp/warn_cli.log 2>&1
           if grep -E 'Warning: \[[0-9]+\]' -A 2 /tmp/warn_cli.log | grep -E '(^|[/[:space:]])cli/'; then
             echo "ERROR: warnings detected in tools/test262_cli/cli"
@@ -204,6 +228,16 @@ jobs:
             test262/baseline.json \
             --diff-out /tmp/test262-out/diff_report.json \
             "${EXTRA_ARGS[@]}"
+
+      - name: Verify clean git status after Test262 full
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "ERROR: dirty git status after Test262 full:"
+            echo "${status}"
+            exit 1
+          fi
 
       - name: Upload Test262 full report artifacts
         if: always()

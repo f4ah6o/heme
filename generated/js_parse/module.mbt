@@ -354,8 +354,8 @@ pub fn Token::_bmoon_default() -> Token {
 ///|
 #derive(Eq, Hash)
 pub(all) struct Decoded {
-  mut ch : UInt
-  mut len : UInt64
+  ch : UInt
+  len : UInt64
 }
 
 ///|
@@ -2321,7 +2321,7 @@ fn unicode_escape(s : Array[Byte], at : UInt64) -> Decoded {
 ///|
 fn escape(s : Array[Byte], at : UInt64) -> Decoded {
   let c = s[((at + 1UL)).to_int()]
-  (match c {
+  match c {
     110 => Decoded::{ ch: 10U, len: 2UL }
     116 => Decoded::{ ch: 9U, len: 2UL }
     114 => Decoded::{ ch: 13U, len: 2UL }
@@ -2345,7 +2345,7 @@ fn escape(s : Array[Byte], at : UInt64) -> Decoded {
     117 => {
       let e = unicode_escape(@runtime.to_byte_array(s), (at + 2UL))
       if (e.len == 0UL) {
-        return (e)._bmoon_copy()
+        return e
       }
       Decoded::{ ch: e.ch, len: (e.len + 2UL) }
     }
@@ -2362,7 +2362,7 @@ fn escape(s : Array[Byte], at : UInt64) -> Decoded {
       }
       Decoded::{ ch: d.ch, len: (d.len + 1UL) }
     }
-  })._bmoon_copy()
+  }
 }
 
 ///|
@@ -2512,11 +2512,11 @@ fn template_part(p : Parser, at : UInt64) -> TemplatePart raise {
     let mut e = escape(@runtime.to_byte_array(p.src), i)
     if ((d >= (48 : Byte)) && (d <= (57 : Byte))) {
       let f = p.src[((i + 2UL)).to_int()]
-      e = (if ((d == (48 : Byte)) && !(((f >= (48 : Byte)) && (f <= (57 : Byte))))) {
+      e = if ((d == (48 : Byte)) && !(((f >= (48 : Byte)) && (f <= (57 : Byte))))) {
         Decoded::{ ch: 0U, len: 2UL }
       } else {
         Decoded::{ ch: 0U, len: 0UL }
-      })._bmoon_copy()
+      }
     }
     if (e.len == 0UL) {
       if (bad_at == NIL) {
@@ -2836,7 +2836,7 @@ fn binary_value(text : Array[Byte], base : UInt) -> Double {
 
 ///|
 fn mix(h : UInt64, w : UInt64) -> UInt64 {
-  let x = ((h ^ w) * 0x9E37_79B9_7F4A_7C15)
+  let x = ((h ^ w) * 0x9E37_79B9_7F4A_7C15UL)
   (x ^ (x >> 32))
 }
 
@@ -3978,7 +3978,7 @@ fn initializer(p : Parser, from : UInt, block_ : Bool) -> UInt raise {
   }
   let before = marks(p)
   let saved = (p.cx)._bmoon_copy()
-  let kind = if block_ {
+  let kind : FuncKind = if block_ {
     FuncKind::StaticBlock
   } else {
     FuncKind::FieldInit
@@ -4196,7 +4196,7 @@ fn assignment(p : Parser, left : UInt) -> UInt raise {
   }
   next_token(p)
   let right = assign(p)
-  let op = if (kind == T_ASSIGN) {
+  let op : Op = if (kind == T_ASSIGN) {
     Op::Assign
   } else if (kind == T_LAND_A) {
     Op::AssignAnd

@@ -3,16 +3,22 @@
 `f4ah6o/heme` is a standalone Pure MoonBit JavaScript engine whose generated
 packages (`generated/`) are mechanically transpiled from unmodified
 `context-dot-dev/blood-browser` (`pkg/engine/js`) using `f4ah6o/bmoon`, and
-whose compatibility runtime (`runtime/`) is vendored from `f4ah6o/bmoon`.
+which depends on the compatibility runtime published as `f4ah6o/bmoon/runtime`
+by the external Mooncakes module `f4ah6o/bmoon@0.1.0` (the runtime is not
+vendored in this repository).
 
-Exact pinned upstream commits and file digests are recorded in `upstream.lock`.
+`upstream.lock` records the exact pinned upstream commits and `bmoon` version
+used only for regeneration, the generation options, toolchain metadata, and
+SHA-256 digests of the committed `generated/` tree. Runtime source is not
+vendored and therefore is not copied or digested by this repository.
 
 ## Upstream Sources
 
 | Component | Upstream Repository | Location in `heme` | License |
 |---|---|---|---|
 | Blood Browser JS engine (`pkg/engine/js`) | `context-dot-dev/blood-browser` | `generated/` | MIT (`Copyright (c) 2026 Context.dev and Blood Browser contributors`) |
-| `bmoon` transpiler & runtime | `f4ah6o/bmoon` | `runtime/` | MIT (`Copyright (c) 2026 f4ah6o`) |
+| `bmoon` transpiler (regeneration only) | `f4ah6o/bmoon` (pinned source in `upstream.lock`) | generation tooling, not redistributed | MIT (`Copyright (c) 2026 f4ah6o`) |
+| `bmoon` runtime (`f4ah6o/bmoon/runtime`) | `f4ah6o/bmoon@0.1.0` on Mooncakes (external dependency) | resolved as a module dependency, not vendored | MIT (`Copyright (c) 2026 f4ah6o`) |
 
 ## Third-Party Material Transpiled from `pkg/engine/js`
 

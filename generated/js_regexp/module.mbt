@@ -165,8 +165,8 @@ pub fn Spot::_bmoon_default() -> Spot {
 ///|
 #derive(Eq, Hash)
 pub(all) struct Live {
-  mut reg : UInt
-  mut dim : UInt
+  reg : UInt
+  dim : UInt
 }
 
 ///|
@@ -247,9 +247,9 @@ pub fn Gen::_bmoon_default() -> Gen {
 ///|
 #derive(Eq, Hash)
 pub(all) struct OneClass {
-  mut ok : Bool
-  mut class : UInt
-  mut points : Bool
+  ok : Bool
+  class : UInt
+  points : Bool
 }
 
 ///|
@@ -1202,7 +1202,7 @@ fn needs_points(g : Gen, s : Array[UInt]) -> Bool {
 
 ///|
 fn one_class(r : Regex, g : Gen, t : Tree, n : Node) -> OneClass {
-  (match n.kind {
+  match n.kind {
     Set => OneClass::{ ok: true, class: n.a, points: needs_points(g, t.sets[(@runtime.to_u64(n.a)).to_int()]) }
     Char => {
       let s : FixedArray[UInt] = [n.a, (n.a + 1U)]
@@ -1213,7 +1213,7 @@ fn one_class(r : Regex, g : Gen, t : Tree, n : Node) -> OneClass {
       OneClass::{ ok: true, class: add_class(r, Array::from_fixed_array(s)), points: needs_points(g, Array::from_fixed_array(s)) }
     }
     _ => OneClass::{ ok: false, class: 0U, points: false }
-  })._bmoon_copy()
+  }
 }
 
 ///|
@@ -1551,7 +1551,7 @@ fn remember(r : Regex, g : Gen, at : UInt) -> Unit {
   let mut checks : UInt = 0U
   let mut size : UInt64 = 1UL
   for l in g.live {
-    r.live.push((l)._bmoon_copy())
+    r.live.push(l)
     if (l.dim == 0U) {
       checks += 1U
     } else {
@@ -2222,7 +2222,7 @@ fn seen(r : Regex, s : Scratch, pc : UInt, at : UInt64, fresh : Bool) -> Bool {
   let mut slot : UInt64 = 0UL
   let mut still : UInt64 = 0UL
   for i in p.from..<p.to {
-    let l : Live = (r.live[(@runtime.to_u64(i)).to_int()])._bmoon_copy()
+    let l : Live = r.live[(@runtime.to_u64(i)).to_int()]
     let v : UInt = s.regs[(@runtime.to_u64(l.reg)).to_int()]
     if (l.dim == 0U) {
       if (!fresh && (@runtime.to_u64(v) == at)) {
@@ -3119,9 +3119,9 @@ fn term(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
   } else if (c == 46U) {
     p.at += 1UL
     node = if p.dotall {
-      set_node(p, [0, END])
+      set_node(p, [0U, END])
     } else {
-      set_node(p, [0, 10, 11, 13, 14, 0x2028, 0x202A, END])
+      set_node(p, [0U, 10U, 11U, 13U, 14U, 0x2028U, 0x202AU, END])
     }
   } else if (c == 91U) {
     p.at += 1UL
@@ -4366,7 +4366,7 @@ fn set_op(a : Array[UInt], b : Array[UInt], op : SetOp) -> Array[UInt] {
 
 ///|
 fn set_not(a : Array[UInt]) -> Array[UInt] {
-  let whole : FixedArray[UInt] = [0, END]
+  let whole : FixedArray[UInt] = [0U, END]
   set_op(a, Array::from_fixed_array(whole), SetOp::Xor)
 }
 
@@ -4622,7 +4622,7 @@ fn emoji_basic(out : ClassSet) -> Unit {
   let mut i : UInt64 = 0UL
   while ((i + 1UL) < @runtime.len(two)) {
     for c in two[(i).to_int()]..<two[((i + 1UL)).to_int()] {
-      out.strs.push([c, 0xFE0F])
+      out.strs.push([c, 0xFE0FU])
     }
     i += 2UL
   }
@@ -4632,7 +4632,7 @@ fn emoji_basic(out : ClassSet) -> Unit {
 fn emoji_keycap(out : ClassSet) -> Unit {
   let keys : Bytes = b"#*0123456789"
   for k in keys {
-    out.strs.push([@runtime.to_u32(k), 0xFE0F, 0x20E3])
+    out.strs.push([@runtime.to_u32(k), 0xFE0FU, 0x20E3U])
   }
 }
 

@@ -1,0 +1,186 @@
+name: publish-mooncakes
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version being published (must match moon.mod)
+        required: true
+        type: string
+      ref:
+        description: Git ref to publish (release tag)
+        required: true
+        type: string
+      dry_run:
+        description: Validate package contents without publishing
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      MOONCAKES_CREDENTIALS_JSON:
+        required: false
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate package contents without publishing
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-mooncakes
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish f4ah6o/heme
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Resolve and verify version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          version="$(node scripts/release_version.mjs verify)"
+          if [ -n "${INPUT_VERSION}" ] && [ "${INPUT_VERSION}" != "${version}" ]; then
+            echo "::error::Input version ${INPUT_VERSION} does not match moon.mod ${version}"
+            exit 1
+          fi
+          tag="v${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry run: skipping release tag check"
+            exit 0
+          fi
+          git fetch --tags --force --quiet
+          if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "::error::Tag ${tag} does not exist. Run the release workflow first."
+            exit 1
+          fi
+          if [ "$(git rev-list -n 1 "refs/tags/${tag}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::Tag ${tag} does not point at HEAD. Check out the release tag."
+            exit 1
+          fi
+
+      - name: Update MoonBit dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          moon update
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "::error::Working tree became dirty after moon update:"
+            echo "${status}"
+            exit 1
+          fi
+
+      - name: Write Mooncakes credentials
+        id: credentials
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          MOONCAKES_CREDENTIALS_JSON: ${{ secrets.MOONCAKES_CREDENTIALS_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MOONCAKES_CREDENTIALS_JSON}" ]; then
+            echo "::error::MOONCAKES_CREDENTIALS_JSON is not configured"
+            exit 1
+          fi
+          if ! jq -e 'type == "object" and (.token | type == "string" and length > 0)' <<<"${MOONCAKES_CREDENTIALS_JSON}" >/dev/null 2>&1; then
+            echo "::error::MOONCAKES_CREDENTIALS_JSON must be a JSON object with a token"
+            exit 1
+          fi
+          moon_home="${MOON_HOME:-$HOME/.moon}"
+          credentials="${moon_home}/credentials.json"
+          mkdir -p "${moon_home}"
+          if [ -e "${credentials}" ]; then
+            echo "::error::Refusing to overwrite existing ${credentials}"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "${MOONCAKES_CREDENTIALS_JSON}" > "${credentials}"
+          echo "written=true" >> "$GITHUB_OUTPUT"
+          unset MOONCAKES_CREDENTIALS_JSON
+          moon whoami | grep -qw f4ah6o
+
+      - name: Validate package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! moon package --list > /tmp/package-list.txt 2>&1; then
+            cat /tmp/package-list.txt
+            exit 1
+          fi
+          cat /tmp/package-list.txt
+          node scripts/audit_mooncakes_package.mjs /tmp/package-list.txt
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "::error::Working tree became dirty after packaging:"
+            echo "${status}"
+            exit 1
+          fi
+
+      - name: Publish to Mooncakes
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          is_published() {
+            moon view f4ah6o/heme --versions 2>/dev/null | grep -qx "${VERSION}"
+          }
+          if is_published; then
+            echo "f4ah6o/heme@${VERSION} is already published"
+            exit 0
+          fi
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry run passed without credentials: moon package --list and package audit were validated. Unauthenticated moon publish --dry-run is not supported by the registry, so publish was skipped."
+            exit 0
+          fi
+          moon publish --dry-run
+          if ! moon publish; then
+            echo "::warning::moon publish failed or returned an uncertain response; checking the registry"
+            sleep 3
+            if ! is_published; then
+              echo "::error::f4ah6o/heme@${VERSION} was not published"
+              exit 1
+            fi
+          fi
+          for _ in $(seq 1 20); do
+            if is_published; then
+              break
+            fi
+            sleep 3
+          done
+          if ! is_published; then
+            echo "::error::f4ah6o/heme@${VERSION} is not visible on Mooncakes"
+            exit 1
+          fi
+          echo "Verified f4ah6o/heme@${VERSION} on Mooncakes"
+
+      - name: Remove Mooncakes credentials
+        if: always() && steps.credentials.outputs.written == 'true'
+        shell: bash
+        run: rm -f "${MOON_HOME:-$HOME/.moon}/credentials.json"

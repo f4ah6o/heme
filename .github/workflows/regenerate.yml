@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       target_branch:
-        description: "Working branch (must start with gemini/) to commit regenerated runtime/ and generated/"
+        description: "Working branch (must start with gemini/) to commit regenerated generated/ and upstream.lock"
         required: true
         type: string
 
@@ -49,10 +49,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add runtime generated upstream.lock
+          git add generated upstream.lock
           if git diff --cached --quiet; then
             echo "No regeneration changes to commit."
             exit 0
           fi
-          git commit -m "chore(regen): regenerate runtime and generated packages from upstream.lock"
+          git commit -m "chore(regen): regenerate generated packages from upstream.lock"
           git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
