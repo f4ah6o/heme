@@ -1,0 +1,11 @@
+import {
+  "f4ah6o/heme/engine",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+options(
+  "native-stub": [ "host_stubs.c" ],
+)

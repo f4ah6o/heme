@@ -1,0 +1,219 @@
+name: test262
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - "THIRD-PARTY.md"
+      - "UNICODE-LICENSE.txt"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - "THIRD-PARTY.md"
+      - "UNICODE-LICENSE.txt"
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Test262 execution mode"
+        required: false
+        default: "full"
+        type: choice
+        options:
+          - full
+          - smoke
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test262-smoke:
+    name: test262 smoke & ratchet negative tests (native)
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'smoke')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run Test262 ratchet unit & negative tests
+        run: |
+          set -euo pipefail
+          node --check scripts/run_test262.mjs
+          node --check scripts/reverify_test262_timeouts.mjs
+          node --check scripts/check_test262_ratchet.mjs
+          node --test scripts/test262_ratchet_test.mjs
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Build isolated heme-test262 CLI directly against f4ah6o/heme/engine
+        working-directory: tools/test262_cli
+        run: |
+          set -euo pipefail
+          moon check cli --target native > /tmp/warn_cli.log 2>&1
+          if grep -E 'Warning: \[[0-9]+\]' -A 2 /tmp/warn_cli.log | grep -E '(^|[/[:space:]])cli/'; then
+            echo "ERROR: warnings detected in tools/test262_cli/cli"
+            cat /tmp/warn_cli.log
+            exit 1
+          fi
+          moon build cli --target native --release > /tmp/cli_build.log 2>&1
+          BIN=$(find _build/native/release/build -maxdepth 5 -type f \( -name 'cli.exe' -o -name 'cli' \) | head -n 1)
+          test -x "${BIN}"
+          echo "HEME_TEST262_BIN=${PWD}/${BIN}" >> "${GITHUB_ENV}"
+          # Negative check: production engine without --test262 exposes NO $262 hook
+          "${BIN}" -e 'typeof $262' | grep -qx '"undefined"'
+          # Positive check: --test262 hook only enabled in test CLI
+          "${BIN}" --test262 -e 'typeof $262.evalScript + ":" + typeof print' | grep -qx '"function:function"'
+
+      - name: Checkout pinned tc39/test262
+        run: |
+          set -euo pipefail
+          TEST262_COMMIT=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("test262/config.json","utf8")).test262_commit)')
+          TEST262_REPO=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("test262/config.json","utf8")).test262_repo)')
+          git init /tmp/test262
+          git -C /tmp/test262 remote add origin "${TEST262_REPO}"
+          git -C /tmp/test262 fetch --depth 1 origin "${TEST262_COMMIT}"
+          git -C /tmp/test262 checkout --detach FETCH_HEAD
+
+      - name: Run deterministic Test262 smoke suite (60 cases)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/test262-smoke
+          node scripts/run_test262.mjs \
+            --config test262/config.json \
+            --test262-dir /tmp/test262 \
+            --cli-bin "${HEME_TEST262_BIN}" \
+            --case-list test262/smoke_cases.txt \
+            --out /tmp/test262-smoke/summary.json \
+            --jsonl /tmp/test262-smoke/results.jsonl \
+            --non-pass-out /tmp/test262-smoke/non_pass_cases.json
+          node scripts/check_test262_ratchet.mjs --smoke /tmp/test262-smoke/summary.json test262/smoke_cases.txt
+
+      - name: Upload Test262 smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heme-test262-smoke-report
+          path: |
+            /tmp/test262-smoke/summary.json
+            /tmp/test262-smoke/non_pass_cases.json
+          retention-days: 14
+
+  test262-full:
+    name: test262 full 47,995 compatibility, timeout reverify & case-ID ratchet (native)
+    if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'smoke')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run Test262 ratchet unit & negative tests
+        run: |
+          set -euo pipefail
+          node --check scripts/run_test262.mjs
+          node --check scripts/reverify_test262_timeouts.mjs
+          node --check scripts/check_test262_ratchet.mjs
+          node --test scripts/test262_ratchet_test.mjs
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Build isolated heme-test262 CLI directly against f4ah6o/heme/engine
+        working-directory: tools/test262_cli
+        run: |
+          set -euo pipefail
+          moon check cli --target native > /tmp/warn_cli.log 2>&1
+          if grep -E 'Warning: \[[0-9]+\]' -A 2 /tmp/warn_cli.log | grep -E '(^|[/[:space:]])cli/'; then
+            echo "ERROR: warnings detected in tools/test262_cli/cli"
+            cat /tmp/warn_cli.log
+            exit 1
+          fi
+          moon build cli --target native --release > /tmp/cli_build.log 2>&1
+          BIN=$(find _build/native/release/build -maxdepth 5 -type f \( -name 'cli.exe' -o -name 'cli' \) | head -n 1)
+          test -x "${BIN}"
+          echo "HEME_TEST262_BIN=${PWD}/${BIN}" >> "${GITHUB_ENV}"
+          "${BIN}" -e 'typeof $262' | grep -qx '"undefined"'
+          "${BIN}" --test262 -e 'typeof $262.evalScript + ":" + typeof print' | grep -qx '"function:function"'
+
+      - name: Checkout pinned tc39/test262
+        run: |
+          set -euo pipefail
+          TEST262_COMMIT=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("test262/config.json","utf8")).test262_commit)')
+          TEST262_REPO=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("test262/config.json","utf8")).test262_repo)')
+          git init /tmp/test262
+          git -C /tmp/test262 remote add origin "${TEST262_REPO}"
+          git -C /tmp/test262 fetch --depth 1 origin "${TEST262_COMMIT}"
+          git -C /tmp/test262 checkout --detach FETCH_HEAD
+          git -C /tmp/test262 log -1 --format="%H %ci %s"
+
+      - name: Run full Test262 suite (47,995 cases) on f4ah6o/heme/engine
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/test262-out
+          node scripts/run_test262.mjs \
+            --config test262/config.json \
+            --test262-dir /tmp/test262 \
+            --cli-bin "${HEME_TEST262_BIN}" \
+            --retry-timeouts-serial \
+            --out /tmp/test262-out/summary.json \
+            --jsonl /tmp/test262-out/results.jsonl \
+            --non-pass-out /tmp/test262-out/non_pass_cases.json
+
+      - name: Re-verify parallel TIMEOUT cases in isolation (diagnostic only)
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f /tmp/test262-out/results.jsonl ]; then
+            node scripts/reverify_test262_timeouts.mjs \
+              --config test262/config.json \
+              --test262-dir /tmp/test262 \
+              --cli-bin "${HEME_TEST262_BIN}" \
+              --summary /tmp/test262-out/summary.json \
+              --jsonl /tmp/test262-out/results.jsonl \
+              --out /tmp/test262-out/timeout_reverify.json
+          fi
+
+      - name: Enforce Test262 regression ratchet & case-ID diff
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ -f test262/baseline_non_pass.json ]; then
+            EXTRA_ARGS+=(--non-pass /tmp/test262-out/non_pass_cases.json --baseline-non-pass test262/baseline_non_pass.json)
+          fi
+          if [ -f /tmp/test262-out/timeout_reverify.json ]; then
+            EXTRA_ARGS+=(--reverify /tmp/test262-out/timeout_reverify.json)
+          fi
+          node scripts/check_test262_ratchet.mjs \
+            /tmp/test262-out/summary.json \
+            test262/baseline.json \
+            --diff-out /tmp/test262-out/diff_report.json \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Upload Test262 full report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heme-test262-full-report
+          path: |
+            /tmp/test262-out/summary.json
+            /tmp/test262-out/results.jsonl
+            /tmp/test262-out/non_pass_cases.json
+            /tmp/test262-out/timeout_reverify.json
+            /tmp/test262-out/diff_report.json
+          retention-days: 14
