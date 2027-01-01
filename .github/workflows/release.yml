@@ -109,7 +109,7 @@ jobs:
           node scripts/audit_mooncakes_package.mjs /tmp/package-list.txt
           status="$(git status --porcelain)"
           if [ "${BUMP}" != "none" ]; then
-            unexpected="$(printf '%s\n' "${status}" | grep -vE '^ M (moon\.mod|examples/consumer_check/moon\.mod|README\.md)$' || true)"
+            unexpected="$(printf '%s\n' "${status}" | grep -vE '^ M (moon\.mod|examples/consumer_check/moon\.mod|tools/test262_cli/moon\.mod|README\.md)$' || true)"
           else
             unexpected="${status}"
           fi
@@ -136,7 +136,7 @@ jobs:
           base_head="$(git rev-parse HEAD)"
           committed="false"
           if [ "${BUMP}" != "none" ]; then
-            git add moon.mod examples/consumer_check/moon.mod README.md
+            git add moon.mod examples/consumer_check/moon.mod tools/test262_cli/moon.mod README.md
             if git diff --cached --quiet; then
               echo "No version changes to commit"
             else

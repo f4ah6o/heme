@@ -10,6 +10,7 @@ import { auditPackageList, parsePackageList } from "./audit_mooncakes_package.mj
 function makeFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "heme-release-"));
   fs.mkdirSync(path.join(root, "examples/consumer_check"), { recursive: true });
+  fs.mkdirSync(path.join(root, "tools/test262_cli"), { recursive: true });
   fs.writeFileSync(path.join(root, "moon.mod"), [
     "name = \"f4ah6o/heme\"",
     "",
@@ -22,6 +23,16 @@ function makeFixture() {
   ].join("\n"));
   fs.writeFileSync(path.join(root, "examples/consumer_check/moon.mod"), [
     "name = \"f4ah6o/heme_consumer_check\"",
+    "",
+    "version = \"0.1.0\"",
+    "",
+    "import {",
+    "  \"f4ah6o/heme@0.1.0\",",
+    "}",
+    "",
+  ].join("\n"));
+  fs.writeFileSync(path.join(root, "tools/test262_cli/moon.mod"), [
+    "name = \"f4ah6o/heme_test262_cli\"",
     "",
     "version = \"0.1.0\"",
     "",
@@ -57,7 +68,7 @@ test("bumpSemver handles patch, minor, and major", () => {
   assert.throws(() => bumpSemver("v0.1.0", "patch"));
 });
 
-test("bump synchronizes heme version, consumer pin, and README heme pin only", () => {
+test("bump synchronizes heme version, consumer/test262 pins, and README heme pin only", () => {
   const root = makeFixture();
   try {
     const lockBefore = fs.readFileSync(path.join(root, "upstream.lock"), "utf8");
@@ -74,6 +85,11 @@ test("bump synchronizes heme version, consumer pin, and README heme pin only", (
     assert.match(consumer, /version = "0\.1\.0"/);
     assert.match(consumer, /f4ah6o\/heme@0\.1\.1/);
     assert.doesNotMatch(consumer, /f4ah6o\/heme@0\.1\.0/);
+
+    const test262Cli = fs.readFileSync(path.join(root, "tools/test262_cli/moon.mod"), "utf8");
+    assert.match(test262Cli, /version = "0\.1\.0"/);
+    assert.match(test262Cli, /f4ah6o\/heme@0\.1\.1/);
+    assert.doesNotMatch(test262Cli, /f4ah6o\/heme@0\.1\.0/);
 
     const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
     assert.match(readme, /f4ah6o\/heme@0\.1\.1/);
@@ -96,6 +112,8 @@ test("bump supports minor and major without changing bmoon pins", () => {
     assert.equal(verify(root), "1.0.0");
     const rootMod = fs.readFileSync(path.join(root, "moon.mod"), "utf8");
     assert.match(rootMod, /f4ah6o\/bmoon@0\.1\.0/);
+    const test262Cli = fs.readFileSync(path.join(root, "tools/test262_cli/moon.mod"), "utf8");
+    assert.match(test262Cli, /f4ah6o\/heme@1\.0\.0/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -134,6 +152,22 @@ test("verify and bump reject a mismatched README pin without rewriting files", (
   }
 });
 
+test("verify and bump reject a mismatched Test262 CLI pin without rewriting files", () => {
+  const root = makeFixture();
+  try {
+    const cliModPath = path.join(root, "tools/test262_cli/moon.mod");
+    fs.writeFileSync(cliModPath, fs.readFileSync(cliModPath, "utf8").replace("f4ah6o/heme@0.1.0", "f4ah6o/heme@9.9.9"));
+    const rootBefore = fs.readFileSync(path.join(root, "moon.mod"), "utf8");
+    const consumerBefore = fs.readFileSync(path.join(root, "examples/consumer_check/moon.mod"), "utf8");
+    assert.throws(() => verify(root), /expected 0\.1\.0/);
+    assert.throws(() => bump(root, "patch"), /expected 0\.1\.0/);
+    assert.equal(fs.readFileSync(path.join(root, "moon.mod"), "utf8"), rootBefore);
+    assert.equal(fs.readFileSync(path.join(root, "examples/consumer_check/moon.mod"), "utf8"), consumerBefore);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 const PACKAGE_LIST = [
   "Warning: [0001]",
   "   ╭─[ /tmp/build/runtime/std_num.mbt:1:1 ]",
@@ -157,7 +191,7 @@ test("audit accepts a clean package list and ignores warnings before Check passe
 });
 
 test("audit rejects forbidden development entries and missing required entries", () => {
-  const forbidden = ["runtime/std_num.mbt", ".github/workflows/ci.yml", "examples/consumer_check/moon.mod", "scripts/release_version.mjs", "moon.work", "_build/x", "target/x"];
+  const forbidden = ["runtime/std_num.mbt", ".github/workflows/ci.yml", "examples/consumer_check/moon.mod", "scripts/release_version.mjs", "tools/test262_cli/moon.mod", "test262/config.json", "moon.work", "_build/x", "target/x"];
   const output = ["Check passed", ...forbidden, "moon.mod", "Package to /tmp/out.zip", ""].join("\n");
   const { errors } = auditPackageList(output);
   for (const entry of forbidden) {

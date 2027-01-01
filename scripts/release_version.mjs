@@ -52,6 +52,7 @@ export function currentVersion(rootDir = DEFAULT_ROOT) {
 function pinChecks() {
   return [
     ["examples/consumer_check/moon.mod", consumerPinPattern(), "f4ah6o/heme dependency pin", 1],
+    ["tools/test262_cli/moon.mod", consumerPinPattern(), "f4ah6o/heme dependency pin", 1],
     ["README.md", readmePinPattern(), "README f4ah6o/heme install pin", null],
   ];
 }

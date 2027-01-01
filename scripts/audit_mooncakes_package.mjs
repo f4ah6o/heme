@@ -26,6 +26,8 @@ const FORBIDDEN = [
   { label: ".github/", pattern: /^\.github(?:\/|$)/ },
   { label: "examples/", pattern: /^examples(?:\/|$)/ },
   { label: "scripts/", pattern: /^scripts(?:\/|$)/ },
+  { label: "tools/", pattern: /^tools(?:\/|$)/ },
+  { label: "test262/", pattern: /^test262(?:\/|$)/ },
   { label: "moon.work", pattern: /^moon\.work$/ },
   { label: "_build/", pattern: /^_build(?:\/|$)/ },
   { label: "target/", pattern: /^target(?:\/|$)/ },

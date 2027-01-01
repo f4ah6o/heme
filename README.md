@@ -6,6 +6,7 @@
 - **Runtime dependency**: `runtime/` is not vendored in this repository. `f4ah6o/heme` declares `f4ah6o/bmoon@0.1.0` as a normal MoonBit module dependency and imports its runtime as `f4ah6o/bmoon/runtime` from Mooncakes. If Mooncakes cannot resolve that dependency, the build fails explicitly; there is no vendored fallback.
 - **No consumer-time regeneration**: consumer builds compile committed production packages directly without fetching upstream repositories or running codegen. Only the regeneration scripts check out the pinned upstream sources.
 - **Deterministic regeneration**: `upstream.lock` records the pinned `blood-browser` and `bmoon` commits, the `bmoon` version, generation options, toolchain metadata, and SHA-256 digests of `generated/`. The pinned `bmoon` source is used only for regeneration; generated packages and `engine/` import the runtime from Mooncakes. Verify with `./scripts/regenerate.sh --verify-only` or regenerate with `./scripts/regenerate.sh --write`.
+- **Independent Test262 CI**: `.github/workflows/test262.yml` tests `f4ah6o/heme/engine` directly via the isolated test-only CLI (`tools/test262_cli/`) against pinned `tc39/test262` (`test262/config.json`). The CLI uses heme's Mooncakes dependency on `f4ah6o/bmoon/runtime`; it does not invoke bmoon codegen. PRs run ratchet negative tests and the deterministic 60-case smoke suite (`test262/smoke_cases.txt`); `main` pushes, weekly schedules, and manual dispatches run the full 47,995-case suite with isolated timeout re-verification and case-ID-level regression ratchets.
 - **Licensing & attribution**: see `LICENSE`, `THIRD-PARTY.md`, and `UNICODE-LICENSE.txt`.
 
 ## Install from Mooncakes
@@ -26,11 +27,11 @@ The runtime is resolved transitively as `f4ah6o/bmoon@0.1.0` (`f4ah6o/bmoon/runt
 
 `scripts/regenerate.sh --verify-only` checks that two fresh regenerations are deterministic, match the committed `generated/` tree and `upstream.lock` digests, that `runtime/` is absent, that no legacy heme-local runtime imports or unexpected `f4ah6o/bmoon` package references remain, and that the lock, root `moon.mod`, and checked-out `bmoon` versions agree.
 
-Before releasing a migration or generated-code change, run all three jobs in `.github/workflows/parity.yml` (manual `workflow_dispatch`): `upstream-391`, `differential-240`, and `Test262`. Release and publish must wait for those parity gates to pass with no regression.
+Before releasing a migration or generated-code change, run the manual parity gates in `.github/workflows/parity.yml`: `upstream-391` and `differential-240`, plus the full Test262 suite in `.github/workflows/test262.yml` (`workflow_dispatch` with `mode=full`). Release and publish must wait for all three gates to pass with no regression.
 
 ## Release and publish workflows
 
-Both workflows are manual (`workflow_dispatch`) and target `f4ah6o/heme` on `main`:
+The release and publish workflows are manual (`workflow_dispatch`) and target `f4ah6o/heme` on `main`:
 
 - `.github/workflows/release.yml` accepts `bump` (`patch`, `minor`, `major`, or `none`) and `dry_run`. It verifies that HEAD matches `origin/main`, determines the version, runs the release-script tests, regeneration verification, engine and external-consumer native/js/wasm-gc tests, and the Mooncakes package audit. For a real non-`none` bump it commits the version updates as `chore(release): vX.Y.Z`, pushes to `main` only if remote `main` still matches the pre-commit `base_head`, creates or reuses tag `vX.Y.Z` and the GitHub Release, and then calls the publish workflow. `bump=none` reuses the current version and is the supported path for the initial `0.1.0` publication and for retrying a failed publish.
 - `.github/workflows/publish-mooncakes.yml` is a reusable workflow (`workflow_call` with `version` and release tag `ref`) that can also be dispatched directly with `dry_run`. It verifies the version, checks that the release tag exists and points at HEAD (for real publishes), runs `moon update`, audits package contents with `moon package --list` and `scripts/audit_mooncakes_package.mjs`, and for real publishes runs `moon publish --dry-run`, publishes, treats an already-published version as success, and verifies that the version is visible on Mooncakes.
