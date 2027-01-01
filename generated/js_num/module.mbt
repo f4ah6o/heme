@@ -89,7 +89,7 @@ let c_POW10 : FixedArray[Double] = [1.0, 1.0e1, 1.0e2, 1.0e3, 1.0e4, 1.0e5, 1.0e
 let c_POW10_INT : FixedArray[UInt64] = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]
 
 ///|
-const DIGITS : Bytes = b"0123456789abcdefghijklmnopqrstuvwxyz"
+let c_DIGITS : Bytes = b"0123456789abcdefghijklmnopqrstuvwxyz"
 
 ///|
 const HUGE : Double = 1.0e300
@@ -231,7 +231,7 @@ fn to_uint32_slow(x : Double) -> UInt {
 ///|
 pub fn to_int64_mod(x : Double) -> UInt64 {
   let bits = x.reinterpret_as_uint64()
-  let e = (@runtime.to_i64(((bits >> 52) & 0x7FFUL)) - 1075L)
+  let e = (@runtime.to_i64(((bits >> @runtime.to_i32(52)) & 0x7FFUL)) - 1075L)
   if ((e <= -53L) || (e >= 64L)) {
     return 0
   }
@@ -241,7 +241,7 @@ pub fn to_int64_mod(x : Double) -> UInt64 {
   } else {
     (m >> @runtime.to_i32(@runtime.to_u64((0L - e))))
   }
-  if ((bits >> 63) != 0UL) {
+  if ((bits >> @runtime.to_i32(63)) != 0UL) {
     @runtime.wrapping_neg(v)
   } else {
     v
@@ -265,7 +265,7 @@ pub fn to_uint8_clamp(x : Double) -> Byte {
   if (d > 0.5) {
     return (i + (1 : Byte))
   }
-  if ((i & (1 : Byte)) == (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(i) & @runtime.to_i32(1))) == (0 : Byte)) {
     i
   } else {
     (i + (1 : Byte))
@@ -375,7 +375,7 @@ pub fn shortest(a : Double) -> Decimal {
     }
   }
   let mut n = @runtime.len(digits)
-  while ((n > 1UL) && (digits.view_of()[((n - 1UL)).to_int()] == 48)) {
+  while ((n > 1UL) && (digits.view_of()[((n - 1UL)).to_int()] == (48 : Byte))) {
     n -= 1UL
   }
   digits.truncate((n).to_int())
@@ -444,7 +444,7 @@ fn push_zeros(s : Ref[String], n : Int64) -> Unit {
 ///|
 fn exact(a : Double, want : Want) -> Decimal {
   let bits = a.reinterpret_as_uint64()
-  let be = ((bits >> 52) & 0x7FFUL)
+  let be = ((bits >> @runtime.to_i32(52)) & 0x7FFUL)
   let m : UInt64 = ((bits & 0x000F_FFFF_FFFF_FFFFUL) | (if (be == 0UL) {
     0UL
   } else {
@@ -456,28 +456,28 @@ fn exact(a : Double, want : Want) -> Decimal {
     be
   }) - 1075L)
   let mut t = ""
-  let w : FixedArray[UInt] = FixedArray::make((36).to_int(), 0)
+  let w : FixedArray[UInt] = FixedArray::make((36).to_int(), 0U)
   let mut whole : UInt64 = 0UL
   if (e >= 0L) {
     let sh = @runtime.to_u64(e)
-    let at = (sh >> 5)
+    let at = (sh >> @runtime.to_i32(5))
     let r = (sh & 31UL)
     w[(at).to_int()] = @runtime.to_u32((m << @runtime.to_i32(r)))
-    w[((at + 1UL)).to_int()] = @runtime.to_u32(((m >> 1) >> @runtime.to_i32((31UL - r))))
+    w[((at + 1UL)).to_int()] = @runtime.to_u32(((m >> @runtime.to_i32(1)) >> @runtime.to_i32((31UL - r))))
     w[((at + 2UL)).to_int()] = if (r == 0UL) {
       0U
     } else {
-      @runtime.to_u32(((m >> 32) >> @runtime.to_i32((32UL - r))))
+      @runtime.to_u32(((m >> @runtime.to_i32(32)) >> @runtime.to_i32((32UL - r))))
     }
     let mut top = (at + 3UL)
-    let parts : FixedArray[UInt] = FixedArray::make((36).to_int(), 0)
+    let parts : FixedArray[UInt] = FixedArray::make((36).to_int(), 0U)
     let mut np : UInt64 = 0UL
     while (top > 0UL) {
       let mut rem : UInt64 = 0UL
       let mut i = top
       while (i > 0UL) {
         i -= 1UL
-        let cur = ((rem << 32) | @runtime.to_u64(w[(i).to_int()]))
+        let cur = ((rem << @runtime.to_i32(32)) | @runtime.to_u64(w[(i).to_int()]))
         w[(i).to_int()] = @runtime.to_u32((cur / 1000000000UL))
         rem = (cur % 1000000000UL)
       }
@@ -517,11 +517,11 @@ fn exact(a : Double, want : Want) -> Decimal {
     t = t + (whole).to_string()
     point = @runtime.to_i64(@runtime.len(t))
   }
-  let n = ((sh + 31UL) >> 5)
+  let n = ((sh + 31UL) >> @runtime.to_i32(5))
   let up = ((n * 32UL) - sh)
   w[0] = @runtime.to_u32((frac << @runtime.to_i32(up)))
   if (n > 1UL) {
-    w[1] = @runtime.to_u32(((frac << @runtime.to_i32(up)) >> 32))
+    w[1] = @runtime.to_u32(((frac << @runtime.to_i32(up)) >> @runtime.to_i32(32)))
   }
   if ((n > 2UL) && (up != 0UL)) {
     w[2] = @runtime.to_u32((frac >> @runtime.to_i32((64UL - up))))
@@ -540,7 +540,7 @@ fn exact(a : Double, want : Want) -> Decimal {
     for i in low..<n {
       let cur = ((@runtime.to_u64(w[(i).to_int()]) * 1000000000UL) + carry)
       w[(i).to_int()] = @runtime.to_u32(cur)
-      carry = (cur >> 32)
+      carry = (cur >> @runtime.to_i32(32))
     }
     while ((low < n) && (w[(low).to_int()] == 0U)) {
       low += 1UL
@@ -562,7 +562,7 @@ fn exact(a : Double, want : Want) -> Decimal {
 
 ///|
 fn push9(s : Ref[String], x : UInt) -> Unit {
-  let b : FixedArray[Byte] = FixedArray::make((9).to_int(), 48)
+  let b : FixedArray[Byte] = FixedArray::make((9).to_int(), (48 : Byte))
   let mut v = x
   let mut i : UInt64 = 9UL
   while (v != 0U) {
@@ -631,7 +631,7 @@ pub fn to_fixed(x : Double, f : UInt64) -> String {
   if ((f <= 9UL) && (a < 4194304.0)) {
     let mut whole = @runtime.to_u64(a)
     let bits = (a - @runtime.to_f64(whole)).reinterpret_as_uint64()
-    let e = (1075UL - ((bits >> 52) & 0x7FFUL))
+    let e = (1075UL - ((bits >> @runtime.to_i32(52)) & 0x7FFUL))
     let mut units : UInt64 = 0UL
     if ((bits != 0UL) && (e < 1075UL)) {
       let m = ((bits & 0x000F_FFFF_FFFF_FFFFUL) | 0x0010_0000_0000_0000UL)
@@ -850,7 +850,7 @@ pub fn to_radix(x : Double, radix : UInt) -> String {
     let lead = (whole - @runtime.to_f64(w))
     if (lead == 0.0) {
       while true {
-        out.push_byte(DIGITS[((w % ru)).to_int()])
+        out.push_byte(c_DIGITS[((w % ru)).to_int()])
         w /= ru
         if (w == 0UL) {
           break
@@ -874,7 +874,7 @@ pub fn to_radix(x : Double, radix : UInt) -> String {
   if (@runtime.len(tail) > 0UL) {
     s.push_byte(46)
     for d in tail.view_of() {
-      s.push_byte(DIGITS[(@runtime.to_u64(d)).to_int()])
+      s.push_byte(c_DIGITS[(@runtime.to_u64(d)).to_int()])
     }
   }
   try {
@@ -889,7 +889,7 @@ fn push_inexact(out : @runtime.BytesBuf, start : Double, r : Double) -> Unit {
   let mut whole = start
   while true {
     let rem = fmod(whole, r)
-    out.push_byte(DIGITS[((@runtime.to_u64(rem) % 36UL)).to_int()])
+    out.push_byte(c_DIGITS[((@runtime.to_u64(rem) % 36UL)).to_int()])
     whole = ((whole - rem) / r)
     if !((whole > 0.0)) {
       break
@@ -938,7 +938,7 @@ pub fn fmod(x : Double, y : Double) -> Double {
   let r = if (z <= 0L) {
     (@runtime.to_f64(m) * exp2i(ey))
   } else if (be > 0L) {
-    @runtime.f64_from_bits((((m << @runtime.to_i32(@runtime.to_u64(z))) & 0x000F_FFFF_FFFF_FFFFUL) | (@runtime.to_u64(be) << 52)))
+    @runtime.f64_from_bits((((m << @runtime.to_i32(@runtime.to_u64(z))) & 0x000F_FFFF_FFFF_FFFFUL) | (@runtime.to_u64(be) << @runtime.to_i32(52))))
   } else {
     @runtime.f64_from_bits((m << @runtime.to_i32(@runtime.to_u64((ey + 1074L)))))
   }
@@ -948,7 +948,7 @@ pub fn fmod(x : Double, y : Double) -> Double {
 ///|
 fn split(a : Double) -> (UInt64, Int64) {
   let bits = a.reinterpret_as_uint64()
-  let be = (bits >> 52)
+  let be = (bits >> @runtime.to_i32(52))
   let m = (bits & 0x000F_FFFF_FFFF_FFFFUL)
   if (be == 0UL) {
     (m, -1074)
@@ -963,7 +963,7 @@ fn exp2i(e : Int64) -> Double {
     return c_INF
   }
   if (e >= -1022L) {
-    return @runtime.f64_from_bits((@runtime.to_u64((e + 1023L)) << 52))
+    return @runtime.f64_from_bits((@runtime.to_u64((e + 1023L)) << @runtime.to_i32(52)))
   }
   if (e < -1074L) {
     return 0.0
@@ -989,7 +989,7 @@ fn digit_of(c : Byte) -> UInt {
   if ((c >= (48 : Byte)) && (c <= (57 : Byte))) {
     return @runtime.to_u32((c - (48 : Byte)))
   }
-  let l = (c | (32 : Byte))
+  let l = (@runtime.to_u8(@runtime.to_i32(c) | @runtime.to_i32(32)))
   if ((l >= (97 : Byte)) && (l <= (122 : Byte))) {
     return (@runtime.to_u32((l - (97 : Byte))) + 10U)
   }
@@ -998,6 +998,11 @@ fn digit_of(c : Byte) -> UInt {
 
 ///|
 pub fn from_text(t : Array[Byte]) -> Double {
+  return from_text__bmoon_view(t.mut_view())
+}
+
+///|
+pub fn from_text__bmoon_view(t : MutArrayView[Byte]) -> Double {
   let mut a : UInt64 = 0UL
   let mut b = @runtime.len(t)
   while ((a < b) && space_byte(t[(a).to_int()])) {
@@ -1026,7 +1031,7 @@ pub fn from_text(t : Array[Byte]) -> Double {
     }
   }
   if ((c0 == (48 : Byte)) && ((b - a) > 2UL)) {
-    let k = (t[((a + 1UL)).to_int()] | (32 : Byte))
+    let k = (@runtime.to_u8(@runtime.to_i32(t[((a + 1UL)).to_int()]) | @runtime.to_i32(32)))
     let radix : UInt = if (k == (120 : Byte)) {
       16U
     } else if (k == (111 : Byte)) {
@@ -1042,18 +1047,23 @@ pub fn from_text(t : Array[Byte]) -> Double {
           return c_NAN
         }
       }
-      return power_of_two_digits(@runtime.to_byte_array(@runtime.slice(t, ((a + 2UL)).to_int(), (b).to_int())), radix)
+      return power_of_two_digits(@runtime.to_byte_view(@runtime.to_byte_view(t.mut_view(start=@runtime.to_i32((a + 2UL)), end=@runtime.to_i32(b)))), radix)
     }
   }
-  let end = scan_decimal(@runtime.to_byte_array(t), a, b)
+  let end = scan_decimal__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t)), a, b)
   if (end != b) {
     return c_NAN
   }
-  decimal_value(@runtime.to_byte_array(t), a, b)
+  decimal_value__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t)), a, b)
 }
 
 ///|
 pub fn scan_decimal(t : Array[Byte], a : UInt64, b : UInt64) -> UInt64 {
+  return scan_decimal__bmoon_view(t.mut_view(), a, b)
+}
+
+///|
+pub fn scan_decimal__bmoon_view(t : MutArrayView[Byte], a : UInt64, b : UInt64) -> UInt64 {
   let mut i = a
   if ((i < b) && ((t[(i).to_int()] == (43 : Byte)) || (t[(i).to_int()] == (45 : Byte)))) {
     i += 1UL
@@ -1071,13 +1081,13 @@ pub fn scan_decimal(t : Array[Byte], a : UInt64, b : UInt64) -> UInt64 {
     return (i + 8UL)
   }
   let mut digits : UInt64 = 0UL
-  while (((i < b) && (t[(i).to_int()] >= (48 : Byte))) && (t[(i).to_int()] <= (57 : Byte))) {
+  while ((i < b) && (t[(i).to_int()] >= (48 : Byte)) && (t[(i).to_int()] <= (57 : Byte))) {
     i += 1UL
     digits += 1UL
   }
   if ((i < b) && (t[(i).to_int()] == (46 : Byte))) {
     let mut j = (i + 1UL)
-    while (((j < b) && (t[(j).to_int()] >= (48 : Byte))) && (t[(j).to_int()] <= (57 : Byte))) {
+    while ((j < b) && (t[(j).to_int()] >= (48 : Byte)) && (t[(j).to_int()] <= (57 : Byte))) {
       j += 1UL
       digits += 1UL
     }
@@ -1089,13 +1099,13 @@ pub fn scan_decimal(t : Array[Byte], a : UInt64, b : UInt64) -> UInt64 {
   if (digits == 0UL) {
     return a
   }
-  if ((i < b) && ((t[(i).to_int()] | (32 : Byte)) == (101 : Byte))) {
+  if ((i < b) && ((@runtime.to_u8(@runtime.to_i32(t[(i).to_int()]) | @runtime.to_i32(32))) == (101 : Byte))) {
     let mut j = (i + 1UL)
     if ((j < b) && ((t[(j).to_int()] == (43 : Byte)) || (t[(j).to_int()] == (45 : Byte)))) {
       j += 1UL
     }
-    if (((j < b) && (t[(j).to_int()] >= (48 : Byte))) && (t[(j).to_int()] <= (57 : Byte))) {
-      while (((j < b) && (t[(j).to_int()] >= (48 : Byte))) && (t[(j).to_int()] <= (57 : Byte))) {
+    if ((j < b) && (t[(j).to_int()] >= (48 : Byte)) && (t[(j).to_int()] <= (57 : Byte))) {
+      while ((j < b) && (t[(j).to_int()] >= (48 : Byte)) && (t[(j).to_int()] <= (57 : Byte))) {
         j += 1UL
       }
       i = j
@@ -1106,6 +1116,11 @@ pub fn scan_decimal(t : Array[Byte], a : UInt64, b : UInt64) -> UInt64 {
 
 ///|
 pub fn decimal_value(t : Array[Byte], a : UInt64, b : UInt64) -> Double {
+  return decimal_value__bmoon_view(t.mut_view(), a, b)
+}
+
+///|
+pub fn decimal_value__bmoon_view(t : MutArrayView[Byte], a : UInt64, b : UInt64) -> Double {
   let neg = (t[(a).to_int()] == (45 : Byte))
   let i = if (neg || (t[(a).to_int()] == (43 : Byte))) {
     (a + 1UL)
@@ -1120,7 +1135,7 @@ pub fn decimal_value(t : Array[Byte], a : UInt64, b : UInt64) -> Double {
     }
   }
   let v = try {
-    @runtime.num_parse_f64_bytes(@runtime.slice(t, (i).to_int(), (b).to_int()))
+    @runtime.num_parse_f64_bytes(t.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32(b)))
   } catch {
     @runtime.Malformed(..) => c_NAN
     _ => abort("uncaught error")
@@ -1133,14 +1148,14 @@ pub fn decimal_value(t : Array[Byte], a : UInt64, b : UInt64) -> Double {
 }
 
 ///|
-fn power_of_two_digits(t : Array[Byte], radix : UInt) -> Double {
+fn power_of_two_digits(t : MutArrayView[Byte], radix : UInt) -> Double {
   let shift : UInt64 = @runtime.to_u64(radix.ctz().reinterpret_as_uint())
   let mut i : UInt64 = 0UL
   while ((i < @runtime.len(t)) && (t[(i).to_int()] == (48 : Byte))) {
     i += 1UL
   }
   let mut m : UInt64 = 0UL
-  while ((i < @runtime.len(t)) && ((m >> 58) == 0UL)) {
+  while ((i < @runtime.len(t)) && ((m >> @runtime.to_i32(58)) == 0UL)) {
     m = ((m << @runtime.to_i32(shift)) | @runtime.to_u64(digit_of(t[(i).to_int()])))
     i += 1UL
   }
@@ -1171,19 +1186,29 @@ fn power_of_two_digits(t : Array[Byte], radix : UInt) -> Double {
 
 ///|
 pub fn parse_float(t : Array[Byte]) -> Double {
+  return parse_float__bmoon_view(t.mut_view())
+}
+
+///|
+pub fn parse_float__bmoon_view(t : MutArrayView[Byte]) -> Double {
   let mut a : UInt64 = 0UL
   while ((a < @runtime.len(t)) && space_byte(t[(a).to_int()])) {
     a += 1UL
   }
-  let end = scan_decimal(@runtime.to_byte_array(t), a, @runtime.len(t))
+  let end = scan_decimal__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t)), a, @runtime.len(t))
   if (end == a) {
     return c_NAN
   }
-  decimal_value(@runtime.to_byte_array(t), a, end)
+  decimal_value__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t)), a, end)
 }
 
 ///|
 pub fn parse_int(t : Array[Byte], radix_arg : Int) -> Double {
+  return parse_int__bmoon_view(t.mut_view(), radix_arg)
+}
+
+///|
+pub fn parse_int__bmoon_view(t : MutArrayView[Byte], radix_arg : Int) -> Double {
   let mut radix : UInt = 10U
   let mut i : UInt64 = 0UL
   let n = @runtime.len(t)
@@ -1202,7 +1227,7 @@ pub fn parse_int(t : Array[Byte], radix_arg : Int) -> Double {
     }
     radix = @runtime.to_u32(radix_arg)
   }
-  if (((strip && ((i + 1UL) < n)) && (t[(i).to_int()] == (48 : Byte))) && ((t[((i + 1UL)).to_int()] | (32 : Byte)) == (120 : Byte))) {
+  if (strip && ((i + 1UL) < n) && (t[(i).to_int()] == (48 : Byte)) && ((@runtime.to_u8(@runtime.to_i32(t[((i + 1UL)).to_int()]) | @runtime.to_i32(32))) == (120 : Byte))) {
     i += 2UL
     radix = 16U
   }
@@ -1213,7 +1238,7 @@ pub fn parse_int(t : Array[Byte], radix_arg : Int) -> Double {
   if (end == i) {
     return c_NAN
   }
-  let v = digits_value(@runtime.to_byte_array(@runtime.slice(t, (i).to_int(), (end).to_int())), radix)
+  let v = digits_value(@runtime.to_byte_view(@runtime.to_byte_view(t.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32(end)))), radix)
   if neg {
     -v
   } else {
@@ -1222,12 +1247,12 @@ pub fn parse_int(t : Array[Byte], radix_arg : Int) -> Double {
 }
 
 ///|
-fn digits_value(digits : Array[Byte], radix : UInt) -> Double {
+fn digits_value(digits : MutArrayView[Byte], radix : UInt) -> Double {
   let mut i : UInt64 = 0UL
   while ((i < @runtime.len(digits)) && (digits[(i).to_int()] == (48 : Byte))) {
     i += 1UL
   }
-  let t : Array[Byte] = @runtime.slice_from(digits, (i).to_int())
+  let t : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(digits.mut_view(start=@runtime.to_i32(i))))
   let n = @runtime.len(t)
   if (n <= 6UL) {
     let mut v : UInt = 0U
@@ -1245,7 +1270,7 @@ fn digits_value(digits : Array[Byte], radix : UInt) -> Double {
     }
   }
   if ((radix & (radix - 1U)) == 0U) {
-    return power_of_two_digits(@runtime.to_byte_array(t), radix)
+    return power_of_two_digits(@runtime.to_byte_view(@runtime.to_byte_view(t)), radix)
   }
   let mut v : Double = 0.0
   i = 0UL
@@ -1268,7 +1293,7 @@ fn digits_value(digits : Array[Byte], radix : UInt) -> Double {
 
 ///|
 fn hi_word(x : Double) -> UInt {
-  @runtime.to_u32((x.reinterpret_as_uint64() >> 32))
+  @runtime.to_u32((x.reinterpret_as_uint64() >> @runtime.to_i32(32)))
 }
 
 ///|
@@ -1283,7 +1308,7 @@ fn lo_word(x : Double) -> UInt {
 
 ///|
 fn with_hi(x : Double, h : UInt) -> Double {
-  @runtime.f64_from_bits(((x.reinterpret_as_uint64() & 0xFFFF_FFFFUL) | (@runtime.to_u64(h) << 32)))
+  @runtime.f64_from_bits(((x.reinterpret_as_uint64() & 0xFFFF_FFFFUL) | (@runtime.to_u64(h) << @runtime.to_i32(32))))
 }
 
 ///|
@@ -1293,14 +1318,14 @@ fn drop_lo(x : Double) -> Double {
 
 ///|
 fn pow2(k : Int) -> Double {
-  @runtime.f64_from_bits((@runtime.to_u64(@runtime.to_i64((k + 1023))) << 52))
+  @runtime.f64_from_bits((@runtime.to_u64(@runtime.to_i64((k + 1023))) << @runtime.to_i32(52)))
 }
 
 ///|
 pub fn exp(x0 : Double) -> Double {
   let mut x = x0
   let hx = abs_word(x)
-  let neg = ((hi_word(x) >> 31) != 0U)
+  let neg = ((hi_word(x) >> @runtime.to_i32(31)) != 0U)
   if (hx >= 0x40862E42U) {
     if (hx >= 0x7FF00000U) {
       if x.is_nan() {
@@ -1369,7 +1394,7 @@ pub fn exp(x0 : Double) -> Double {
 pub fn expm1(x0 : Double) -> Double {
   let mut x = x0
   let hx = abs_word(x)
-  let neg = ((hi_word(x) >> 31) != 0U)
+  let neg = ((hi_word(x) >> @runtime.to_i32(31)) != 0U)
   if (hx >= 0x4043687AU) {
     if (hx >= 0x40862E42U) {
       if (hx >= 0x7FF00000U) {
@@ -1483,11 +1508,11 @@ pub fn log(x0 : Double) -> Double {
   if (hx >= 0x7FF00000) {
     return (x + x)
   }
-  k += ((hx >> 20) - 1023)
+  k += ((hx >> @runtime.to_i32(20)) - 1023)
   hx = (hx & 0x000FFFFF)
   let i = ((hx + 0x95F64) & 0x100000)
   x = with_hi(x, @runtime.to_u32((hx | (i ^ 0x3FF00000))))
-  k += (i >> 20)
+  k += (i >> @runtime.to_i32(20))
   let f = (x - 1.0)
   let dk = @runtime.to_f64(k)
   if ((0x000FFFFF & (2 + hx)) < 3) {
@@ -1557,7 +1582,7 @@ pub fn log1p(x : Double) -> Double {
     if (hx < 0x43400000) {
       u = (1.0 + x)
       hu = @runtime.to_i32(hi_word(u))
-      k = ((hu >> 20) - 1023)
+      k = ((hu >> @runtime.to_i32(20)) - 1023)
       c = if (k > 0) {
         (1.0 - (u - x))
       } else {
@@ -1567,7 +1592,7 @@ pub fn log1p(x : Double) -> Double {
     } else {
       u = x
       hu = @runtime.to_i32(hi_word(u))
-      k = ((hu >> 20) - 1023)
+      k = ((hu >> @runtime.to_i32(20)) - 1023)
       c = 0.0
     }
     hu = (hu & 0x000FFFFF)
@@ -1576,7 +1601,7 @@ pub fn log1p(x : Double) -> Double {
     } else {
       k += 1
       u = with_hi(u, @runtime.to_u32((hu | 0x3FE00000)))
-      hu = ((0x00100000 - hu) >> 2)
+      hu = ((0x00100000 - hu) >> @runtime.to_i32(2))
     }
     f = (u - 1.0)
   }
@@ -1627,11 +1652,11 @@ pub fn log2(x0 : Double) -> Double {
   if (x == 1.0) {
     return 0.0
   }
-  k += ((hx >> 20) - 1023)
+  k += ((hx >> @runtime.to_i32(20)) - 1023)
   hx = (hx & 0x000FFFFF)
   let i = ((hx + 0x95F64) & 0x100000)
   x = with_hi(x, @runtime.to_u32((hx | (i ^ 0x3FF00000))))
-  k += (i >> 20)
+  k += (i >> @runtime.to_i32(20))
   let y = @runtime.to_f64(k)
   let f = (x - 1.0)
   let hfsq = ((0.5 * f) * f)
@@ -1672,14 +1697,14 @@ pub fn log10(x0 : Double) -> Double {
   if (x == 1.0) {
     return 0.0
   }
-  k += ((hx >> 20) - 1023)
+  k += ((hx >> @runtime.to_i32(20)) - 1023)
   let i : Int = if (k < 0) {
     1
   } else {
     0
   }
   let y = @runtime.to_f64((k + i))
-  x = with_hi(x, @runtime.to_u32(((hx & 0x000FFFFF) | ((0x3FF - i) << 20))))
+  x = with_hi(x, @runtime.to_u32(((hx & 0x000FFFFF) | ((0x3FF - i) << @runtime.to_i32(20)))))
   let z = ((y * 3.69423907715893078616e-13) + (4.34294481903251816668e-01 * log(x)))
   (z + (y * 3.01029995663611771306e-01))
 }
@@ -1697,9 +1722,9 @@ pub fn cbrt(x : Double) -> Double {
       return x
     }
     let h = abs_word((TWO54 * x))
-    t = @runtime.f64_from_bits((sign | (@runtime.to_u64(((h / 3U) + 696219795U)) << 32)))
+    t = @runtime.f64_from_bits((sign | (@runtime.to_u64(((h / 3U) + 696219795U)) << @runtime.to_i32(32))))
   } else {
-    t = @runtime.f64_from_bits((sign | (@runtime.to_u64(((hx / 3U) + 715094163U)) << 32)))
+    t = @runtime.f64_from_bits((sign | (@runtime.to_u64(((hx / 3U) + 715094163U)) << @runtime.to_i32(32))))
   }
   let r = ((t * t) * (t / x))
   t = (t * ((1.87595182427177009643 + (r * (-1.88497979543377169875 + (r * 1.621429720105354466140)))) + (((r * r) * r) * (-0.758397934778766047437 + (r * 0.145996192886612446982)))))
@@ -2013,7 +2038,7 @@ pub fn atan2(y : Double, x : Double) -> Double {
   }
   let ix = @runtime.to_i32(abs_word(x))
   let iy = @runtime.to_i32(abs_word(y))
-  let mut m = ((y.reinterpret_as_uint64() >> 63) | ((x.reinterpret_as_uint64() >> 62) & 2UL))
+  let mut m = ((y.reinterpret_as_uint64() >> @runtime.to_i32(63)) | ((x.reinterpret_as_uint64() >> @runtime.to_i32(62)) & 2UL))
   let pi : Double = 3.1415926535897931160E+00
   let tiny : Double = 1.0e-300
   if (y == 0.0) {
@@ -2065,7 +2090,7 @@ pub fn atan2(y : Double, x : Double) -> Double {
       (PIO2_HI + tiny)
     }
   }
-  let k = ((iy - ix) >> 20)
+  let k = ((iy - ix) >> @runtime.to_i32(20))
   let mut z : Double = 0.0
   if (k > 60) {
     z = (PIO2_HI + (0.5 * 1.2246467991473531772E-16))
@@ -2116,7 +2141,7 @@ fn k_cos(x : Double, y : Double) -> Double {
   let qx : Double = if (ix > 0x3FE90000U) {
     0.28125
   } else {
-    @runtime.f64_from_bits((@runtime.to_u64((ix - 0x00200000U)) << 32))
+    @runtime.f64_from_bits((@runtime.to_u64((ix - 0x00200000U)) << @runtime.to_i32(32)))
   }
   let iz = ((0.5 * z) - qx)
   let a = (1.0 - qx)
@@ -2146,7 +2171,7 @@ fn k_tan(x0 : Double, y0 : Double, odd : Bool) -> Double {
   }
   let big = (ix >= 0x3FE59428U)
   if big {
-    if ((hx >> 31) != 0U) {
+    if ((hx >> @runtime.to_i32(31)) != 0U) {
       x = -x
       y = -y
     }
@@ -2169,7 +2194,7 @@ fn k_tan(x0 : Double, y0 : Double, odd : Bool) -> Double {
     } else {
       1.0
     }
-    let sign : Double = if ((hx >> 31) != 0U) {
+    let sign : Double = if ((hx >> @runtime.to_i32(31)) != 0U) {
       -1.0
     } else {
       1.0
@@ -2219,15 +2244,15 @@ fn reduce(x : Double) -> Reduced {
     let mut r = (t - (f * PIO2_1))
     let mut w = (f * PIO2_1T)
     let mut a = (r - w)
-    let j = @runtime.to_i32((ix >> 20))
-    let mut i = (j - @runtime.to_i32(((hi_word(a) >> 20) & 0x7FFU)))
+    let j = @runtime.to_i32((ix >> @runtime.to_i32(20)))
+    let mut i = (j - @runtime.to_i32(((hi_word(a) >> @runtime.to_i32(20)) & 0x7FFU)))
     if (i > 16) {
       t = r
       w = (f * PIO2_2)
       r = (t - w)
       w = ((f * PIO2_2T) - ((t - r) - w))
       a = (r - w)
-      i = (j - @runtime.to_i32(((hi_word(a) >> 20) & 0x7FFU)))
+      i = (j - @runtime.to_i32(((hi_word(a) >> @runtime.to_i32(20)) & 0x7FFU)))
       if (i > 49) {
         t = r
         w = (f * PIO2_3)
@@ -2248,8 +2273,8 @@ fn reduce(x : Double) -> Reduced {
 ///|
 fn reduce_big(x : Double) -> Reduced {
   let ix = abs_word(x)
-  let e0 = (@runtime.to_i64((ix >> 20)) - 1046L)
-  let mut z = @runtime.f64_from_bits(((@runtime.to_u64((@runtime.to_i64(ix) - (e0 << 20))) << 32) | @runtime.to_u64(lo_word(x))))
+  let e0 = (@runtime.to_i64((ix >> @runtime.to_i32(20))) - 1046L)
+  let mut z = @runtime.f64_from_bits(((@runtime.to_u64((@runtime.to_i64(ix) - (e0 << @runtime.to_i32(20)))) << @runtime.to_i32(32)) | @runtime.to_u64(lo_word(x))))
   let tx : FixedArray[Double] = FixedArray::make((3).to_int(), 0.0)
   tx[0] = z.trunc()
   z = ((z - tx[0]) * TWO24)
@@ -2296,7 +2321,7 @@ fn reduce_big(x : Double) -> Reduced {
       iq[((jz - 1UL)).to_int()] -= (i << @runtime.to_i32(@runtime.to_i32((24L - q0))))
       ih = (iq[((jz - 1UL)).to_int()] >> @runtime.to_i32(@runtime.to_i32((23L - q0))))
     } else if (q0 == 0L) {
-      ih = (iq[((jz - 1UL)).to_int()] >> 23)
+      ih = (iq[((jz - 1UL)).to_int()] >> @runtime.to_i32(23))
     } else if (z >= 0.5) {
       ih = 2
     }
@@ -2473,7 +2498,7 @@ fn fma(a : Double, b : Double, c : Double) -> Double {
 ///|
 fn int_kind(y : Double) -> UInt {
   let bits = y.reinterpret_as_uint64()
-  let e = ((bits >> 52) & 0x7FFUL)
+  let e = ((bits >> @runtime.to_i32(52)) & 0x7FFUL)
   if (e < 0x3FFUL) {
     return 0
   }
@@ -2497,8 +2522,8 @@ pub fn pow(x : Double, y : Double) -> Double {
   }
   let mut ix = x.reinterpret_as_uint64()
   let iy = y.reinterpret_as_uint64()
-  let topx = (ix >> 52)
-  let topy = ((iy >> 52) & 0x7FFUL)
+  let topx = (ix >> @runtime.to_i32(52))
+  let topy = ((iy >> @runtime.to_i32(52)) & 0x7FFUL)
   let mut negate = false
   if (((topx - 1UL) >= 0x7FEUL) || ((topy - 0x3BEUL) >= 0x80UL)) {
     if (y == 0.0) {
@@ -2524,13 +2549,13 @@ pub fn pow(x : Double, y : Double) -> Double {
       } else {
         0.0
       }
-      return if (((x.reinterpret_as_uint64() >> 63) != 0UL) && (int_kind(y) == 1U)) {
+      return if (((x.reinterpret_as_uint64() >> @runtime.to_i32(63)) != 0UL) && (int_kind(y) == 1U)) {
         -r
       } else {
         r
       }
     }
-    if ((ix >> 63) != 0UL) {
+    if ((ix >> @runtime.to_i32(63)) != 0UL) {
       let kind = int_kind(y)
       if (kind == 0U) {
         return c_NAN
@@ -2559,13 +2584,13 @@ pub fn pow(x : Double, y : Double) -> Double {
         r
       }
     }
-    if ((ix >> 52) == 0UL) {
-      ix = ((ax * 4503599627370496.0).reinterpret_as_uint64() - (52UL << 52))
+    if ((ix >> @runtime.to_i32(52)) == 0UL) {
+      ix = ((ax * 4503599627370496.0).reinterpret_as_uint64() - (52UL << @runtime.to_i32(52)))
     }
   }
   let tmp = (ix - 0x3FE6_9555_0000_0000UL)
-  let i = (((tmp >> 45) & 127UL) * 3UL)
-  let kd = @runtime.to_f64((@runtime.to_i64(tmp) >> 52))
+  let i = (((tmp >> @runtime.to_i32(45)) & 127UL) * 3UL)
+  let kd = @runtime.to_f64((@runtime.to_i64(tmp) >> @runtime.to_i32(52)))
   let z = @runtime.f64_from_bits((ix - (tmp & 0xFFF0_0000_0000_0000UL)))
   let r = fma(z, @runtime.f64_from_bits(c_POW_LOG[(i).to_int()]), -1.0)
   let t1 = fma(kd, c_LN2H, @runtime.f64_from_bits(c_POW_LOG[((i + 1UL)).to_int()]))
@@ -2584,7 +2609,7 @@ pub fn pow(x : Double, y : Double) -> Double {
   let tail = ((hi1 - hi) + lo)
   let eh = (y * hi)
   let el = fma(y, tail, fma(hi, y, -eh))
-  let abstop = ((eh.reinterpret_as_uint64() >> 52) & 0x7FFUL)
+  let abstop = ((eh.reinterpret_as_uint64() >> @runtime.to_i32(52)) & 0x7FFUL)
   let mut special = false
   if ((abstop - 0x3C9UL) >= 0x3FUL) {
     if (abstop < 0x3C9UL) {
@@ -2613,7 +2638,7 @@ pub fn pow(x : Double, y : Double) -> Double {
   let k = (kshift - c_SHIFT)
   let s = (fma(k, c_NEG_LN2_LO, fma(k, c_NEG_LN2_HI, eh)) + el)
   let at = ((ki & 127UL) * 2UL)
-  let mut sbits = (c_POW_EXP[((at + 1UL)).to_int()] + (ki << 45))
+  let mut sbits = (c_POW_EXP[((at + 1UL)).to_int()] + (ki << @runtime.to_i32(45)))
   if negate {
     sbits = (sbits ^ 0x8000_0000_0000_0000UL)
   }
@@ -2629,10 +2654,10 @@ pub fn pow(x : Double, y : Double) -> Double {
 ///|
 fn pow_special(tmp : Double, sbits : UInt64, ki : UInt64) -> Double {
   if ((ki & 0x8000_0000UL) == 0UL) {
-    let scale = @runtime.f64_from_bits((sbits - (1009UL << 52)))
+    let scale = @runtime.f64_from_bits((sbits - (1009UL << @runtime.to_i32(52))))
     return (5.486124068793689e303 * fma(scale, tmp, scale))
   }
-  let b = (sbits + (1022UL << 52))
+  let b = (sbits + (1022UL << @runtime.to_i32(52)))
   let scale = @runtime.f64_from_bits(b)
   let mut y = fma(scale, tmp, scale)
   if (y.abs() < 1.0) {
@@ -2660,7 +2685,7 @@ pub fn ExactSum::new() -> ExactSum {
 ///|
 pub fn ExactSum::add(s : ExactSum, x : Double) -> Unit {
   let bits = x.reinterpret_as_uint64()
-  let be = ((bits >> 52) & 0x7FFUL)
+  let be = ((bits >> @runtime.to_i32(52)) & 0x7FFUL)
   if (be == 0x7FFUL) {
     if x.is_nan() {
       s.nan = true
@@ -2684,17 +2709,17 @@ pub fn ExactSum::add(s : ExactSum, x : Double) -> Unit {
   } else {
     be
   }) + 13UL)
-  let i = (at >> 5)
+  let i = (at >> @runtime.to_i32(5))
   let sh = (at & 31UL)
   let lo = (m << @runtime.to_i32(sh))
   let d0 = @runtime.to_i64((lo & 0xFFFF_FFFFUL))
-  let d1 = @runtime.to_i64((lo >> 32))
+  let d1 = @runtime.to_i64((lo >> @runtime.to_i32(32)))
   let d2 : Int64 = if (sh == 0UL) {
     0L
   } else {
     @runtime.to_i64((m >> @runtime.to_i32((64UL - sh))))
   }
-  if ((bits >> 63) != 0UL) {
+  if ((bits >> @runtime.to_i32(63)) != 0UL) {
     s.digits[(i).to_int()] -= d0
     s.digits[((i + 1UL)).to_int()] -= d1
     s.digits[((i + 2UL)).to_int()] -= d2
@@ -2714,7 +2739,7 @@ fn ExactSum::carry(s : ExactSum) -> Unit {
   let mut c : Int64 = 0L
   for i in 0UL..<(SUM_DIGITS - 1UL) {
     let v = (s.digits[(i).to_int()] + c)
-    c = (v >> 32)
+    c = (v >> @runtime.to_i32(32))
     s.digits[(i).to_int()] = (v & 0xFFFF_FFFFL)
   }
   s.digits[((SUM_DIGITS - 1UL)).to_int()] += c
@@ -2762,7 +2787,7 @@ pub fn ExactSum::value(s : ExactSum) -> Double {
     0UL
   }
   let z = hi.clz().to_uint64()
-  let m = (((hi << @runtime.to_i32(z)) | ((d1 << 32) >> @runtime.to_i32((64UL - z)))) | (if (z > 32UL) {
+  let m = (((hi << @runtime.to_i32(z)) | ((d1 << @runtime.to_i32(32)) >> @runtime.to_i32((64UL - z)))) | (if (z > 32UL) {
     (d2 >> @runtime.to_i32((64UL - z)))
   } else {
     0UL
@@ -2817,7 +2842,7 @@ pub fn round_scaled(m : UInt64, e : Int64, sticky : Bool) -> Double {
     q += 1UL
   }
   if (be > 0L) {
-    @runtime.f64_from_bits(((@runtime.to_u64((be - 1L)) << 52) + q))
+    @runtime.f64_from_bits(((@runtime.to_u64((be - 1L)) << @runtime.to_i32(52)) + q))
   } else {
     @runtime.f64_from_bits(q)
   }
@@ -2826,25 +2851,25 @@ pub fn round_scaled(m : UInt64, e : Int64, sticky : Bool) -> Double {
 ///|
 pub fn to_f16_bits(x : Double) -> UInt16 {
   let bits = x.reinterpret_as_uint64()
-  let sign = @runtime.to_u16(((bits >> 48) & 0x8000UL))
+  let sign = @runtime.to_u16(((bits >> @runtime.to_i32(48)) & 0x8000UL))
   let a = x.abs()
   if a.is_nan() {
     return 0x7E00
   }
   if (a >= 65520.0) {
-    return (sign | 0x7C00)
+    return (@runtime.to_u16(@runtime.to_i32(sign) | @runtime.to_i32(0x7C00)))
   }
   if (a < 6.103515625e-05) {
     let v = (a * 16777216.0)
-    return (sign | @runtime.to_u16(round_even(v)))
+    return (@runtime.to_u16(@runtime.to_i32(sign) | @runtime.to_i32(@runtime.to_u16(round_even(v)))))
   }
   let m = (bits & 0x7FFF_FFFF_FFFF_FFFFUL)
-  let mut q = (m >> 42)
+  let mut q = (m >> @runtime.to_i32(42))
   let rest = (m & 0x3FF_FFFF_FFFFUL)
   if ((rest > 0x200_0000_0000UL) || ((rest == 0x200_0000_0000UL) && ((q & 1UL) == 1UL))) {
     q += 1UL
   }
-  (sign | @runtime.to_u16((q - (1008UL << 10))))
+  (@runtime.to_u16(@runtime.to_i32(sign) | @runtime.to_i32(@runtime.to_u16((q - (1008UL << @runtime.to_i32(10)))))))
 }
 
 ///|
@@ -2861,8 +2886,8 @@ fn round_even(v : Double) -> UInt {
 
 ///|
 pub fn from_f16_bits(h : UInt16) -> Double {
-  let e = ((h >> 10) & 31)
-  let m = @runtime.to_u64((h & 1023))
+  let e = (@runtime.to_u16(@runtime.to_i32((h >> @runtime.to_i32(10))) & @runtime.to_i32(31)))
+  let m = @runtime.to_u64((@runtime.to_u16(@runtime.to_i32(h) & @runtime.to_i32(1023))))
   let mut a : Double = 0.0
   if (e == 0) {
     a = (@runtime.to_f64(m) * 5.9604644775390625e-08)
@@ -2872,9 +2897,9 @@ pub fn from_f16_bits(h : UInt16) -> Double {
     }
     a = c_INF
   } else {
-    a = @runtime.f64_from_bits((((@runtime.to_u64(e) + 1008UL) << 52) | (m << 42)))
+    a = @runtime.f64_from_bits((((@runtime.to_u64(e) + 1008UL) << @runtime.to_i32(52)) | (m << @runtime.to_i32(42))))
   }
-  if ((h & 0x8000) != 0) {
+  if ((@runtime.to_u16(@runtime.to_i32(h) & @runtime.to_i32(0x8000))) != 0) {
     -a
   } else {
     a
@@ -2924,6 +2949,11 @@ pub fn sign(x : Double) -> Double {
 
 ///|
 pub fn hypot(xs : Array[Double]) -> Double {
+  return hypot__bmoon_view(xs.mut_view())
+}
+
+///|
+pub fn hypot__bmoon_view(xs : MutArrayView[Double]) -> Double {
   let mut max : Double = 0.0
   let mut nan = false
   for x in xs {
@@ -2958,10 +2988,10 @@ pub fn hypot(xs : Array[Double]) -> Double {
 
 ///|
 fn num(s : String) -> Double {
-  from_text(@runtime.to_byte_array(@runtime.bytes_of_str(s)))
+  from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(@runtime.bytes_of_str(s))))
 }
 
 ///|
 fn int(s : String, radix : Int) -> Double {
-  parse_int(@runtime.to_byte_array(@runtime.bytes_of_str(s)), radix)
+  parse_int__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(@runtime.bytes_of_str(s))), radix)
 }

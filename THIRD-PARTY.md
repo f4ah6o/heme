@@ -4,7 +4,7 @@
 packages (`generated/`) are mechanically transpiled from unmodified
 `context-dot-dev/blood-browser` (`pkg/engine/js`) using `f4ah6o/bmoon`, and
 which depends on the compatibility runtime published as `f4ah6o/bmoon/runtime`
-by the external Mooncakes module `f4ah6o/bmoon@0.1.0` (the runtime is not
+by the external Mooncakes module `f4ah6o/bmoon@0.1.1` (the runtime is not
 vendored in this repository).
 
 `upstream.lock` records the exact pinned upstream commits and `bmoon` version
@@ -18,7 +18,7 @@ vendored and therefore is not copied or digested by this repository.
 |---|---|---|---|
 | Blood Browser JS engine (`pkg/engine/js`) | `context-dot-dev/blood-browser` | `generated/` | MIT (`Copyright (c) 2026 Context.dev and Blood Browser contributors`) |
 | `bmoon` transpiler (regeneration only) | `f4ah6o/bmoon` (pinned source in `upstream.lock`) | generation tooling, not redistributed | MIT (`Copyright (c) 2026 f4ah6o`) |
-| `bmoon` runtime (`f4ah6o/bmoon/runtime`) | `f4ah6o/bmoon@0.1.0` on Mooncakes (external dependency) | resolved as a module dependency, not vendored | MIT (`Copyright (c) 2026 f4ah6o`) |
+| `bmoon` runtime (`f4ah6o/bmoon/runtime`) | `f4ah6o/bmoon@0.1.1` on Mooncakes (external dependency) | resolved as a module dependency, not vendored | MIT (`Copyright (c) 2026 f4ah6o`) |
 
 ## Third-Party Material Transpiled from `pkg/engine/js`
 

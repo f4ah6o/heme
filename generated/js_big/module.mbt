@@ -24,9 +24,9 @@ pub fn from_f64(x : Double) -> BigInt? {
   }
   let bits = x.reinterpret_as_uint64()
   let m = ((bits & 0x000F_FFFF_FFFF_FFFFUL) | 0x0010_0000_0000_0000UL)
-  let e = (((bits >> 52) & 0x7FFUL) - 1075UL)
+  let e = (((bits >> @runtime.to_i32(52)) & 0x7FFUL) - 1075UL)
   let r = (from_u64(m) << @runtime.to_i32(e))
-  Option::Some(if ((bits >> 63) != 0UL) {
+  Option::Some(if ((bits >> @runtime.to_i32(63)) != 0UL) {
     r.neg()
   } else {
     r
@@ -35,6 +35,11 @@ pub fn from_f64(x : Double) -> BigInt? {
 
 ///|
 pub fn from_text(t : Array[Byte]) -> BigInt? {
+  return from_text__bmoon_view(t.mut_view())
+}
+
+///|
+pub fn from_text__bmoon_view(t : MutArrayView[Byte]) -> BigInt? {
   let mut a : UInt64 = 0UL
   let mut b = @runtime.len(t)
   while ((a < b) && @js_num.is_space(@runtime.to_u32(t[(a).to_int()]))) {
@@ -49,7 +54,7 @@ pub fn from_text(t : Array[Byte]) -> BigInt? {
   let mut radix : UInt = 10U
   let mut neg = false
   if (((b - a) > 2UL) && (t[(a).to_int()] == (48 : Byte))) {
-    let k = (t[((a + 1UL)).to_int()] | (32 : Byte))
+    let k = (@runtime.to_u8(@runtime.to_i32(t[((a + 1UL)).to_int()]) | @runtime.to_i32(32)))
     radix = if (k == (120 : Byte)) {
       16U
     } else if (k == (111 : Byte)) {
@@ -70,22 +75,27 @@ pub fn from_text(t : Array[Byte]) -> BigInt? {
   if (a == b) {
     return Option::None
   }
-  digits(@runtime.to_byte_array(@runtime.slice(t, (a).to_int(), (b).to_int())), radix, neg)
+  digits(@runtime.to_byte_view(@runtime.to_byte_view(t.mut_view(start=@runtime.to_i32(a), end=@runtime.to_i32(b)))), radix, neg)
 }
 
 ///|
 pub fn from_literal(t : Array[Byte]) -> BigInt? {
+  return from_literal__bmoon_view(t.mut_view())
+}
+
+///|
+pub fn from_literal__bmoon_view(t : MutArrayView[Byte]) -> BigInt? {
   let clean = @runtime.BytesBuf::with_capacity(@runtime.len(t))
   for c in t {
     if ((c != (95 : Byte)) && (c != (110 : Byte))) {
       clean.push_byte(c)
     }
   }
-  from_text(@runtime.to_byte_array(clean))
+  from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(clean)))
 }
 
 ///|
-fn digits(t : Array[Byte], radix : UInt, neg : Bool) -> BigInt? {
+fn digits(t : MutArrayView[Byte], radix : UInt, neg : Bool) -> BigInt? {
   let per : UInt64 = if (radix == 10U) {
     3UL
   } else {
@@ -97,8 +107,8 @@ fn digits(t : Array[Byte], radix : UInt, neg : Bool) -> BigInt? {
   for c in t {
     let d : UInt = if ((c >= (48 : Byte)) && (c <= (57 : Byte))) {
       @runtime.to_u32((c - (48 : Byte)))
-    } else if (((c | (32 : Byte)) >= (97 : Byte)) && ((c | (32 : Byte)) <= (102 : Byte))) {
-      (@runtime.to_u32(((c | (32 : Byte)) - (97 : Byte))) + 10U)
+    } else if (((@runtime.to_u8(@runtime.to_i32(c) | @runtime.to_i32(32))) >= (97 : Byte)) && ((@runtime.to_u8(@runtime.to_i32(c) | @runtime.to_i32(32))) <= (102 : Byte))) {
+      (@runtime.to_u32(((@runtime.to_u8(@runtime.to_i32(c) | @runtime.to_i32(32))) - (97 : Byte))) + 10U)
     } else {
       99U
     }
@@ -333,7 +343,7 @@ pub fn to_f64(a : BigInt) -> Double {
 
 ///|
 fn big(s : String) -> BigInt {
-  match from_text(@runtime.to_byte_array(@runtime.bytes_of_str(s))) {
+  match from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(@runtime.bytes_of_str(s)))) {
     Some(_v) => _v
     None => from_i64(-777L)
   }
