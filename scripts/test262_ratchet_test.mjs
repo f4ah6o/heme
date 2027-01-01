@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateFullRatchet, evaluateSmokeRatchet } from "./check_test262_ratchet.mjs";
+import { classifyReverifyResult } from "./reverify_test262_timeouts.mjs";
 
 function makeBaseSummary() {
   return {
@@ -189,4 +190,63 @@ test("smoke ratchet passes on 100% pass and fails on any failure/skip/timeout", 
   );
   assert.equal(failRes.ok, false);
   assert.ok(failRes.failures.some((f) => f.includes("smoke fail=1")));
+});
+
+test("reverify distinguishes HeapLimitError from TimeoutError on exitCode 3", () => {
+  const item = {
+    relPath: "built-ins/Array/oom.js",
+    variant: "non-strict",
+    meta: { negative: null, flags: [], includes: [], features: [] },
+  };
+  const heapRes = classifyReverifyResult(item, {
+    exitCode: 3,
+    signal: null,
+    hardKilled: false,
+    stdout: "__HEME_T262_RUNTIME__\n",
+    stderr: JSON.stringify({ ok: false, error: { kind: "HeapLimitError", name: "RangeError", message: "OOM" } }),
+  });
+  assert.equal(heapRes.isolatedStatus, "FAIL");
+  assert.equal(heapRes.classification, "isolated_non_pass");
+
+  const timeoutRes = classifyReverifyResult(item, {
+    exitCode: 3,
+    signal: null,
+    hardKilled: false,
+    stdout: "__HEME_T262_RUNTIME__\n",
+    stderr: JSON.stringify({ ok: false, error: { kind: "TimeoutError", name: "TimeoutError", message: "timeout" } }),
+  });
+  assert.equal(timeoutRes.isolatedStatus, "TIMEOUT");
+  assert.equal(timeoutRes.classification, "persistent_timeout");
+});
+
+test("reverify honors negative and async frontmatter semantics instead of exitCode === 0", () => {
+  const negItem = {
+    relPath: "language/neg.js",
+    variant: "non-strict",
+    meta: { negative: { phase: "runtime", type: "TypeError" }, flags: [], includes: [], features: [] },
+  };
+  const negPassRes = classifyReverifyResult(negItem, {
+    exitCode: 0,
+    signal: null,
+    hardKilled: false,
+    stdout: "__HEME_T262_RUNTIME__\n",
+    stderr: "",
+  });
+  assert.equal(negPassRes.isolatedStatus, "FAIL");
+  assert.equal(negPassRes.classification, "isolated_non_pass");
+
+  const asyncItem = {
+    relPath: "language/async.js",
+    variant: "non-strict",
+    meta: { negative: null, flags: ["async"], includes: [], features: [] },
+  };
+  const asyncMissingDone = classifyReverifyResult(asyncItem, {
+    exitCode: 0,
+    signal: null,
+    hardKilled: false,
+    stdout: "__HEME_T262_RUNTIME__\n",
+    stderr: "",
+  });
+  assert.equal(asyncMissingDone.isolatedStatus, "FAIL");
+  assert.equal(asyncMissingDone.classification, "isolated_non_pass");
 });

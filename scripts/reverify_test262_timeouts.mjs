@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-
-const RUNTIME_MARKER = "__HEME_T262_RUNTIME__";
+import { pathToFileURL } from "node:url";
+import { parseFrontmatter, buildSource, evaluateRun } from "./run_test262.mjs";
 
 function parseArgs(argv) {
   const opts = {
@@ -32,62 +32,27 @@ function parseArgs(argv) {
   return opts;
 }
 
-function stripQuotes(v) {
-  const t = v.trim();
-  if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
-    return t.slice(1, -1);
+export function classifyReverifyResult(item, proc) {
+  const evaluated = evaluateRun(item, proc);
+  if (evaluated.status === "TIMEOUT") {
+    return {
+      isolatedStatus: "TIMEOUT",
+      classification: "persistent_timeout",
+      reason: evaluated.reason || "",
+    };
   }
-  return t;
-}
-
-function parseFrontmatterIncludes(source) {
-  const start = source.indexOf("/*---");
-  const end = start >= 0 ? source.indexOf("---*/", start + 5) : -1;
-  const meta = { flags: [], includes: [] };
-  if (start < 0 || end < 0) return meta;
-  const lines = source.slice(start + 5, end).split(/\r?\n/);
-  let listKey = null;
-  for (const raw of lines) {
-    const trimmed = raw.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const indent = raw.length - raw.trimStart().length;
-    if (indent === 0) {
-      listKey = null;
-      const idx = trimmed.indexOf(":");
-      if (idx < 0) continue;
-      const key = trimmed.slice(0, idx).trim();
-      const val = trimmed.slice(idx + 1).trim();
-      if (key === "flags" || key === "includes") {
-        if (val.startsWith("[") && val.endsWith("]")) {
-          const inner = val.slice(1, -1).trim();
-          meta[key] = inner ? inner.split(",").map(stripQuotes).filter(Boolean) : [];
-        } else if (!val) {
-          listKey = key;
-        }
-      }
-    } else if (listKey && trimmed.startsWith("-")) {
-      const item = stripQuotes(trimmed.slice(1));
-      if (item) meta[listKey].push(item);
-    }
+  if (evaluated.status === "PASS") {
+    return {
+      isolatedStatus: "PASS",
+      classification: "env_contention_recovered",
+      reason: "",
+    };
   }
-  return meta;
-}
-
-function buildSource(testSource, variant, meta, harnessDir) {
-  if (variant === "raw") return testSource;
-  const chunks = [];
-  if (variant === "strict") chunks.push('"use strict";');
-  const includes = ["assert.js", "sta.js"];
-  if (meta.flags.includes("async")) includes.push("doneprintHandle.js");
-  for (const inc of meta.includes) {
-    if (!includes.includes(inc)) includes.push(inc);
-  }
-  for (const inc of includes) {
-    chunks.push(fs.readFileSync(path.join(harnessDir, inc), "utf8"));
-  }
-  chunks.push(`console.log("${RUNTIME_MARKER}");`);
-  chunks.push(testSource);
-  return chunks.join("\n");
+  return {
+    isolatedStatus: evaluated.status,
+    classification: "isolated_non_pass",
+    reason: evaluated.reason || "",
+  };
 }
 
 function runSingle(cliBin, sourceCode, timeoutMs, hardKillGraceMs, heapLimitBytes) {
@@ -120,9 +85,9 @@ function runSingle(cliBin, sourceCode, timeoutMs, hardKillGraceMs, heapLimitByte
       clearTimeout(timer);
       resolve({
         elapsed_ms: Number((performance.now() - t0).toFixed(2)),
-        exit_code: code,
+        exitCode: code,
         signal,
-        hard_killed: hardKilled,
+        hardKilled,
         stdout: Buffer.concat(outChunks).toString("utf8"),
         stderr: Buffer.concat(errChunks).toString("utf8"),
       });
@@ -153,6 +118,7 @@ async function main() {
 
   const testRoot = path.join(opts.test262Dir, "test");
   const harnessDir = path.join(opts.test262Dir, "harness");
+  const harnessCache = new Map();
   const reverify = [];
   let recovered = 0;
   let persistent = 0;
@@ -161,25 +127,29 @@ async function main() {
   for (const item of timeouts) {
     const full = path.join(testRoot, item.path);
     const src = fs.readFileSync(full, "utf8");
-    const meta = parseFrontmatterIncludes(src);
-    const built = buildSource(src, item.variant, meta, harnessDir);
-    const r = await runSingle(opts.cliBin, built, timeoutMs, hardKillGraceMs, heapLimitBytes);
-
-    let isolatedStatus;
-    let classification;
-    if (r.hard_killed || r.exit_code === 3) {
-      isolatedStatus = "TIMEOUT";
-      classification = "persistent_timeout";
-      persistent++;
-    } else if (r.exit_code === 0) {
-      isolatedStatus = "PASS";
-      classification = "env_contention_recovered";
-      recovered++;
-    } else {
-      isolatedStatus = "FAIL";
-      classification = "isolated_non_pass";
+    const meta = parseFrontmatter(src);
+    const built = buildSource(src, item.variant, meta, harnessCache, harnessDir);
+    if (!built.ok) {
       failed++;
+      reverify.push({
+        path: item.path,
+        variant: item.variant,
+        original_status: "TIMEOUT",
+        original_reason: item.reason || "",
+        isolated_status: "SKIP",
+        isolated_reason: "missing_harness_include",
+        isolated_elapsed_ms: 0,
+        isolated_exit_code: null,
+        classification: "isolated_non_pass",
+      });
+      continue;
     }
+    const r = await runSingle(opts.cliBin, built.code, timeoutMs, hardKillGraceMs, heapLimitBytes);
+    const evalItem = { relPath: item.path, variant: item.variant, meta };
+    const { isolatedStatus, classification, reason } = classifyReverifyResult(evalItem, r);
+    if (classification === "persistent_timeout") persistent++;
+    else if (classification === "env_contention_recovered") recovered++;
+    else failed++;
 
     reverify.push({
       path: item.path,
@@ -187,8 +157,9 @@ async function main() {
       original_status: "TIMEOUT",
       original_reason: item.reason || "",
       isolated_status: isolatedStatus,
+      isolated_reason: reason,
       isolated_elapsed_ms: r.elapsed_ms,
-      isolated_exit_code: r.exit_code,
+      isolated_exit_code: r.exitCode,
       classification,
     });
   }
@@ -215,7 +186,9 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const RUNTIME_MARKER = "__HEME_T262_RUNTIME__";
 const ASYNC_DONE_MARKER = "Test262:AsyncTestComplete";
@@ -925,7 +926,11 @@ async function main() {
   console.log(`TEST262_CAUSES ${JSON.stringify(byCause)}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+export { parseFrontmatter, buildSource, parseJsonError, classifyFailureCause, evaluateRun };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
