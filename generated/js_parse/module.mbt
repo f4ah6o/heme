@@ -1620,24 +1620,24 @@ pub fn Program::is_whole(p : Program) -> Bool {
 }
 
 ///|
-pub fn Program::list(p : Program, x : UInt) -> Array[UInt] {
+pub fn Program::list(p : Program, x : UInt) -> MutArrayView[UInt] {
   let at = (@runtime.to_u64(x) + 1UL)
-  @runtime.slice(p.lists, (at).to_int(), ((at + @runtime.to_u64(p.lists[((at - 1UL)).to_int()]))).to_int())
+  p.lists.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + @runtime.to_u64(p.lists[((at - 1UL)).to_int()]))))
 }
 
 ///|
-pub fn Program::str(p : Program, x : UInt) -> Array[Byte] {
+pub fn Program::str(p : Program, x : UInt) -> MutArrayView[Byte] {
   let r = (p.strs[(@runtime.to_u64(x)).to_int()])._bmoon_copy()
   let at = @runtime.to_u64((r.from & 0x7FFF_FFFFU))
   if (r.from >= 0x8000_0000U) {
-    return @runtime.slice(p.extra, (at).to_int(), ((at + @runtime.to_u64(r.len))).to_int())
+    return @runtime.to_byte_view(p.extra.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + @runtime.to_u64(r.len)))))
   }
-  @runtime.slice(p.source, (at).to_int(), ((at + @runtime.to_u64(r.len))).to_int())
+  @runtime.to_byte_view(p.source.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + @runtime.to_u64(r.len)))))
 }
 
 ///|
-pub fn Program::text(p : Program) -> Array[Byte] {
-  @runtime.slice(p.source, (0).to_int(), ((@runtime.len(p.source) - PADDING)).to_int())
+pub fn Program::text(p : Program) -> MutArrayView[Byte] {
+  @runtime.to_byte_view(p.source.mut_view(start=@runtime.to_i32(0), end=@runtime.to_i32((@runtime.len(p.source) - PADDING))))
 }
 
 ///|
@@ -1647,18 +1647,18 @@ fn check_regex(p : Parser, r : RegexToken) -> Unit raise {
   let mut i = (@runtime.to_u64(r.from) + 1UL)
   let end = (i + len)
   while (i < end) {
-    let d = decode(@runtime.to_byte_array(p.src), i)
+    let d = decode(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), i)
     if (d.ch < 0x10000U) {
       units.push(@runtime.to_u16(d.ch))
     } else {
-      units.push(@runtime.to_u16((0xD800U + ((d.ch - 0x10000U) >> 10))))
+      units.push(@runtime.to_u16((0xD800U + ((d.ch - 0x10000U) >> @runtime.to_i32(10)))))
       units.push(@runtime.to_u16((0xDC00U + (d.ch & 1023U))))
     }
     i += d.len
   }
   let flags = @runtime.text_from_utf8_lossy(name_bytes(p, r.flags))
   try {
-    @js_regexp.check(units, flags)
+    @js_regexp.check__bmoon_view((units).mut_view(), flags)
   } catch {
     @js_regexp.Error_(message=message, ..) => {
       raise fault(p, r.from, { let _sb = StringBuilder(); _sb.write_string("Invalid regular expression: "); _sb.write_string(Show::to_string(message)); _sb.to_string() })
@@ -1691,7 +1691,7 @@ fn unexpected(p : Parser) -> Bad {
   if (t.kind == T_BACKTICK) {
     return fault(p, t.from, "Unexpected template string")
   }
-  let text = @runtime.text_from_utf8_lossy(@runtime.slice(p.src, (at).to_int(), (to).to_int()))
+  let text = @runtime.text_from_utf8_lossy(p.src.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32(to)))
   if (t.kind == T_NAME) {
     return fault(p, t.from, { let _sb = StringBuilder(); _sb.write_string("Unexpected identifier '"); _sb.write_string(Show::to_string(text)); _sb.write_string("'"); _sb.to_string() })
   }
@@ -1724,7 +1724,7 @@ fn is_wide_space(c : UInt) -> Bool {
 }
 
 ///|
-fn decode(s : Array[Byte], at : UInt64) -> Decoded {
+fn decode(s : MutArrayView[Byte], at : UInt64) -> Decoded {
   let a = @runtime.to_u32(s[(at).to_int()])
   if (a < 0x80U) {
     return Decoded::{ ch: a, len: 1UL }
@@ -1737,17 +1737,17 @@ fn decode(s : Array[Byte], at : UInt64) -> Decoded {
     return Decoded::{ ch: 0xFFFDU, len: 1UL }
   }
   if (a < 0xE0U) {
-    return Decoded::{ ch: (((a & 31U) << 6) | b), len: 2UL }
+    return Decoded::{ ch: (((a & 31U) << @runtime.to_i32(6)) | b), len: 2UL }
   }
   let c = (@runtime.to_u32(s[((at + 2UL)).to_int()]) ^ 0x80U)
   if (c >= 64U) {
     return Decoded::{ ch: 0xFFFDU, len: 1UL }
   }
   if (a < 0xF0U) {
-    return Decoded::{ ch: ((((a & 15U) << 12) | (b << 6)) | c), len: 3UL }
+    return Decoded::{ ch: ((((a & 15U) << @runtime.to_i32(12)) | (b << @runtime.to_i32(6))) | c), len: 3UL }
   }
   let d = (@runtime.to_u32(s[((at + 3UL)).to_int()]) ^ 0x80U)
-  let ch = (((((a & 7U) << 18) | (b << 12)) | (c << 6)) | d)
+  let ch = (((((a & 7U) << @runtime.to_i32(18)) | (b << @runtime.to_i32(12))) | (c << @runtime.to_i32(6))) | d)
   if ((((d >= 64U) || (a > 0xF4U)) || (ch < 0x1_0000U)) || (ch > 0x10_FFFFU)) {
     return Decoded::{ ch: 0xFFFDU, len: 1UL }
   }
@@ -1761,31 +1761,31 @@ fn push_char(out : Array[Byte], c : UInt) -> Unit {
     return
   }
   if (c < 0x800U) {
-    out.push(@runtime.to_u8((0xC0U | (c >> 6))))
+    out.push(@runtime.to_u8((0xC0U | (c >> @runtime.to_i32(6)))))
     out.push(@runtime.to_u8((0x80U | (c & 63U))))
     return
   }
   if ((c >= 0xDC00U) && (c <= 0xDFFFU)) {
     let n = @runtime.len(out)
-    if ((((n >= 3UL) && (out[((n - 3UL)).to_int()] == (0xED : Byte))) && (out[((n - 2UL)).to_int()] >= (0xA0 : Byte))) && (out[((n - 2UL)).to_int()] < (0xB0 : Byte))) {
-      let lead = (((@runtime.to_u32(out[((n - 2UL)).to_int()]) & 15U) << 6) | (@runtime.to_u32(out[((n - 1UL)).to_int()]) & 63U))
+    if ((n >= 3UL) && (out[((n - 3UL)).to_int()] == (0xED : Byte)) && (out[((n - 2UL)).to_int()] >= (0xA0 : Byte)) && (out[((n - 2UL)).to_int()] < (0xB0 : Byte))) {
+      let lead = (((@runtime.to_u32(out[((n - 2UL)).to_int()]) & 15U) << @runtime.to_i32(6)) | (@runtime.to_u32(out[((n - 1UL)).to_int()]) & 63U))
       out.truncate(((n - 3UL)).to_int())
-      push_char(@runtime.to_byte_array(out), ((0x1_0000U + (lead << 10)) + (c - 0xDC00U)))
+      push_char(@runtime.to_byte_array(out), ((0x1_0000U + (lead << @runtime.to_i32(10))) + (c - 0xDC00U)))
       return
     }
   }
   if (c < 0x1_0000U) {
-    out.push(@runtime.to_u8((0xE0U | (c >> 12))))
+    out.push(@runtime.to_u8((0xE0U | (c >> @runtime.to_i32(12)))))
   } else {
-    out.push(@runtime.to_u8((0xF0U | (c >> 18))))
-    out.push(@runtime.to_u8((0x80U | ((c >> 12) & 63U))))
+    out.push(@runtime.to_u8((0xF0U | (c >> @runtime.to_i32(18)))))
+    out.push(@runtime.to_u8((0x80U | ((c >> @runtime.to_i32(12)) & 63U))))
   }
-  out.push(@runtime.to_u8((0x80U | ((c >> 6) & 63U))))
+  out.push(@runtime.to_u8((0x80U | ((c >> @runtime.to_i32(6)) & 63U))))
   out.push(@runtime.to_u8((0x80U | (c & 63U))))
 }
 
 ///|
-fn intern_text(p : Parser, text : Array[Byte]) -> UInt {
+fn intern_text(p : Parser, text : MutArrayView[Byte]) -> UInt {
   let at = @runtime.len(p.extra)
   for c in text {
     p.extra.push(c)
@@ -1794,7 +1794,7 @@ fn intern_text(p : Parser, text : Array[Byte]) -> UInt {
     p.extra.push(0)
   }
   let before = @runtime.len(p.names.strs)
-  let id = names_put(p.names, @runtime.to_byte_array(p.src), @runtime.to_byte_array(p.extra), IN_EXTRA, at, @runtime.len(text))
+  let id = names_put(p.names, @runtime.to_byte_view(@runtime.to_byte_view(p.src)), @runtime.to_byte_view(@runtime.to_byte_view(p.extra)), IN_EXTRA, at, @runtime.len(text))
   p.extra.truncate((if (@runtime.to_u64(id) == before) {
     (at + @runtime.len(text))
   } else {
@@ -1806,7 +1806,7 @@ fn intern_text(p : Parser, text : Array[Byte]) -> UInt {
 ///|
 fn intern_buf(p : Parser) -> UInt {
   let b = { let _old = p.buf; p.buf = []; _old }
-  let id = intern_text(p, @runtime.to_byte_array(b))
+  let id = intern_text(p, @runtime.to_byte_view(@runtime.to_byte_view(b)))
   b.clear()
   p.buf = b
   id
@@ -1814,11 +1814,11 @@ fn intern_buf(p : Parser) -> UInt {
 
 ///|
 fn intern_source(p : Parser, at : UInt64, len : UInt64) -> UInt {
-  names_put(p.names, @runtime.to_byte_array(p.src), @runtime.to_byte_array(p.extra), 0U, at, len)
+  names_put(p.names, @runtime.to_byte_view(@runtime.to_byte_view(p.src)), @runtime.to_byte_view(@runtime.to_byte_view(p.extra)), 0U, at, len)
 }
 
 ///|
-fn ident_end(s : Array[Byte], at : UInt64) -> UInt64 {
+fn ident_end(s : MutArrayView[Byte], at : UInt64) -> UInt64 {
   let lo = @runtime.simd_u8x16_from_array(c_IDENT_LO)
   let hi = @runtime.simd_u8x16_from_array(c_IDENT_HI)
   let mut i = at
@@ -1839,7 +1839,7 @@ fn ascii_name(p : Parser, at : UInt64, len : UInt64) -> UInt {
     let w = (@runtime.bytes_load_u64_le(p.src, at) & c_LOW_BYTES[(len).to_int()])
     let h = mix(len, w)
     let slot = p.names.slots[((h & p.names.mask)).to_int()]
-    if ((slot != 0UL) && ((slot >> 32) == (h >> 32))) {
+    if ((slot != 0UL) && ((slot >> @runtime.to_i32(32)) == (h >> @runtime.to_i32(32)))) {
       let id = ((slot & 0xFFFF_FFFFUL) - 1UL)
       if ((p.names.info[(id).to_int()].word == w) && (@runtime.to_u64(p.names.strs[(id).to_int()].len) == len)) {
         return @runtime.to_u32(id)
@@ -1876,7 +1876,7 @@ fn scan(p : Parser) -> Unit raise {
       let mut after = p.src[(to).to_int()]
       let k = c_CLASS[(@runtime.to_u64(after)).to_int()]
       if ((k == (1 : Byte)) || (k == (2 : Byte))) {
-        to = ident_end(@runtime.to_byte_array(p.src), to)
+        to = ident_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), to)
         after = p.src[(to).to_int()]
       }
       if ((after >= (0x80 : Byte)) || (after == (92 : Byte))) {
@@ -1927,7 +1927,7 @@ fn scan(p : Parser) -> Unit raise {
       return string(p, at)
     }
     if (class == (6 : Byte)) {
-      let d = decode(@runtime.to_byte_array(p.src), at)
+      let d = decode(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), at)
       if ((d.ch == 0x2028U) || (d.ch == 0x2029U)) {
         p.tok.nl = true
         at += 3UL
@@ -1942,7 +1942,7 @@ fn scan(p : Parser) -> Unit raise {
     if (c == (47 : Byte)) {
       let d = p.src[((at + 1UL)).to_int()]
       if (d == (47 : Byte)) {
-        at = line_end(@runtime.to_byte_array(p.src), (at + 2UL), p.end)
+        at = line_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (at + 2UL), p.end)
         continue
       }
       if (d == (42 : Byte)) {
@@ -1950,13 +1950,13 @@ fn scan(p : Parser) -> Unit raise {
         continue
       }
     } else if (c == (60 : Byte)) {
-      if (((!p.is_module && (p.src[((at + 1UL)).to_int()] == (33 : Byte))) && (p.src[((at + 2UL)).to_int()] == (45 : Byte))) && (p.src[((at + 3UL)).to_int()] == (45 : Byte))) {
-        at = line_end(@runtime.to_byte_array(p.src), (at + 4UL), p.end)
+      if (!p.is_module && (p.src[((at + 1UL)).to_int()] == (33 : Byte)) && (p.src[((at + 2UL)).to_int()] == (45 : Byte)) && (p.src[((at + 3UL)).to_int()] == (45 : Byte))) {
+        at = line_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (at + 4UL), p.end)
         continue
       }
     } else if (c == (45 : Byte)) {
-      if (((!p.is_module && (p.src[((at + 1UL)).to_int()] == (45 : Byte))) && (p.src[((at + 2UL)).to_int()] == (62 : Byte))) && p.tok.nl) {
-        at = line_end(@runtime.to_byte_array(p.src), (at + 3UL), p.end)
+      if (!p.is_module && (p.src[((at + 1UL)).to_int()] == (45 : Byte)) && (p.src[((at + 2UL)).to_int()] == (62 : Byte)) && p.tok.nl) {
+        at = line_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (at + 3UL), p.end)
         continue
       }
     }
@@ -1965,7 +1965,7 @@ fn scan(p : Parser) -> Unit raise {
 }
 
 ///|
-fn line_end(s : Array[Byte], at : UInt64, end : UInt64) -> UInt64 {
+fn line_end(s : MutArrayView[Byte], at : UInt64, end : UInt64) -> UInt64 {
   let mut i = at
   while (i < end) {
     let v = @runtime.simd_u8x32_load_slice(s, i)
@@ -2221,7 +2221,7 @@ fn ident_text(p : Parser, at : UInt64) -> UInt64 raise {
       if (p.src[((i + 1UL)).to_int()] != (117 : Byte)) {
         raise fault(p, @runtime.to_u32(i), "Invalid Unicode escape sequence")
       }
-      let e = unicode_escape(@runtime.to_byte_array(p.src), (i + 2UL))
+      let e = unicode_escape(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (i + 2UL))
       if (e.len == 0UL) {
         raise fault(p, @runtime.to_u32(i), "Invalid Unicode escape sequence")
       }
@@ -2237,7 +2237,7 @@ fn ident_text(p : Parser, at : UInt64) -> UInt64 raise {
       }
     } else {
       if (c >= (0x80 : Byte)) {
-        let d = decode(@runtime.to_byte_array(p.src), i)
+        let d = decode(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), i)
         ch = d.ch
         len = d.len
       }
@@ -2259,9 +2259,9 @@ fn ident_text(p : Parser, at : UInt64) -> UInt64 raise {
 
 ///|
 fn private_name(p : Parser, at : UInt64) -> Unit raise {
-  let mut to = ident_end(@runtime.to_byte_array(p.src), (at + 1UL))
+  let mut to = ident_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (at + 1UL))
   let c = p.src[((at + 1UL)).to_int()]
-  let simple = ((((to > (at + 1UL)) && !(((c >= (48 : Byte)) && (c <= (57 : Byte))))) && (p.src[(to).to_int()] < (0x80 : Byte))) && (p.src[(to).to_int()] != (92 : Byte)))
+  let simple = ((to > (at + 1UL)) && !(((c >= (48 : Byte)) && (c <= (57 : Byte)))) && (p.src[(to).to_int()] < (0x80 : Byte)) && (p.src[(to).to_int()] != (92 : Byte)))
   let mut id : UInt = 0U
   if simple {
     id = intern_source(p, at, (to - at))
@@ -2280,7 +2280,7 @@ fn hex_value(c : Byte) -> UInt {
   if ((c >= (48 : Byte)) && (c <= (57 : Byte))) {
     return @runtime.to_u32((c - (48 : Byte)))
   }
-  let l = (c | (32 : Byte))
+  let l = (@runtime.to_u8(@runtime.to_i32(c) | @runtime.to_i32(32)))
   if ((l >= (97 : Byte)) && (l <= (102 : Byte))) {
     return (@runtime.to_u32((l - (97 : Byte))) + 10U)
   }
@@ -2288,7 +2288,7 @@ fn hex_value(c : Byte) -> UInt {
 }
 
 ///|
-fn unicode_escape(s : Array[Byte], at : UInt64) -> Decoded {
+fn unicode_escape(s : MutArrayView[Byte], at : UInt64) -> Decoded {
   let mut ch : UInt = 0U
   if (s[(at).to_int()] == (123 : Byte)) {
     let mut i = (at + 1UL)
@@ -2319,7 +2319,7 @@ fn unicode_escape(s : Array[Byte], at : UInt64) -> Decoded {
 }
 
 ///|
-fn escape(s : Array[Byte], at : UInt64) -> Decoded {
+fn escape(s : MutArrayView[Byte], at : UInt64) -> Decoded {
   let c = s[((at + 1UL)).to_int()]
   match c {
     110 => Decoded::{ ch: 10U, len: 2UL }
@@ -2343,7 +2343,7 @@ fn escape(s : Array[Byte], at : UInt64) -> Decoded {
       Decoded::{ ch: ((a * 16U) + b), len: 4UL }
     }
     117 => {
-      let e = unicode_escape(@runtime.to_byte_array(s), (at + 2UL))
+      let e = unicode_escape(@runtime.to_byte_view(@runtime.to_byte_view(s)), (at + 2UL))
       if (e.len == 0UL) {
         return e
       }
@@ -2353,7 +2353,7 @@ fn escape(s : Array[Byte], at : UInt64) -> Decoded {
       if (c < (0x80 : Byte)) {
         return Decoded::{ ch: @runtime.to_u32(c), len: 2UL }
       }
-      let d = decode(@runtime.to_byte_array(s), (at + 1UL))
+      let d = decode(@runtime.to_byte_view(@runtime.to_byte_view(s)), (at + 1UL))
       if ((d.ch == 0x2028U) || (d.ch == 0x2029U)) {
         return Decoded::{ ch: NOTHING, len: 4UL }
       }
@@ -2396,7 +2396,7 @@ fn string(p : Parser, at : UInt64) -> Unit raise {
       plain = false
       p.buf.clear()
     }
-    @runtime.push_bytes(p.buf, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
+    @runtime.push_bytes(p.buf, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
     i = string_escape(p, i)
     from = i
   }
@@ -2404,7 +2404,7 @@ fn string(p : Parser, at : UInt64) -> Unit raise {
   if plain {
     id = intern_source(p, (at + 1UL), ((i - at) - 1UL))
   } else {
-    @runtime.push_bytes(p.buf, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
+    @runtime.push_bytes(p.buf, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
     id = intern_buf(p)
     p.tok.esc = true
   }
@@ -2438,14 +2438,14 @@ fn string_escape(p : Parser, at : UInt64) -> UInt64 raise {
     } else {
       (at + 3UL)
     }
-    while (((i < most) && (p.src[(i).to_int()] >= (48 : Byte))) && (p.src[(i).to_int()] <= (55 : Byte))) {
+    while ((i < most) && (p.src[(i).to_int()] >= (48 : Byte)) && (p.src[(i).to_int()] <= (55 : Byte))) {
       n = ((n * 8U) + @runtime.to_u32((p.src[(i).to_int()] - (48 : Byte))))
       i += 1UL
     }
     push_char(@runtime.to_byte_array(p.buf), n)
     return i
   }
-  let e = escape(@runtime.to_byte_array(p.src), at)
+  let e = escape(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), at)
   if (e.len == 0UL) {
     if (c == (120 : Byte)) {
       raise fault(p, @runtime.to_u32(at), "Invalid hexadecimal escape sequence")
@@ -2495,8 +2495,8 @@ fn template_part(p : Parser, at : UInt64) -> TemplatePart raise {
       continue
     }
     plain = false
-    @runtime.push_bytes(p.buf, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
-    @runtime.push_bytes(p.raw, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
+    @runtime.push_bytes(p.buf, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
+    @runtime.push_bytes(p.raw, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
     if (c == (13 : Byte)) {
       p.buf.push(10)
       p.raw.push(10)
@@ -2509,7 +2509,7 @@ fn template_part(p : Parser, at : UInt64) -> TemplatePart raise {
       continue
     }
     let d = p.src[((i + 1UL)).to_int()]
-    let mut e = escape(@runtime.to_byte_array(p.src), i)
+    let mut e = escape(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), i)
     if ((d >= (48 : Byte)) && (d <= (57 : Byte))) {
       let f = p.src[((i + 2UL)).to_int()]
       e = if ((d == (48 : Byte)) && !(((f >= (48 : Byte)) && (f <= (57 : Byte))))) {
@@ -2534,7 +2534,7 @@ fn template_part(p : Parser, at : UInt64) -> TemplatePart raise {
       p.raw.push(92)
       p.raw.push(10)
     } else {
-      @runtime.push_bytes(p.raw, @runtime.slice(p.src, (i).to_int(), ((i + e.len)).to_int()))
+      @runtime.push_bytes(p.raw, p.src.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + e.len))))
     }
     i += e.len
     from = i
@@ -2546,11 +2546,11 @@ fn template_part(p : Parser, at : UInt64) -> TemplatePart raise {
     raw = intern_source(p, at, (i - at))
     cooked = raw
   } else {
-    @runtime.push_bytes(p.buf, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
-    @runtime.push_bytes(p.raw, @runtime.slice(p.src, (from).to_int(), (i).to_int()))
+    @runtime.push_bytes(p.buf, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
+    @runtime.push_bytes(p.raw, p.src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)))
     cooked = intern_buf(p)
     let r = { let _old = p.raw; p.raw = []; _old }
-    raw = intern_text(p, @runtime.to_byte_array(r))
+    raw = intern_text(p, @runtime.to_byte_view(@runtime.to_byte_view(r)))
     r.clear()
     p.raw = r
   }
@@ -2587,15 +2587,15 @@ fn regex_token(p : Parser) -> RegexToken raise {
     } else if ((c == (47 : Byte)) && !in_class) {
       break
     }
-    if (((c == (10 : Byte)) || (c == (13 : Byte))) || (((c == (0xE2 : Byte)) && (p.src[((i + 1UL)).to_int()] == (0x80 : Byte))) && ((p.src[((i + 2UL)).to_int()] | (1 : Byte)) == (0xA9 : Byte)))) {
+    if (((c == (10 : Byte)) || (c == (13 : Byte))) || ((c == (0xE2 : Byte)) && (p.src[((i + 1UL)).to_int()] == (0x80 : Byte)) && ((@runtime.to_u8(@runtime.to_i32(p.src[((i + 2UL)).to_int()]) | @runtime.to_i32(1))) == (0xA9 : Byte)))) {
       raise fault(p, @runtime.to_u32(start), "Invalid regular expression: missing /")
     }
     i += 1UL
   }
   let pattern = intern_source(p, (start + 1UL), ((i - start) - 1UL))
-  let to = ident_end(@runtime.to_byte_array(p.src), (i + 1UL))
+  let to = ident_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), (i + 1UL))
   let after = p.src[(to).to_int()]
-  if ((after == (92 : Byte)) || ((after >= (0x80 : Byte)) && continues_ident(decode(@runtime.to_byte_array(p.src), to).ch))) {
+  if ((after == (92 : Byte)) || ((after >= (0x80 : Byte)) && continues_ident(decode(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), to).ch))) {
     raise fault(p, @runtime.to_u32(to), "Invalid regular expression flags")
   }
   let flags = intern_source(p, (i + 1UL), ((to - i) - 1UL))
@@ -2609,7 +2609,7 @@ fn number(p : Parser, at : UInt64) -> Unit raise {
   let mut i = at
   let mut n : UInt64 = 0UL
   let mut c = p.src[(i).to_int()]
-  while (((c >= (48 : Byte)) && (c <= (57 : Byte))) && (i < (at + 16UL))) {
+  while ((c >= (48 : Byte)) && (c <= (57 : Byte)) && (i < (at + 16UL))) {
     n = ((n * 10UL) + @runtime.to_u64((c - (48 : Byte))))
     i += 1UL
     c = p.src[(i).to_int()]
@@ -2620,16 +2620,16 @@ fn number(p : Parser, at : UInt64) -> Unit raise {
       let dot = i
       i += 1UL
       c = p.src[(i).to_int()]
-      while (((c >= (48 : Byte)) && (c <= (57 : Byte))) && (i < (at + 17UL))) {
+      while ((c >= (48 : Byte)) && (c <= (57 : Byte)) && (i < (at + 17UL))) {
         n = ((n * 10UL) + @runtime.to_u64((c - (48 : Byte))))
         i += 1UL
         c = p.src[(i).to_int()]
       }
-      if (((((((i - at) <= 16UL) && ((i - at) > 1UL)) && (c_CLASS[(@runtime.to_u64(c)).to_int()] != (1 : Byte))) && (c < (0x80 : Byte))) && (c != (92 : Byte))) && !(((c >= (48 : Byte)) && (c <= (57 : Byte))))) {
+      if (((i - at) <= 16UL) && ((i - at) > 1UL) && (c_CLASS[(@runtime.to_u64(c)).to_int()] != (1 : Byte)) && (c < (0x80 : Byte)) && (c != (92 : Byte)) && !(((c >= (48 : Byte)) && (c <= (57 : Byte))))) {
         p.tok.num = (@runtime.to_f64(n) / c_POWERS[(((i - dot) - 1UL)).to_int()])
         return done(p, at, (i - at), T_NUM)
       }
-    } else if (((c_CLASS[(@runtime.to_u64(c)).to_int()] != (1 : Byte)) && (c < (0x80 : Byte))) && (c != (92 : Byte))) {
+    } else if ((c_CLASS[(@runtime.to_u64(c)).to_int()] != (1 : Byte)) && (c < (0x80 : Byte)) && (c != (92 : Byte))) {
       p.tok.num = @runtime.to_f64(n)
       return done(p, at, (i - at), T_NUM)
     }
@@ -2668,7 +2668,7 @@ fn digits(p : Parser, at : UInt64, base : UInt) -> UInt64 raise {
 fn slow_number(p : Parser, at : UInt64) -> Unit raise {
   p.buf.clear()
   let a = p.src[(at).to_int()]
-  let b = (p.src[((at + 1UL)).to_int()] | (32 : Byte))
+  let b = (@runtime.to_u8(@runtime.to_i32(p.src[((at + 1UL)).to_int()]) | @runtime.to_i32(32)))
   let base : UInt = if (a != (48 : Byte)) {
     10U
   } else if (b == (120 : Byte)) {
@@ -2692,7 +2692,7 @@ fn slow_number(p : Parser, at : UInt64) -> Unit raise {
     }
     big = (p.src[(i).to_int()] == (110 : Byte))
     if !big {
-      value = binary_value(@runtime.to_byte_array(@runtime.slice_from(p.buf, (2).to_int())), base)
+      value = binary_value(@runtime.to_byte_view(@runtime.to_byte_view(p.buf.mut_view(start=@runtime.to_i32(2)))), base)
     }
   } else if ((a == (48 : Byte)) && (((p.src[((at + 1UL)).to_int()] >= (48 : Byte)) && (p.src[((at + 1UL)).to_int()] <= (57 : Byte))) || (p.src[((at + 1UL)).to_int()] == (95 : Byte)))) {
     if (p.octal_at == NIL) {
@@ -2713,10 +2713,10 @@ fn slow_number(p : Parser, at : UInt64) -> Unit raise {
       i += 1UL
     }
     if octal {
-      value = binary_value(@runtime.to_byte_array(p.buf), 8U)
+      value = binary_value(@runtime.to_byte_view(@runtime.to_byte_view(p.buf)), 8U)
     } else {
       i = fraction(p, i)
-      value = decimal_value(@runtime.to_byte_array(p.buf))
+      value = decimal_value(@runtime.to_byte_view(@runtime.to_byte_view(p.buf)))
     }
   } else {
     if (a != (46 : Byte)) {
@@ -2726,14 +2726,14 @@ fn slow_number(p : Parser, at : UInt64) -> Unit raise {
       big = true
     } else {
       i = fraction(p, i)
-      value = decimal_value(@runtime.to_byte_array(p.buf))
+      value = decimal_value(@runtime.to_byte_view(@runtime.to_byte_view(p.buf)))
     }
   }
   if big {
     i += 1UL
   }
   let c = p.src[(i).to_int()]
-  if ((c == (92 : Byte)) || continues_ident(decode(@runtime.to_byte_array(p.src), i).ch)) {
+  if ((c == (92 : Byte)) || continues_ident(decode(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), i).ch)) {
     raise fault(p, @runtime.to_u32(i), "Identifier starts immediately after numeric literal")
   }
   if big {
@@ -2758,7 +2758,7 @@ fn fraction(p : Parser, at : UInt64) -> UInt64 raise {
     i = digits(p, (i + 1UL), 10U)
     p.buf.push(48)
   }
-  if ((p.src[(i).to_int()] | (32 : Byte)) == (101 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(p.src[(i).to_int()]) | @runtime.to_i32(32))) == (101 : Byte)) {
     p.buf.push(101)
     i += 1UL
     if ((p.src[(i).to_int()] == (43 : Byte)) || (p.src[(i).to_int()] == (45 : Byte))) {
@@ -2775,9 +2775,9 @@ fn fraction(p : Parser, at : UInt64) -> UInt64 raise {
 }
 
 ///|
-fn decimal_value(text : Array[Byte]) -> Double {
+fn decimal_value(text : MutArrayView[Byte]) -> Double {
   if ((@runtime.len(text) > 0UL) && (text[0] == (46 : Byte))) {
-    let t : Array[Byte] = [48]
+    let t : Array[Byte] = ([(48 : Byte)] : Array[Byte])
     for c in text {
       t.push(c)
     }
@@ -2795,7 +2795,7 @@ fn decimal_value(text : Array[Byte]) -> Double {
 }
 
 ///|
-fn binary_value(text : Array[Byte], base : UInt) -> Double {
+fn binary_value(text : MutArrayView[Byte], base : UInt) -> Double {
   let bits : UInt = if (base == 16U) {
     4U
   } else if (base == 8U) {
@@ -2810,7 +2810,7 @@ fn binary_value(text : Array[Byte], base : UInt) -> Double {
     let d = hex_value(c)
     for k in 0U..<bits {
       let bit = ((d >> @runtime.to_i32(((bits - 1U) - k))) & 1U)
-      if ((n >> 62) == 0UL) {
+      if ((n >> @runtime.to_i32(62)) == 0UL) {
         n = ((n * 2UL) + @runtime.to_u64(bit))
       } else {
         exp += 1UL
@@ -2837,7 +2837,7 @@ fn binary_value(text : Array[Byte], base : UInt) -> Double {
 ///|
 fn mix(h : UInt64, w : UInt64) -> UInt64 {
   let x = ((h ^ w) * 0x9E37_79B9_7F4A_7C15UL)
-  (x ^ (x >> 32))
+  (x ^ (x >> @runtime.to_i32(32)))
 }
 
 ///|
@@ -2854,7 +2854,7 @@ fn names_new(hint : UInt64) -> Names {
 }
 
 ///|
-fn hash_long(t : Array[Byte], at : UInt64, len : UInt64) -> UInt64 {
+fn hash_long(t : MutArrayView[Byte], at : UInt64, len : UInt64) -> UInt64 {
   let mut h : UInt64 = len
   let mut i : UInt64 = 0UL
   while ((i + 8UL) < len) {
@@ -2865,28 +2865,28 @@ fn hash_long(t : Array[Byte], at : UInt64, len : UInt64) -> UInt64 {
 }
 
 ///|
-fn names_put(n : Names, src : Array[Byte], extra : Array[Byte], tag : UInt, at : UInt64, len : UInt64) -> UInt {
-  let t : Array[Byte] = if (tag == 0U) {
-    src
+fn names_put(n : Names, src : MutArrayView[Byte], extra : MutArrayView[Byte], tag : UInt, at : UInt64, len : UInt64) -> UInt {
+  let t : MutArrayView[Byte] = @runtime.to_byte_view(if (tag == 0U) {
+    @runtime.to_byte_view(src)
   } else {
-    extra
-  }
+    @runtime.to_byte_view(extra)
+  })
   let mut word = @runtime.bytes_load_u64_le(t, at)
   let mut h : UInt64 = 0UL
   if (len <= 8UL) {
     word = (word & c_LOW_BYTES[(len).to_int()])
     h = mix(len, word)
   } else {
-    h = hash_long(@runtime.to_byte_array(t), at, len)
+    h = hash_long(@runtime.to_byte_view(@runtime.to_byte_view(t)), at, len)
   }
-  let want = (h >> 32)
+  let want = (h >> @runtime.to_i32(32))
   let mut i = (h & n.mask)
   while true {
     let slot = n.slots[(i).to_int()]
     if (slot == 0UL) {
       break
     }
-    if ((slot >> 32) == want) {
+    if ((slot >> @runtime.to_i32(32)) == want) {
       let id = ((slot & 0xFFFF_FFFFUL) - 1UL)
       if (n.info[(id).to_int()].word == word) {
         let r = (n.strs[(id).to_int()])._bmoon_copy()
@@ -2896,9 +2896,9 @@ fn names_put(n : Names, src : Array[Byte], extra : Array[Byte], tag : UInt, at :
           }
           let from = @runtime.to_u64((r.from & 0x7FFF_FFFFU))
           let same = if (r.from >= IN_EXTRA) {
-            (@runtime.slice(extra, (from).to_int(), ((from + len)).to_int()) == @runtime.slice(t, (at).to_int(), ((at + len)).to_int()))
+            (extra.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32((from + len))) == t.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + len))))
           } else {
-            (@runtime.slice(src, (from).to_int(), ((from + len)).to_int()) == @runtime.slice(t, (at).to_int(), ((at + len)).to_int()))
+            (src.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32((from + len))) == t.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + len))))
           }
           if same {
             return @runtime.to_u32(id)
@@ -2909,17 +2909,17 @@ fn names_put(n : Names, src : Array[Byte], extra : Array[Byte], tag : UInt, at :
     i = ((i + 1UL) & n.mask)
   }
   let id = @runtime.len(n.strs)
-  n.slots[(i).to_int()] = ((want << 32) | (id + 1UL))
+  n.slots[(i).to_int()] = ((want << @runtime.to_i32(32)) | (id + 1UL))
   n.strs.push(StrRange::{ from: (@runtime.to_u32(at) | tag), len: @runtime.to_u32(len) })
   n.info.push(NameInfo::{ word, pending: NIL, bind: NIL })
   if ((id * 2UL) >= n.mask) {
-    names_grow(n, @runtime.to_byte_array(src), @runtime.to_byte_array(extra))
+    names_grow(n, @runtime.to_byte_view(@runtime.to_byte_view(src)), @runtime.to_byte_view(@runtime.to_byte_view(extra)))
   }
   @runtime.to_u32(id)
 }
 
 ///|
-fn names_grow(n : Names, src : Array[Byte], extra : Array[Byte]) -> Unit {
+fn names_grow(n : Names, src : MutArrayView[Byte], extra : MutArrayView[Byte]) -> Unit {
   let cap = ((n.mask + 1UL) * 4UL)
   let slots : Array[UInt64] = Array::make((cap).to_int(), 0)
   let mask = (cap - 1UL)
@@ -2930,15 +2930,15 @@ fn names_grow(n : Names, src : Array[Byte], extra : Array[Byte]) -> Unit {
     let h = if (len <= 8UL) {
       mix(len, n.info[(id).to_int()].word)
     } else if (r.from >= IN_EXTRA) {
-      hash_long(@runtime.to_byte_array(extra), at, len)
+      hash_long(@runtime.to_byte_view(@runtime.to_byte_view(extra)), at, len)
     } else {
-      hash_long(@runtime.to_byte_array(src), at, len)
+      hash_long(@runtime.to_byte_view(@runtime.to_byte_view(src)), at, len)
     }
     let mut i = (h & mask)
     while (slots[(i).to_int()] != 0UL) {
       i = ((i + 1UL) & mask)
     }
-    slots[(i).to_int()] = (((h >> 32) << 32) | (id + 1UL))
+    slots[(i).to_int()] = (((h >> @runtime.to_i32(32)) << @runtime.to_i32(32)) | (id + 1UL))
   }
   n.slots = slots
   n.mask = mask
@@ -2951,6 +2951,11 @@ pub fn names_bytes(n : Names) -> UInt64 {
 
 ///|
 pub fn parse(source : Array[Byte], goal : Goal, options : Options) -> Program raise {
+  return parse__bmoon_view(source.mut_view(), goal, options)
+}
+
+///|
+pub fn parse__bmoon_view(source : MutArrayView[Byte], goal : Goal, options : Options) -> Program raise {
   if (@runtime.len(source) > 0x4000_0000UL) {
     raise SyntaxError::SyntaxError(message="Source is too long", pos=0)
   }
@@ -2984,7 +2989,7 @@ pub fn parse_owned(source : Array[Byte], goal : Goal, options : Options) -> Prog
 }
 
 ///|
-fn estimate(src : Array[Byte], end : UInt64) -> UInt64 {
+fn estimate(src : MutArrayView[Byte], end : UInt64) -> UInt64 {
   if (end < 4096UL) {
     return ((end / 3UL) + 16UL)
   }
@@ -3008,8 +3013,8 @@ fn new_parser(src : Array[Byte], goal : Goal, options : Options) -> Parser {
   let cx = Cx::{ strict: (is_module || options.strict), is_async: is_module, is_generator: false, in_params: false, can_return: false, new_target: options.new_target, super_property: options.super_property, super_call: options.super_call, no_arguments: options.no_arguments, static_block: false, in_loop: false, in_switch: false, no_in: false, labels: 0U, func: 0U, scope: NIL, var_open: 0U, body_ref: 0U }
   let tok = Token::{ kind: T_EOF, nl: false, esc: false, from: 0U, to: 0U, val: 0U, prev_to: 0U, num: 0.0 }
   let hint = @runtime.num_min(end, 4_194_304UL)
-  let guess = estimate(@runtime.to_byte_array(src), end)
-  let p = Parser::{ src: src, end, at: 0UL, tok: tok._bmoon_copy(), cx: cx._bmoon_copy(), is_module, goal, options: options, depth: 0U, cover_err: NIL, cover_proto: false, last_yield: 0U, last_await: 0U, last_await_name: 0U, last_eval: NIL, sloppy_evals: [], strict_bad: NIL, octal_at: NIL, dup_param: NIL, share_params: false, has_top_await: false, err_msg: "", err_pos: 0U, names: names_new((hint / 32UL)), one: FixedArray::make((128).to_int(), 0), extra: [], buf: [], raw: [], nodes: Array::new(capacity=(guess).to_int()), lists: Array::new(capacity=(((guess * 2UL) / 3UL)).to_int()), nums: Array::new(capacity=((guess / 16UL)).to_int()), funcs: [], classes: [], members: [], scopes: [], bindings: [], binds: [], refs: Array::new(capacity=((guess / 2UL)).to_int()), requests: [], imports: [], exports: [], local_exports: [], tmp: [], tmp_members: [], open: [], hoisted: [], annex: [], labels: [], check_nodes: NIL, spans: [], copies: [], replay: false, target: NIL, cur: Counts::{ refs: 0U, scopes: 0U, funcs: 0U, classes: 0U, members: 0U, bindings: 0U }, undo: Undo::{ func: 0, params: 0, body: 0, nodes: 0, lists: 0, nums: 0, scopes: [], classes: [], members: [] }, astray: false }
+  let guess = estimate(@runtime.to_byte_view(@runtime.to_byte_view(src)), end)
+  let p = Parser::{ src: src, end, at: 0UL, tok: tok._bmoon_copy(), cx: cx._bmoon_copy(), is_module, goal, options: options, depth: 0U, cover_err: NIL, cover_proto: false, last_yield: 0U, last_await: 0U, last_await_name: 0U, last_eval: NIL, sloppy_evals: [], strict_bad: NIL, octal_at: NIL, dup_param: NIL, share_params: false, has_top_await: false, err_msg: "", err_pos: 0U, names: names_new((hint / 32UL)), one: FixedArray::make((128).to_int(), 0U), extra: ([] : Array[Byte]), buf: ([] : Array[Byte]), raw: ([] : Array[Byte]), nodes: Array::new(capacity=(guess).to_int()), lists: Array::new(capacity=(((guess * 2UL) / 3UL)).to_int()), nums: Array::new(capacity=((guess / 16UL)).to_int()), funcs: [], classes: [], members: [], scopes: [], bindings: [], binds: [], refs: Array::new(capacity=((guess / 2UL)).to_int()), requests: [], imports: [], exports: [], local_exports: [], tmp: [], tmp_members: [], open: [], hoisted: [], annex: [], labels: [], check_nodes: NIL, spans: [], copies: [], replay: false, target: NIL, cur: Counts::{ refs: 0U, scopes: 0U, funcs: 0U, classes: 0U, members: 0U, bindings: 0U }, undo: Undo::{ func: 0, params: 0, body: 0, nodes: 0, lists: 0, nums: 0, scopes: [], classes: [], members: [] }, astray: false }
   if ((guess >= 16384UL) && (guess <= (8388608UL / 20UL))) {
     p.check_nodes = @runtime.to_u32(@runtime.len(p.nodes))
   }
@@ -3027,7 +3032,7 @@ fn seed(p : Parser) -> Unit {
     while (p.names.slots[(at).to_int()] != 0UL) {
       at = ((at + 1UL) & p.names.mask)
     }
-    p.names.slots[(at).to_int()] = (((h >> 32) << 32) | (i + 1UL))
+    p.names.slots[(at).to_int()] = (((h >> @runtime.to_i32(32)) << @runtime.to_i32(32)) | (i + 1UL))
     p.names.strs.push(StrRange::{ from: (c_SEED_FROM[(i).to_int()] | IN_EXTRA), len: c_SEED_LEN[(i).to_int()] })
     p.names.info.push(NameInfo::{ word: c_SEED_WORD[(i).to_int()], pending: NIL, bind: NIL })
   }
@@ -3087,13 +3092,13 @@ fn[T] fitted(v : Array[T]) -> Array[T] {
 ///|
 fn program(p : Parser) -> Unit raise {
   let function = (p.goal == Goal::FunctionBody)
-  if ((!function && (p.src[0] == (35 : Byte))) && (p.src[1] == (33 : Byte))) {
-    p.at = line_end(@runtime.to_byte_array(p.src), 2UL, p.end)
+  if (!function && (p.src[0] == (35 : Byte)) && (p.src[1] == (33 : Byte))) {
+    p.at = line_end(@runtime.to_byte_view(@runtime.to_byte_view(p.src)), 2UL, p.end)
   }
   let kind = match p.goal {
-    Module => ScopeKind::Module
-    Eval => ScopeKind::Eval
-    FunctionBody => ScopeKind::Function
+    Goal::Module => ScopeKind::Module
+    Goal::Eval => ScopeKind::Eval
+    Goal::FunctionBody => ScopeKind::Function
     _ => ScopeKind::Script
   }
   ignore(push_func(p, FuncKind::Normal, NIL, 0U))
@@ -3205,7 +3210,7 @@ fn eat(p : Parser, kind : Byte) -> Bool raise {
 
 ///|
 fn at_word(p : Parser, name : UInt) -> Bool {
-  (((p.tok.kind == T_NAME) && (p.tok.val == name)) && !p.tok.esc)
+  ((p.tok.kind == T_NAME) && (p.tok.val == name) && !p.tok.esc)
 }
 
 ///|
@@ -3258,7 +3263,7 @@ fn check_name(p : Parser, name : UInt, pos : UInt, binding : Bool) -> Unit raise
   if ((name == N_YIELD) && p.cx.is_generator) {
     raise fault(p, pos, "Unexpected identifier 'yield'")
   }
-  if (((name == N_ARGUMENTS) && p.cx.no_arguments) && !binding) {
+  if ((name == N_ARGUMENTS) && p.cx.no_arguments && !binding) {
     raise fault(p, pos, "'arguments' is not allowed in class field initializer or static initialization block")
   }
   if (name >= N_EVAL) {
@@ -3321,7 +3326,7 @@ fn function_rest(p : Parser, kind : FuncKind, name : UInt, name_pos : UInt, is_a
   p.funcs[(@runtime.to_u64(f)).to_int()].is_expr = is_expr
   p.strict_bad = NIL
   p.dup_param = NIL
-  if (((((name != NIL) && (name != N_AWAIT)) && (name < N_SPECIAL_END)) && (name >= N_RESERVED)) && (kind == FuncKind::Normal)) {
+  if ((name != NIL) && (name != N_AWAIT) && (name < N_SPECIAL_END) && (name >= N_RESERVED) && (kind == FuncKind::Normal)) {
     p.strict_bad = name_pos
   }
   p.cx.func = f
@@ -3379,7 +3384,7 @@ fn function_rest(p : Parser, kind : FuncKind, name : UInt, name_pos : UInt, is_a
   if (p.tok.kind != T_RPAREN) {
     raise unexpected(p)
   }
-  if (((f == 1U) && (p.options.dynamic_params_end != 0UL)) && (@runtime.to_u64(p.tok.from) != p.options.dynamic_params_end)) {
+  if ((f == 1U) && (p.options.dynamic_params_end != 0UL) && (@runtime.to_u64(p.tok.from) != p.options.dynamic_params_end)) {
     raise fault(p, p.tok.from, "Invalid dynamic function parameter list")
   }
   let count = (@runtime.len(p.tmp) - base)
@@ -3479,7 +3484,7 @@ fn finish_function(p : Parser, f : UInt, scope : UInt, body : Body) -> Unit {
   hoist_annex(p)
   if (body.scope != scope) {
     let h = p.names.info[(@runtime.to_u64(N_ARGUMENTS)).to_int()].bind
-    force_arguments = (((h != NIL) && (p.bindings[(@runtime.to_u64(h)).to_int()].scope == body.scope)) && (p.bindings[(@runtime.to_u64(h)).to_int()].kind == BindKind::Var))
+    force_arguments = ((h != NIL) && (p.bindings[(@runtime.to_u64(h)).to_int()].scope == body.scope) && (p.bindings[(@runtime.to_u64(h)).to_int()].kind == BindKind::Var))
     ignore(close_scope(p))
   }
   let func = (p.funcs[(@runtime.to_u64(f)).to_int()])._bmoon_copy()
@@ -3494,19 +3499,19 @@ fn finish_function(p : Parser, f : UInt, scope : UInt, body : Body) -> Unit {
     if ((func.kind != FuncKind::FieldInit) && (func.kind != FuncKind::StaticBlock)) {
       func.uses_arguments = implicit(p, N_ARGUMENTS, BindKind::Arguments)
       let existing = p.names.info[(@runtime.to_u64(N_ARGUMENTS)).to_int()].bind
-      if ((force_arguments && !func.uses_arguments) && ((existing == NIL) || (p.bindings[(@runtime.to_u64(existing)).to_int()].scope != scope))) {
+      if (force_arguments && !func.uses_arguments && ((existing == NIL) || (p.bindings[(@runtime.to_u64(existing)).to_int()].scope != scope))) {
         ignore(add_binding(p, (@runtime.len(p.open) - 1UL), N_ARGUMENTS, BindKind::Arguments, 0U))
         func.uses_arguments = true
       }
     }
     let dynamic = ((f == 1U) && (p.options.dynamic_params_end != 0UL))
-    if ((((func.name != NIL) && (func.kind == FuncKind::Normal)) && func.is_expr) && !dynamic) {
+    if ((func.name != NIL) && (func.kind == FuncKind::Normal) && func.is_expr && !dynamic) {
       ignore(implicit(p, func.name, BindKind::FunctionName))
     }
   }
   let first_ref = p.open[((@runtime.len(p.open) - 1UL)).to_int()].first_ref
   func.has_direct_eval = ((p.last_eval != NIL) && (p.last_eval >= first_ref))
-  p.share_params = ((func.uses_arguments && func.simple_params) && !func.strict)
+  p.share_params = (func.uses_arguments && func.simple_params && !func.strict)
   ignore(close_scope(p))
   func.scope = scope
   func.body_scope = body.scope
@@ -3612,7 +3617,7 @@ fn arrow_rest(p : Parser, is_async : Bool, from : UInt, first_ref : UInt, first_
     }
     to_pattern(p, e, B_PARAM)
     let op = p.nodes[(@runtime.to_u64(e)).to_int()].op
-    if (((op != Op::PatDefault) && (op != Op::PatRest)) && (@runtime.to_u64(arity) == (i - base))) {
+    if ((op != Op::PatDefault) && (op != Op::PatRest) && (@runtime.to_u64(arity) == (i - base))) {
       arity += 1U
     }
   }
@@ -3729,7 +3734,7 @@ fn function_declaration(p : Parser, is_async : Bool, from : UInt, is_default : B
     return node
   }
   let top = (@runtime.len(p.open) - 1UL)
-  if (((!p.cx.strict && !is_async) && !is_generator) && (@runtime.to_u32(top) != p.cx.var_open)) {
+  if (!p.cx.strict && !is_async && !is_generator && (@runtime.to_u32(top) != p.cx.var_open)) {
     p.annex.push(Annex::{ node, name, scope: p.cx.scope, pos })
   }
   node
@@ -3879,9 +3884,9 @@ fn class_member(p : Parser, first : UInt, derived : Bool) -> Member raise {
     return (m)._bmoon_copy()
   }
   let mut accessor = false
-  if (((p.tok.kind == T_NAME) && !p.tok.esc) && (name_bytes(p, p.tok.val) == @runtime.to_byte_array("accessor"))) {
+  if ((p.tok.kind == T_NAME) && !p.tok.esc && @runtime.bytes_eq(name_bytes(p, p.tok.val), "accessor")) {
     let next = peek(p)
-    if (((!next.nl && !ends_name(next.kind)) && (next.kind != T_SEMI)) && (next.kind != T_MUL)) {
+    if (!next.nl && !ends_name(next.kind) && (next.kind != T_SEMI) && (next.kind != T_MUL)) {
       accessor = true
       next_token(p)
     }
@@ -3891,7 +3896,7 @@ fn class_member(p : Parser, first : UInt, derived : Bool) -> Member raise {
   let gen = (!accessor && eat(p, T_MUL))
   let mut fk = FuncKind::Method
   let mut mark = P_OTHER
-  if ((!accessor && !gen) && !async_) {
+  if (!accessor && !gen && !async_) {
     if modifier(p, N_GET) {
       fk = FuncKind::Getter
       m.kind = MemberKind::Getter
@@ -4074,10 +4079,10 @@ fn assign_inner(p : Parser) -> UInt raise {
   if (p.tok.kind == T_NAME) {
     let name = p.tok.val
     let special = ((name < N_SPECIAL_END) || (name == N_ASYNC))
-    if ((special && (name == N_YIELD)) && p.cx.is_generator) {
+    if (special && (name == N_YIELD) && p.cx.is_generator) {
       return yield_expression(p)
     }
-    if ((special && (name == N_AWAIT)) && p.cx.is_async) {
+    if (special && (name == N_AWAIT) && p.cx.is_async) {
       left = unary(p, (0 : Byte))
     } else {
       let esc = p.tok.esc
@@ -4085,10 +4090,10 @@ fn assign_inner(p : Parser) -> UInt raise {
       let first_scope = scope_count(p)
       let first_func = func_count(p)
       next_token(p)
-      if (((special && (name == N_ASYNC)) && !esc) && !p.tok.nl) {
+      if (special && (name == N_ASYNC) && !esc && !p.tok.nl) {
         if (p.tok.kind == K_FUNCTION) {
           left = function_expression(p, true, from)
-        } else if ((p.tok.kind == T_NAME) && !(((p.cx.no_in && at_word(p, N_OF)) && (peek(p).kind != T_ARROW)))) {
+        } else if ((p.tok.kind == T_NAME) && !((p.cx.no_in && at_word(p, N_OF) && (peek(p).kind != T_ARROW)))) {
           let x = p.tok.val
           let pos = p.tok.from
           next_token(p)
@@ -4121,7 +4126,7 @@ fn assign_inner(p : Parser) -> UInt raise {
       } else {
         left = ident(p, name, from)
       }
-      if (((p.tok.kind == T_ARROW) && !p.tok.nl) && (p.nodes[(@runtime.to_u64(left)).to_int()].op == Op::Ident)) {
+      if ((p.tok.kind == T_ARROW) && !p.tok.nl && (p.nodes[(@runtime.to_u64(left)).to_int()].op == Op::Ident)) {
         let base = @runtime.len(p.tmp)
         p.tmp.push(left)
         return arrow_rest(p, false, from, first_ref, first_scope, first_func, base)
@@ -4190,7 +4195,7 @@ fn assignment(p : Parser, left : UInt) -> UInt raise {
     if (p.cover_err != NIL) {
       raise cover_fault(p)
     }
-    if !(((p.options.web_compat && (n.op is Op::Call)) && (kind < T_LAND_A))) {
+    if !((p.options.web_compat && (n.op is Op::Call) && (kind < T_LAND_A))) {
       simple_target(p, left, "Invalid left-hand side in assignment")
     }
   }
@@ -4246,7 +4251,7 @@ fn yield_expression(p : Parser) -> UInt raise {
       let e = assign(p)
       return add(p, Op::YieldStar, 0, e, 0U, 0U, pos)
     }
-    if (((p.tok.kind > T_ARROW) && (p.tok.kind != K_IN)) && (p.tok.kind != T_QUESTION)) {
+    if ((p.tok.kind > T_ARROW) && (p.tok.kind != K_IN) && (p.tok.kind != T_QUESTION)) {
       let e = assign(p)
       return add(p, Op::Yield, 0, e, 0U, 0U, pos)
     }
@@ -4307,13 +4312,13 @@ fn mixed_coalesce(p : Parser, pos : UInt) -> Bad {
 ///|
 fn is_logical(p : Parser, e : UInt) -> Bool {
   let n = (p.nodes[(@runtime.to_u64(e)).to_int()])._bmoon_copy()
-  (((n.op == Op::And) || (n.op == Op::Or)) && ((n.flags & c_F_PAREN) == 0))
+  (((n.op == Op::And) || (n.op == Op::Or)) && ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(c_F_PAREN))) == 0))
 }
 
 ///|
 fn is_coalesce(p : Parser, e : UInt) -> Bool {
   let n = (p.nodes[(@runtime.to_u64(e)).to_int()])._bmoon_copy()
-  ((n.op == Op::Coalesce) && ((n.flags & c_F_PAREN) == 0))
+  ((n.op == Op::Coalesce) && ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(c_F_PAREN))) == 0))
 }
 
 ///|
@@ -4348,7 +4353,7 @@ fn unary(p : Parser, prec : Byte) -> UInt raise {
     p.depth -= 1U
     simple_target(p, e, "Invalid left-hand side expression in prefix operation")
     let flags = if (kind == T_DEC) {
-      (F_PREFIX | F_DEC)
+      (@runtime.to_u16(@runtime.to_i32(F_PREFIX) | @runtime.to_i32(F_DEC)))
     } else {
       F_PREFIX
     }
@@ -4394,7 +4399,7 @@ fn unary_code(op : Unary) -> UInt16 {
   match op {
     Unary::Neg => 0
     Unary::Plus => 1
-    Not => 2
+    Unary::Not => 2
     Unary::BitNot => 3
     Unary::Typeof => 4
     Unary::Void => 5
@@ -4548,7 +4553,7 @@ fn call(p : Parser, callee : UInt, more : UInt16) -> UInt raise {
   let base = @runtime.len(p.tmp)
   let n = (p.nodes[(@runtime.to_u64(callee)).to_int()])._bmoon_copy()
   let mut flags = more
-  if (((n.op == Op::Ident) && (n.a == N_EVAL)) && (flags == 0)) {
+  if ((n.op == Op::Ident) && (n.a == N_EVAL) && (flags == 0)) {
     flags = (flags | F_EVAL)
     p.last_eval = n.b
     if !p.cx.strict {
@@ -4632,7 +4637,7 @@ fn new_expression(p : Parser) -> UInt raise {
     }
     callee = primary(p)
   }
-  if ((p.nodes[(@runtime.to_u64(callee)).to_int()].op == Op::ImportCall) && ((p.nodes[(@runtime.to_u64(callee)).to_int()].flags & c_F_PAREN) == 0)) {
+  if ((p.nodes[(@runtime.to_u64(callee)).to_int()].op == Op::ImportCall) && ((@runtime.to_u16(@runtime.to_i32(p.nodes[(@runtime.to_u64(callee)).to_int()].flags) & @runtime.to_i32(c_F_PAREN))) == 0)) {
     raise fault(p, pos, "Cannot use new with import")
   }
   callee = suffix(p, callee, false)
@@ -4659,7 +4664,7 @@ fn primary(p : Parser) -> UInt raise {
     let name = p.tok.val
     let esc = p.tok.esc
     next_token(p)
-    if ((((name == N_ASYNC) && (p.tok.kind == K_FUNCTION)) && !p.tok.nl) && !esc) {
+    if ((name == N_ASYNC) && (p.tok.kind == K_FUNCTION) && !p.tok.nl && !esc) {
       return function_expression(p, true, pos)
     }
     return ident(p, name, pos)
@@ -4833,7 +4838,7 @@ fn paren(p : Parser, arrow : Bool) -> UInt raise {
   }
   p.cx.no_in = no_in
   expect(p, T_RPAREN)
-  if (((p.tok.kind == T_ARROW) && !p.tok.nl) && arrow) {
+  if ((p.tok.kind == T_ARROW) && !p.tok.nl && arrow) {
     return arrow_rest(p, false, from, first_ref, first_scope, first_func, base)
   }
   if (only_params != NIL) {
@@ -5020,7 +5025,7 @@ fn object(p : Parser) -> UInt raise {
       let mut key = Key::{ node: 0U, computed: false, name: NIL }
       if (kind == T_NAME) {
         next_token(p)
-        if (((((name >= N_ASYNC) && (name <= N_SET)) && (name != N_OF)) && !esc) && !ends_name(p.tok.kind)) {
+        if ((name >= N_ASYNC) && (name <= N_SET) && (name != N_OF) && !esc && !ends_name(p.tok.kind)) {
           if (name == N_ASYNC) {
             if p.tok.nl {
               raise unexpected(p)
@@ -5038,7 +5043,7 @@ fn object(p : Parser) -> UInt raise {
           key.node = add(p, Op::Str, 0, name, 0U, 0U, at)
         }
       }
-      if (((accessor == 0) && (p.tok.kind == T_MUL)) && (is_async || (kind == T_MUL))) {
+      if ((accessor == 0) && (p.tok.kind == T_MUL) && (is_async || (kind == T_MUL))) {
         is_generator = true
         next_token(p)
       }
@@ -5323,7 +5328,7 @@ pub fn reparse(t : Program, f : UInt) -> Undo? {
     Module
   } else {
     Script
-  }, options: Options::{ web_compat: true, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] }, depth: 0U, cover_err: NIL, cover_proto: false, last_yield: 0U, last_await: 0U, last_await_name: 0U, last_eval: NIL, sloppy_evals: [], strict_bad: NIL, octal_at: NIL, dup_param: NIL, share_params: false, has_top_await: false, err_msg: "", err_pos: 0U, one: FixedArray::make((128).to_int(), 0), buf: [], raw: [], names: { let _old = t.names; t.names = Names::{ slots: [], mask: 0, info: [], strs: [] }; _old }, extra: { let _old = t.extra; t.extra = []; _old }, nodes: { let _old = t.nodes; t.nodes = []; _old }, lists: { let _old = t.lists; t.lists = []; _old }, nums: { let _old = t.nums; t.nums = []; _old }, funcs: { let _old = t.funcs; t.funcs = []; _old }, classes: { let _old = t.classes; t.classes = []; _old }, members: { let _old = t.members; t.members = []; _old }, scopes: { let _old = t.scopes; t.scopes = []; _old }, bindings: { let _old = t.bindings; t.bindings = []; _old }, refs: { let _old = t.refs; t.refs = []; _old }, spans: { let _old = t.spans; t.spans = []; _old }, copies: { let _old = t.copies; t.copies = []; _old }, binds: [], requests: [], imports: [], exports: [], local_exports: [], tmp: [], tmp_members: [], open: [], hoisted: [], annex: [], labels: [], replay: true, target: f, cur: (span.first)._bmoon_copy(), undo: Undo::{ func: f, params: func.params, body: func.body, nodes: 0, lists: 0, nums: 0, scopes: [], classes: [], members: [] }, check_nodes: NIL, astray: false }
+  }, options: Options::{ web_compat: true, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] }, depth: 0U, cover_err: NIL, cover_proto: false, last_yield: 0U, last_await: 0U, last_await_name: 0U, last_eval: NIL, sloppy_evals: [], strict_bad: NIL, octal_at: NIL, dup_param: NIL, share_params: false, has_top_await: false, err_msg: "", err_pos: 0U, one: FixedArray::make((128).to_int(), 0U), buf: ([] : Array[Byte]), raw: ([] : Array[Byte]), names: { let _old = t.names; t.names = Names::{ slots: [], mask: 0, info: [], strs: [] }; _old }, extra: { let _old = t.extra; t.extra = []; _old }, nodes: { let _old = t.nodes; t.nodes = []; _old }, lists: { let _old = t.lists; t.lists = []; _old }, nums: { let _old = t.nums; t.nums = []; _old }, funcs: { let _old = t.funcs; t.funcs = []; _old }, classes: { let _old = t.classes; t.classes = []; _old }, members: { let _old = t.members; t.members = []; _old }, scopes: { let _old = t.scopes; t.scopes = []; _old }, bindings: { let _old = t.bindings; t.bindings = []; _old }, refs: { let _old = t.refs; t.refs = []; _old }, spans: { let _old = t.spans; t.spans = []; _old }, copies: { let _old = t.copies; t.copies = []; _old }, binds: [], requests: [], imports: [], exports: [], local_exports: [], tmp: [], tmp_members: [], open: [], hoisted: [], annex: [], labels: [], replay: true, target: f, cur: (span.first)._bmoon_copy(), undo: Undo::{ func: f, params: func.params, body: func.body, nodes: 0, lists: 0, nums: 0, scopes: [], classes: [], members: [] }, check_nodes: NIL, astray: false }
   p.undo.nodes = @runtime.len(p.nodes)
   p.undo.lists = @runtime.len(p.lists)
   p.undo.nums = @runtime.len(p.nums)
@@ -5331,9 +5336,9 @@ pub fn reparse(t : Program, f : UInt) -> Undo? {
   let done = try {
     scan(p)
     match func.kind {
-      Arrow => ignore(assign_inner(p))
+      FuncKind::Arrow => ignore(assign_inner(p))
       FuncKind::FieldInit => ignore(initializer(p, func.from, false))
-      StaticBlock => ignore(initializer(p, func.from, true))
+      FuncKind::StaticBlock => ignore(initializer(p, func.from, true))
       _ => ignore(function_rest(p, func.kind, func.name, func.from, func.is_async, func.is_generator, func.is_expr, func.from))
     }
     p.funcs[(@runtime.to_u64(f)).to_int()].to
@@ -5341,7 +5346,7 @@ pub fn reparse(t : Program, f : UInt) -> Undo? {
     Bad::Bad(..) => NIL
     _ => abort("uncaught error")
   }
-  let right = (((done == func.to) && p.open.is_empty()) && !p.astray)
+  let right = ((done == func.to) && p.open.is_empty() && !p.astray)
   if right {
     relist(p, span.first.bindings, span.end.bindings)
   }
@@ -5409,15 +5414,20 @@ pub fn shed(t : Program) -> UInt64 {
   }
   let freed = (((@runtime.len(t.nodes) * 24UL) + (@runtime.len(t.lists) * 4UL)) + (@runtime.len(t.nums) * 8UL))
   t.nodes = []
-  t.lists = [0]
+  t.lists = [0U]
   t.nums = []
   for i in 1UL..<@runtime.len(t.spans) {
     t.spans[(i).to_int()].absent = true
   }
   part_with(t.funcs, t.scopes, t.classes, t.members, Counts::{ refs: 0U, scopes: 0U, funcs: 0U, classes: 0U, members: 0U, bindings: 0U })
-  for r in t.requests {
-    if (r.attributes != 0U) {
-      r.attributes = GONE
+  {
+    let _bmoon_iter = t.requests
+    for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+      let r = _bmoon_iter[_bmoon_i]
+      if (r.attributes != 0U) {
+        r.attributes = GONE
+      }
+      _bmoon_iter[_bmoon_i] = r
     }
   }
   t.body = GONE
@@ -5426,9 +5436,9 @@ pub fn shed(t : Program) -> UInt64 {
 
 ///|
 fn each_function(src : String) -> Unit raise {
-  let full = parse(@runtime.to_byte_array(src), Goal::Script, Options::{ web_compat: false, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
-  let t = parse(@runtime.to_byte_array(src), Goal::Script, Options::{ lazy_: true, web_compat: false, dynamic_params_end: 0, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
-  if !((((@runtime.len(t.funcs) == @runtime.len(full.funcs)) && (t.refs == full.refs)) && (t.bindings == full.bindings))) { abort("assertion failed: (((@runtime.len(t.funcs) == @runtime.len(full.funcs)) && (t.refs == full.refs)) && (t.bindings == full.bindings))") }
+  let full = parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(src)), Goal::Script, Options::{ web_compat: false, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
+  let t = parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(src)), Goal::Script, Options::{ lazy_: true, web_compat: false, dynamic_params_end: 0, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
+  if !(((@runtime.len(t.funcs) == @runtime.len(full.funcs)) && (t.refs == full.refs) && (t.bindings == full.bindings))) { abort("assertion failed: ((@runtime.len(t.funcs) == @runtime.len(full.funcs)) && (t.refs == full.refs) && (t.bindings == full.bindings))") }
   if !((@runtime.len(t.nodes) < @runtime.len(full.nodes))) { abort("assertion failed: (@runtime.len(t.nodes) < @runtime.len(full.nodes))") }
   let _ = shed(t)
   let scopes = t.scopes.map(fn(_x) { _x._bmoon_copy() })
@@ -5446,12 +5456,12 @@ fn each_function(src : String) -> Unit raise {
     } else {
       { let _a = @runtime.len(t.list(a.body)); let _b = @runtime.len(full.list(b.body)); if !(_a == _b) { abort("assertion failed: (@runtime.len(t.list(a.body)) == @runtime.len(full.list(b.body))) | lhs=\{_a} rhs=\{_b}") } }
     }
-    if !((((a.scope == b.scope) && (a.body_scope == b.body_scope)) && (a.to == b.to))) { abort("assertion failed: (((a.scope == b.scope) && (a.body_scope == b.body_scope)) && (a.to == b.to))") }
+    if !(((a.scope == b.scope) && (a.body_scope == b.body_scope) && (a.to == b.to))) { abort("assertion failed: ((a.scope == b.scope) && (a.body_scope == b.body_scope) && (a.to == b.to))") }
     if !((t.list(t.scopes[(@runtime.to_u64(a.scope)).to_int()].bindings) == full.list(full.scopes[(@runtime.to_u64(b.scope)).to_int()].bindings))) { abort("assertion failed: (t.list(t.scopes[(@runtime.to_u64(a.scope)).to_int()].bindings) == full.list(full.scopes[(@runtime.to_u64(b.scope)).to_int()].bindings))") }
     if (back is Option::Some(undo)) {
       forget(t, undo)
     }
-    if !(((t.nodes.is_empty() && (@runtime.len(t.lists) == 1UL)) && (t.scopes == scopes))) { abort("assertion failed: ((t.nodes.is_empty() && (@runtime.len(t.lists) == 1UL)) && (t.scopes == scopes))") }
+    if !((t.nodes.is_empty() && (@runtime.len(t.lists) == 1UL) && (t.scopes == scopes))) { abort("assertion failed: (t.nodes.is_empty() && (@runtime.len(t.lists) == 1UL) && (t.scopes == scopes))") }
   }
   if !(((t.refs == full.refs) && (t.bindings == full.bindings))) { abort("assertion failed: ((t.refs == full.refs) && (t.bindings == full.bindings))") }
 }
@@ -5496,10 +5506,10 @@ fn module_item(p : Parser) -> UInt raise {
     if (value.op is Op::ExportDefault) {
       value = (p.nodes[(value.a).to_int()])._bmoon_copy()
     }
-    if ((value.op is (Function | Arrow)) && (p.funcs[(value.a).to_int()].name == NIL)) {
+    if ((value.op is (Op::Function | Op::Arrow)) && (p.funcs[(value.a).to_int()].name == NIL)) {
       p.funcs[(value.a).to_int()].name = N_DEFAULT
     }
-    if ((value.op is (Class | Op::ClassDecl)) && (p.classes[(value.a).to_int()].name == NIL)) {
+    if ((value.op is (Op::Class | Op::ClassDecl)) && (p.classes[(value.a).to_int()].name == NIL)) {
       p.classes[(value.a).to_int()].name = N_DEFAULT
     }
     local_ = p.refs[(@runtime.to_u64(p.nodes[(@runtime.to_u64(node)).to_int()].b)).to_int()].name
@@ -5554,7 +5564,7 @@ fn module_item(p : Parser) -> UInt raise {
     return add(p, Op::Empty, 0, 0U, 0U, 0U, pos)
   }
   let first = ref_count(p)
-  if (((p.tok.kind != K_FUNCTION) && (p.tok.kind != K_CLASS)) && !(async_function(p))) {
+  if ((p.tok.kind != K_FUNCTION) && (p.tok.kind != K_CLASS) && !(async_function(p))) {
     let d = decl_start(p, false)
     if (d > 2U) {
       raise unexpected(p)
@@ -5631,13 +5641,13 @@ fn module_name(p : Parser) -> UInt raise {
 }
 
 ///|
-fn name_bytes(p : Parser, name : UInt) -> Array[Byte] {
+fn name_bytes(p : Parser, name : UInt) -> MutArrayView[Byte] {
   let r = (p.names.strs[(@runtime.to_u64(name)).to_int()])._bmoon_copy()
   let at = @runtime.to_u64((r.from & 0x7FFF_FFFFU))
   if (r.from >= IN_EXTRA) {
-    return @runtime.slice(p.extra, (at).to_int(), ((at + @runtime.to_u64(r.len))).to_int())
+    return @runtime.to_byte_view(p.extra.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + @runtime.to_u64(r.len)))))
   }
-  @runtime.slice(p.src, (at).to_int(), ((at + @runtime.to_u64(r.len))).to_int())
+  @runtime.to_byte_view(p.src.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + @runtime.to_u64(r.len)))))
 }
 
 ///|
@@ -5654,7 +5664,7 @@ fn import_decl(p : Parser) -> Unit raise {
     next_token(p)
     if (deferred && (p.tok.kind == T_MUL)) {
       phase = F_DEFER
-    } else if ((source && (p.tok.kind == T_NAME)) && (!at_word(p, N_FROM) || (peek(p).kind == T_NAME))) {
+    } else if (source && (p.tok.kind == T_NAME) && (!at_word(p, N_FROM) || (peek(p).kind == T_NAME))) {
       phase = F_SOURCE
       import_binding(p, NIL, p.tok)
       next_token(p)
@@ -5745,7 +5755,7 @@ fn request(p : Parser, from : Bool, phase : UInt16) -> UInt raise {
         if (key == prev) {
           raise fault(p, pos, "Duplicate import attribute")
         }
-        if !before(@runtime.to_byte_array(name_bytes(p, key)), @runtime.to_byte_array(name_bytes(p, prev))) {
+        if !before(@runtime.to_byte_view(@runtime.to_byte_view(name_bytes(p, key))), @runtime.to_byte_view(@runtime.to_byte_view(name_bytes(p, prev)))) {
           break
         }
         p.tmp[(i).to_int()] = prev
@@ -5789,7 +5799,7 @@ fn request(p : Parser, from : Bool, phase : UInt16) -> UInt raise {
 }
 
 ///|
-fn before(a : Array[Byte], b : Array[Byte]) -> Bool {
+fn before(a : MutArrayView[Byte], b : MutArrayView[Byte]) -> Bool {
   for i in 0UL..<@runtime.num_min(@runtime.len(a), @runtime.len(b)) {
     if (a[(i).to_int()] != b[(i).to_int()]) {
       return (a[(i).to_int()] < b[(i).to_int()])
@@ -5980,7 +5990,7 @@ fn bad_target(p : Parser, pos : UInt) -> Bad {
 ///|
 fn to_pattern(p : Parser, e : UInt, kind : Byte) -> Unit raise {
   let n = (p.nodes[(@runtime.to_u64(e)).to_int()])._bmoon_copy()
-  let parened = ((n.flags & c_F_PAREN) != 0)
+  let parened = ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(c_F_PAREN))) != 0)
   match n.op {
     Op::Ident => {
       if (parened && (kind != B_ASSIGN)) {
@@ -5993,7 +6003,7 @@ fn to_pattern(p : Parser, e : UInt, kind : Byte) -> Unit raise {
         raise bad_target(p, n.pos)
       }
     }
-    Array | Object => {
+    Op::Array | Op::Object => {
       if parened {
         raise bad_target(p, n.pos)
       }
@@ -6010,14 +6020,14 @@ fn to_pattern(p : Parser, e : UInt, kind : Byte) -> Unit raise {
         }
         let item = (p.nodes[(@runtime.to_u64(x)).to_int()])._bmoon_copy()
         if (item.op == Op::Prop) {
-          if ((item.flags & ((F_METHOD | F_GETTER) | F_SETTER)) != 0) {
+          if ((@runtime.to_u16(@runtime.to_i32(item.flags) & @runtime.to_i32((@runtime.to_u16(@runtime.to_i32((@runtime.to_u16(@runtime.to_i32(F_METHOD) | @runtime.to_i32(F_GETTER)))) | @runtime.to_i32(F_SETTER)))))) != 0) {
             raise bad_target(p, item.pos)
           }
           p.nodes[(@runtime.to_u64(x)).to_int()].op = Op::PatProp
           p.nodes[(@runtime.to_u64(x)).to_int()].flags = (item.flags & (F_COMPUTED | F_SHORTHAND))
           to_pattern(p, item.b, kind)
         } else if (item.op == Op::Spread) {
-          if ((item.flags & F_COMMA) != 0) {
+          if ((@runtime.to_u16(@runtime.to_i32(item.flags) & @runtime.to_i32(F_COMMA))) != 0) {
             raise fault(p, item.pos, "Rest element must be last element")
           }
           let target = p.nodes[(@runtime.to_u64(item.a)).to_int()].op
@@ -6060,7 +6070,7 @@ fn to_pattern(p : Parser, e : UInt, kind : Byte) -> Unit raise {
     Op::PatProp => to_pattern(p, n.b, kind)
     Op::PatRest => to_pattern(p, n.a, kind)
     Op::Spread => {
-      if ((n.flags & F_COMMA) != 0) {
+      if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(F_COMMA))) != 0) {
         raise fault(p, n.pos, "Rest parameter must be last formal parameter")
       }
       if (p.nodes[(@runtime.to_u64(n.a)).to_int()].op == Op::Assign) {
@@ -6129,7 +6139,7 @@ fn statement_inner(p : Parser, decl : Bool) -> UInt raise {
   }
   if (((k == K_VAR) || (k == K_CONST)) || (k == T_NAME)) {
     let mut d = decl_start(p, false)
-    if ((!decl && (d == 1U)) && (peek(p).kind != T_LBRACK)) {
+    if (!decl && (d == 1U) && (peek(p).kind != T_LBRACK)) {
       d = NIL
     }
     if (d != NIL) {
@@ -6150,7 +6160,7 @@ fn statement_inner(p : Parser, decl : Bool) -> UInt raise {
     if ((k == K_THROW) && p.tok.nl) {
       raise fault(p, p.tok.from, "Line break after throw")
     }
-    if ((k == K_THROW) || (((!p.tok.nl && (p.tok.kind != T_SEMI)) && (p.tok.kind != T_EOF)) && (p.tok.kind != T_RBRACE))) {
+    if ((k == K_THROW) || (!p.tok.nl && (p.tok.kind != T_SEMI) && (p.tok.kind != T_EOF) && (p.tok.kind != T_RBRACE))) {
       arg = expression(p)
     }
     semicolon(p)
@@ -6312,7 +6322,7 @@ fn labeled(p : Parser, decl : Bool) -> UInt raise {
       p.labels[(i).to_int()].is_loop = true
     }
   }
-  let mut body = if (((decl && (p.tok.kind == K_FUNCTION)) && !p.cx.strict) && (peek(p).kind != T_MUL)) {
+  let mut body = if (decl && (p.tok.kind == K_FUNCTION) && !p.cx.strict && (peek(p).kind != T_MUL)) {
     function_declaration(p, false, p.tok.from, false)
   } else {
     statement(p, false)
@@ -6464,9 +6474,9 @@ fn decl_start(p : Parser, head : Bool) -> UInt raise {
     if (at_word(p, N_USING) && (!awaited || !p.tok.nl)) {
       next_token(p)
       ok = (!p.tok.nl && (p.tok.kind == T_NAME))
-      if ((ok && head) && at_word(p, N_OF)) {
+      if (ok && head && at_word(p, N_OF)) {
         let t = peek(p)
-        ok = ((t.kind == T_ASSIGN) || ((awaited && (t.kind == T_NAME)) && (t.val == N_OF)))
+        ok = ((t.kind == T_ASSIGN) || (awaited && (t.kind == T_NAME) && (t.val == N_OF)))
       }
     }
     p.tok = (save)._bmoon_copy()
@@ -6486,7 +6496,7 @@ fn decl_start(p : Parser, head : Bool) -> UInt raise {
 ///|
 fn variables(p : Parser, d : UInt, head : Bool) -> UInt raise {
   let pos = p.tok.from
-  if (((d >= 3U) && !head) && (((p.cx.scope == 0U) && !p.is_module) || (p.scopes[(@runtime.to_u64(p.cx.scope)).to_int()].kind == ScopeKind::Switch))) {
+  if ((d >= 3U) && !head && (((p.cx.scope == 0U) && !p.is_module) || (p.scopes[(@runtime.to_u64(p.cx.scope)).to_int()].kind == ScopeKind::Switch))) {
     raise fault(p, pos, "using requires a block or module")
   }
   if (d == 4U) {
@@ -6604,7 +6614,7 @@ fn for_stmt(p : Parser) -> UInt raise {
         raise fault(p, at, "Initializer not allowed in for-in/of declaration")
       }
     } else {
-      if (of && (starts_let || ((starts_async && !awaited) && (n.op == Op::Ident)))) {
+      if (of && (starts_let || (starts_async && !awaited && (n.op == Op::Ident)))) {
         raise unexpected(p)
       }
       if ((n.op == Op::Array) || (n.op == Op::Object)) {
@@ -6654,12 +6664,14 @@ fn for_stmt(p : Parser) -> UInt raise {
 
 ///|
 fn script(text : String) -> Program raise {
-  parse(@runtime.to_byte_array(text), Goal::Script, Options::{ web_compat: false, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
+  parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)), Goal::Script, Options::{ web_compat: false, dynamic_params_end: 0, lazy_: false, strict: false, direct: false, new_target: false, super_property: false, super_call: false, no_arguments: false, private_names: [] })
 }
 
 ///|
 fn rejects(text : String) -> Bool {
-  ((try { Ok(script(text)) } catch { _e => Err(_e) }) is Err(_))
+  ((try { Ok(script(text)) } catch {
+    _e => Result::Err(_e)
+  }) is Err(_))
 }
 
 ///|
@@ -6757,9 +6769,9 @@ fn name_text(p : Parser, name : UInt) -> String {
   let at = @runtime.to_u64((r.from & 0x7FFF_FFFFU))
   let to = (at + @runtime.to_u64(r.len))
   if (r.from >= IN_EXTRA) {
-    return @runtime.text_from_utf8_lossy(@runtime.slice(p.extra, (at).to_int(), (to).to_int()))
+    return @runtime.text_from_utf8_lossy(p.extra.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32(to)))
   }
-  @runtime.text_from_utf8_lossy(@runtime.slice(p.src, (at).to_int(), (to).to_int()))
+  @runtime.text_from_utf8_lossy(p.src.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32(to)))
 }
 
 ///|
@@ -6770,7 +6782,7 @@ fn is_lexical(k : BindKind) -> Bool {
 ///|
 fn var_functions(p : Parser, scope : UInt) -> Bool {
   match p.scopes[(@runtime.to_u64(scope)).to_int()].kind {
-    Script | Function | FunctionBody | Eval => true
+    ScopeKind::Script | ScopeKind::Function | ScopeKind::FunctionBody | ScopeKind::Eval => true
     _ => false
   }
 }
@@ -6789,7 +6801,7 @@ fn declare_lexical(p : Parser, name : UInt, kind : BindKind, pos : UInt, plain_f
   while (h != NIL) {
     let b = (p.bindings[(@runtime.to_u64(h)).to_int()])._bmoon_copy()
     if (b.scope == cur) {
-      if (((plain_function && (b.kind == BindKind::Function)) && (p.binds[(@runtime.to_u64(h)).to_int()].mark == 1U)) && !p.cx.strict) {
+      if (plain_function && (b.kind == BindKind::Function) && (p.binds[(@runtime.to_u64(h)).to_int()].mark == 1U) && !p.cx.strict) {
         return h
       }
       raise redeclared(p, name, pos)
@@ -6806,7 +6818,7 @@ fn declare_lexical(p : Parser, name : UInt, kind : BindKind, pos : UInt, plain_f
     if (b.scope < floor) {
       break
     }
-    if ((nested && (p.binds[(@runtime.to_u64(h)).to_int()].last_var != NIL)) && (p.binds[(@runtime.to_u64(h)).to_int()].last_var >= first_ref)) {
+    if (nested && (p.binds[(@runtime.to_u64(h)).to_int()].last_var != NIL) && (p.binds[(@runtime.to_u64(h)).to_int()].last_var >= first_ref)) {
       raise redeclared(p, name, pos)
     }
     h = p.binds[(@runtime.to_u64(h)).to_int()].shadow
@@ -6968,7 +6980,7 @@ fn close_scope(p : Parser) -> Bool {
     p.hoisted.truncate((hoisted).to_int())
   }
   let mut dynamic = (kind == ScopeKind::With)
-  if (kind is (Function | FunctionBody | Eval)) {
+  if (kind is (ScopeKind::Function | ScopeKind::FunctionBody | ScopeKind::Eval)) {
     while !p.sloppy_evals.is_empty() {
       let at = (@runtime.len(p.sloppy_evals) - 1UL)
       if (p.sloppy_evals[(at).to_int()] < first_ref) {
@@ -6984,7 +6996,7 @@ fn close_scope(p : Parser) -> Bool {
         continue
       }
       let name = p.refs[(r).to_int()].name
-      if ((((name != N_THIS) && (name != N_NEW_TARGET)) && (name != N_CALLEE)) && !is_private_name(p, name)) {
+      if ((name != N_THIS) && (name != N_NEW_TARGET) && (name != N_CALLEE) && !is_private_name(p, name)) {
         p.refs[(r).to_int()].dynamic = true
       }
     }

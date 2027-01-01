@@ -49,7 +49,7 @@ pub fn Site::clone(self : Site) -> Site {
 
 ///|
 pub fn Site::_bmoon_default() -> Site {
-  Site::{ key: Key::_bmoon_default(), shapes: FixedArray::make((4).to_int(), 0), slots: FixedArray::make((4).to_int(), 0), next: (0 : Byte), scratch: (0 : Byte), parameter: (0 : Byte), watched: (0 : Byte), inherited: 0U, holder: 0U, slot: 0U, epoch: 0U, inline_offset: 0U }
+  Site::{ key: Key::_bmoon_default(), shapes: FixedArray::make((4).to_int(), 0U), slots: FixedArray::make((4).to_int(), 0U), next: (0 : Byte), scratch: (0 : Byte), parameter: (0 : Byte), watched: (0 : Byte), inherited: 0U, holder: 0U, slot: 0U, epoch: 0U, inline_offset: 0U }
 }
 
 ///|
@@ -1305,20 +1305,19 @@ pub fn TpDuration::_bmoon_default() -> TpDuration {
 }
 
 ///|
-#derive(Eq)
 pub(all) struct TpScan {
-  mut b : Array[Byte]
+  mut b : MutArrayView[Byte]
   mut i : UInt64
 }
 
 ///|
 pub fn TpScan::clone(self : TpScan) -> TpScan {
-  TpScan::{ b: self.b.copy(), i: self.i }
+  TpScan::{ b: self.b, i: self.i }
 }
 
 ///|
 pub fn TpScan::_bmoon_default() -> TpScan {
-  TpScan::{ b: [], i: 0UL }
+  TpScan::{ b: ([] : Array[Byte]).mut_view(), i: 0UL }
 }
 
 ///|
@@ -1512,7 +1511,7 @@ pub fn Sig::clone(self : Sig) -> Sig {
 
 ///|
 pub fn Sig::_bmoon_default() -> Sig {
-  Sig::{ args: [], results: [] }
+  Sig::{ args: ([] : Array[Byte]), results: ([] : Array[Byte]) }
 }
 
 ///|
@@ -1615,7 +1614,7 @@ pub fn Segment::clone(self : Segment) -> Segment {
 
 ///|
 pub fn Segment::_bmoon_default() -> Segment {
-  Segment::{ target: NONE, declarative: false, offset: Init::{ ops: [] }, elem: FUNC, items: [], bytes: [] }
+  Segment::{ target: NONE, declarative: false, offset: Init::{ ops: [] }, elem: FUNC, items: [], bytes: ([] : Array[Byte]) }
 }
 
 ///|
@@ -1657,7 +1656,7 @@ pub fn Function::clone(self : Function) -> Function {
 
 ///|
 pub fn Function::_bmoon_default() -> Function {
-  Function::{ sig: 0U, raw: [], body: Body::{ vectors: [], code: [], locals: [], regs: 0 } }
+  Function::{ sig: 0U, raw: ([] : Array[Byte]), body: Body::{ vectors: [], code: [], locals: [], regs: 0 } }
 }
 
 ///|
@@ -1968,7 +1967,7 @@ pub fn Body::clone(self : Body) -> Body {
 
 ///|
 pub fn Body::_bmoon_default() -> Body {
-  Body::{ vectors: [], code: [], locals: [], regs: 0U }
+  Body::{ vectors: [], code: [], locals: ([] : Array[Byte]), regs: 0U }
 }
 
 ///|
@@ -2011,7 +2010,7 @@ pub fn Check::clone(self : Check) -> Check {
 
 ///|
 pub fn Check::_bmoon_default() -> Check {
-  Check::{ emit: false, out: Body::{ vectors: [], code: [], locals: [], regs: 0 }, stack: [], blocks: [], floor: 0U, work: 0UL }
+  Check::{ emit: false, out: Body::{ vectors: [], code: [], locals: [], regs: 0 }, stack: ([] : Array[Byte]), blocks: [], floor: 0U, work: 0UL }
 }
 
 ///|
@@ -3014,7 +3013,7 @@ let c_ERROR_NAMES : FixedArray[String] = ["Error", "TypeError", "RangeError", "S
 const F_RX_EXEC : UInt = 122
 
 ///|
-let c_RX_PROTO : FixedArray[Def] = [Def::{ name: "exec", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "test", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 3U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "source", kind: Getter, id: 4U, len: 0, safe: false, flags: 5 }, Def::{ name: "flags", kind: Getter, id: 5U, len: 0, safe: false, flags: 5 }, Def::{ name: "compile", id: 6U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@match", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@matchAll", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@search", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@replace", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@split", id: 14U, len: 2U, kind: Method, safe: false, flags: 5 }]
+let c_RX_PROTO : FixedArray[Def] = [Def::{ name: "exec", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "test", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 3U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "source", kind: DefKind::Getter, id: 4U, len: 0, safe: false, flags: 5 }, Def::{ name: "flags", kind: DefKind::Getter, id: 5U, len: 0, safe: false, flags: 5 }, Def::{ name: "compile", id: 6U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@match", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@matchAll", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@search", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@replace", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@split", id: 14U, len: 2U, kind: Method, safe: false, flags: 5 }]
 
 ///|
 let c_RX_STR : FixedArray[Def] = [Def::{ name: "match", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "matchAll", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "search", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "replace", id: 23U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "split", id: 24U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "replaceAll", id: 25U, len: 2U, kind: Method, safe: false, flags: 5 }]
@@ -3305,7 +3304,7 @@ pub const EXOTIC_KEYS : UInt = 3
 pub const EXOTIC_SET : UInt = 4
 
 ///|
-let c_POINT : FixedArray[Def] = [Def::{ name: "x", id: 1U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "visit", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }]
+let c_POINT : FixedArray[Def] = [Def::{ name: "x", id: 1U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "visit", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }]
 
 ///|
 const Q_CMP : UInt = 64
@@ -4014,7 +4013,7 @@ let c_CONV : FixedArray[Byte] = [I64, F32, F32, F64, F64, I32, I32, F32, F32, F6
 
 ///|
 fn mapped_arguments(f : @js_parse.Func) -> Bool {
-  ((f.uses_arguments && f.simple_params) && !f.strict)
+  (f.uses_arguments && f.simple_params && !f.strict)
 }
 
 ///|
@@ -4129,8 +4128,8 @@ fn install_array(rt : Runtime) -> Unit {
   let ctor = rt.new_ctor(m, 0U, "Array", 1U, p)
   rt.set_intrinsic(F_ARRAY, ctor)
   rt.define_global("Array", ctor)
-  rt.install(ctor, m, [Def::{ name: "isArray", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "of", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "from", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", id: 4U, kind: Getter, len: 0, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "toString", id: 5U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "push", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pop", id: 8U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 9U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "at", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fill", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reverse", id: 16U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "shift", id: 17U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "unshift", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sort", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "map", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "every", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findIndex", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduceRight", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLast", id: 29U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLastIndex", id: 30U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "splice", id: 31U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "copyWithin", id: 32U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSorted", id: 33U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toReversed", id: 34U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "with", id: 35U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSpliced", id: 36U, len: 2U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "isArray", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "of", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "from", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", id: 4U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "toString", id: 5U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "push", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pop", id: 8U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 9U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "at", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fill", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reverse", id: 16U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "shift", id: 17U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "unshift", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sort", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "map", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "every", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findIndex", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduceRight", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLast", id: 29U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLastIndex", id: 30U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "splice", id: 31U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "copyWithin", id: 32U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSorted", id: 33U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toReversed", id: 34U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "with", id: 35U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSpliced", id: 36U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -4168,11 +4167,11 @@ fn array_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     } else {
       rt.proto(P_ARRAY)
     })._bmoon_copy()
-    let result = rt.new_array([])
+    let result = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     if (proto != rt.proto(P_ARRAY)) {
       rt.change_proto(result.ix(), proto.ix())
     }
-    if (((id == 0U) && (a.argc == 1U)) && x.is_number()) {
+    if ((id == 0U) && (a.argc == 1U) && x.is_number()) {
       let len = @runtime.to_u32(x.as_num())
       if (@runtime.to_f64(len) != x.as_num()) {
         raise rt.range_error("Invalid array length")
@@ -4198,7 +4197,7 @@ fn array_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
   if (id == 5U) {
     let f = rt.get(o, sym_JOIN)
     if rt.is_callable(f) {
-      return rt.call(f, o, [])
+      return rt.call__bmoon_view(f, o, (([] : Array[Value]).mut_view()))
     }
     return object_string(rt, o)
   }
@@ -4213,7 +4212,7 @@ fn array_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if ((n + @runtime.to_u64(a.argc)) > 9007199254740991UL) {
       raise rt.type_error("Invalid array length")
     }
-    if ((((rt.class_of(o) == CLASS_ARRAY) && ((n + @runtime.to_u64(a.argc)) <= 0xFFFF_FFFFUL)) && !rt.inherits_elements(o.ix())) && ((rt.heap[(o.ix()).to_int()] & (HF_FIXED_LENGTH | HF_NO_EXTEND)) == 0UL)) {
+    if ((rt.class_of(o) == CLASS_ARRAY) && ((n + @runtime.to_u64(a.argc)) <= 0xFFFF_FFFFUL) && !rt.inherits_elements(o.ix()) && ((rt.heap[(o.ix()).to_int()] & (HF_FIXED_LENGTH | HF_NO_EXTEND)) == 0UL)) {
       for i in 0U..<a.argc {
         let v = rt.arg(a, i)
         rt.array_push(o, v)
@@ -4270,7 +4269,7 @@ fn array_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if (n > 0xFFFF_FFFFUL) {
       raise rt.range_error("Invalid array length")
     }
-    let out = rt.new_array([])
+    let out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     for i in 0UL..<n {
       if ((i % 256UL) == 0UL) {
         rt.poll(false)
@@ -4376,7 +4375,7 @@ fn array_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
   }
   if ((id == 16U) || (id == 34U)) {
     let result = (if (id == 34U) {
-      rt.new_array([])
+      rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     } else {
       (o)._bmoon_copy()
     })._bmoon_copy()
@@ -4486,7 +4485,7 @@ fn array_slice(rt : Runtime, o : Value, lo : UInt64, hi : UInt64) -> Value raise
   let count = @runtime.saturating_sub(hi, lo)
   let ctor = array_species_ctor(rt, o)
   let result = array_alloc(rt, ctor, count)
-  if (((((ctor.is_undefined() && (count > 0UL)) && (count <= 1048576UL)) && rt.is_dense(o)) && (hi <= @runtime.to_u64(rt.array_len(o.ix())))) && !rt.inherits_elements(o.ix())) {
+  if (ctor.is_undefined() && (count > 0UL) && (count <= 1048576UL) && rt.is_dense(o) && (hi <= @runtime.to_u64(rt.array_len(o.ix()))) && !rt.inherits_elements(o.ix())) {
     let from = ((@runtime.to_u64(rt.elems(o.ix())) + lo) + 1UL)
     let to = (@runtime.to_u64(rt.elems(result.ix())) + 1UL)
     @runtime.buf_copy_within(rt.heap, to, from, count)
@@ -4570,12 +4569,12 @@ fn array_callback(rt : Runtime, o : Value, n : UInt64, id : UInt, a : Args) -> V
       if acc.is_empty() {
         acc = (v)._bmoon_copy()
       } else {
-        acc = rt.call_rooted(f, c_UNDEFINED, [acc, v, Value::uint(i), o])
+        acc = rt.call_rooted__bmoon_view(f, c_UNDEFINED, [acc, v, Value::uint(i), o].mut_view())
       }
       continue
     }
     rt.put(item, v)
-    let x = rt.call_rooted(f, receiver, [v, Value::uint(i), o])
+    let x = rt.call_rooted__bmoon_view(f, receiver, [v, Value::uint(i), o].mut_view())
     let yes = rt.truthy(x)
     match id {
       20 => {
@@ -4733,7 +4732,7 @@ fn rearrange(rt : Runtime, o : Value, n : UInt64, id : UInt, a : Args) -> Value 
     if (len > 0xFFFF_FFFFUL) {
       raise rt.range_error("Invalid array length")
     }
-    let out = rt.new_array([])
+    let out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     for i in 0UL..<len {
       if ((i % 256UL) == 0UL) {
         rt.poll(false)
@@ -4906,7 +4905,7 @@ fn array_sort(rt : Runtime, o : Value, n : UInt64, compare : Value, copy : Bool)
     width *= 2UL
   }
   if copy {
-    return rt.new_array(items)
+    return rt.new_array__bmoon_view((items).mut_view())
   }
   let list = free_list(rt, o, n)
   if (list != 0U) {
@@ -4955,7 +4954,7 @@ fn free_list(rt : Runtime, o : Value, n : UInt64) -> UInt {
   if ((rt.heap[(at).to_int()] & ((((HF_FROZEN_ELEMS | HF_SEALED_ELEMS) | HF_NO_EXTEND) | HF_FIXED_LENGTH) | HF_PROTO)) != 0UL) {
     return 0
   }
-  if ((rt.shapes[(rt.shape_of(at)).to_int()].flags & (SF_INDEXES | SF_NO_EXTEND)) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(at)).to_int()].flags) & @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(SF_INDEXES) | @runtime.to_i32(SF_NO_EXTEND)))))) != (0 : Byte)) {
     return 0
   }
   let list = rt.elems(at)
@@ -5144,7 +5143,7 @@ fn enqueue_generator(rt : Runtime, g : Value, id : UInt, x : Value) -> Value rai
     rt.list_set(request, 4U, Value::raw(@runtime.to_u64(cause.epoch)))
     rt.list_set(request, 5U, Value::raw(@runtime.to_u64(cause.action)))
     rt.list_set(request, 6U, Value::raw((cause.response & 0xFFFF_FFFFUL)))
-    rt.list_set(request, 7U, Value::raw((cause.response >> 32)))
+    rt.list_set(request, 7U, Value::raw((cause.response >> @runtime.to_i32(32))))
   }
   rt.list_set(request, 0U, p)
   rt.list_set(request, 1U, mode)
@@ -5178,7 +5177,10 @@ fn drain_generator(rt : Runtime, g : Value, resumed : Bool, mode : Value, x : Va
         sent = rt.list_get(head, 2U)
         if (kind == c_TRUE) {
           rt.set_hidden(g, G_RETURNING, c_TRUE)
-          match (try { Ok(await_input(rt, g, sent)) } catch { _e => Err(_e) }) {
+          match (try { Ok(await_input(rt, g, sent)) } catch {
+            Throw::Throw(..) as _e => Result::Err(_e)
+            _ => abort("uncaught error")
+          }) {
             Result::Ok(_) => {
               { {
                 rt.host.cause = outer
@@ -5187,7 +5189,7 @@ fn drain_generator(rt : Runtime, g : Value, resumed : Bool, mode : Value, x : Va
             Result::Err(e) => {
               rt.set_hidden(g, G_RETURNING, c_FALSE)
               kind = (c_FALSE)._bmoon_copy()
-              sent = (match e { Throw::Throw(v~, ..) => v; _ => abort("unexpected error") })
+              sent = ((match e { Throw::Throw(v~, ..) => v }))._bmoon_copy()
             }
           }
         }
@@ -5252,7 +5254,7 @@ fn request_cause(rt : Runtime, request : UInt, outer : @runtime.WebCause) -> @ru
     return outer
   }
   if ((rt.list_cap(request) >= 8U) && (rt.list_get(request, 4U).ix() == rt.host.observation)) {
-    return @runtime.WebCause::{ epoch: rt.host.observation, action: rt.list_get(request, 5U).ix(), response: (rt.list_get(request, 6U).bits | (rt.list_get(request, 7U).bits << 32)) }
+    return @runtime.WebCause::{ epoch: rt.host.observation, action: rt.list_get(request, 5U).ix(), response: (rt.list_get(request, 6U).bits | (rt.list_get(request, 7U).bits << @runtime.to_i32(32))) }
   }
   @runtime.WebCause::{ epoch: rt.host.observation, action: 0U, response: 0UL }
 }
@@ -5263,7 +5265,7 @@ fn async_delegate(rt : Runtime, state : Value, input : Value, reg : UInt) -> Val
   let mode = (rt.stack[(reg).to_int()])._bmoon_copy()
   rt.stack[((reg + 1U)).to_int()] = (c_UNDEFINED)._bmoon_copy()
   if mode.is_undefined() {
-    return rt.call(rt.hidden(state, 2U), obj, [input])
+    return rt.call__bmoon_view(rt.hidden(state, 2U), obj, [input].mut_view())
   }
   let f = rt.get_method(obj, if (mode == c_TRUE) {
     sym_RETURN
@@ -5271,7 +5273,7 @@ fn async_delegate(rt : Runtime, state : Value, input : Value, reg : UInt) -> Val
     sym_THROW
   })
   if !f.is_undefined() {
-    return rt.call(f, obj, [input])
+    return rt.call__bmoon_view(f, obj, [input].mut_view())
   }
   rt.stack[((reg + 1U)).to_int()] = (mode)._bmoon_copy()
   if (mode == c_TRUE) {
@@ -5281,7 +5283,7 @@ fn async_delegate(rt : Runtime, state : Value, input : Value, reg : UInt) -> Val
   if close.is_undefined() {
     raise rt.type_error("Missing throw method")
   }
-  rt.call(close, obj, [])
+  rt.call__bmoon_view(close, obj, (([] : Array[Value]).mut_view()))
 }
 
 ///|
@@ -5319,14 +5321,14 @@ fn install_big_symbol(rt : Runtime, m : UInt) -> Unit {
   let f = rt.new_ctor(m, 20U, "BigInt", 1U, p)
   rt.define_global("BigInt", f)
   rt.set_tag(p, "BigInt")
-  rt.install(f, m, [Def::{ name: "asIntN", id: 21U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asUintN", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "valueOf", id: 23U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 24U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 25U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(f, m, [Def::{ name: "asIntN", id: 21U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asUintN", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "valueOf", id: 23U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 24U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 25U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let sp = rt.proto(P_SYMBOL)
   let sf = rt.new_ctor(m, 30U, "Symbol", 0U, sp)
   rt.set_tag(sp, "Symbol")
   rt.define_global("Symbol", sf)
-  rt.install(sf, m, [Def::{ name: "for", id: 31U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "keyFor", id: 32U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(sp, m, [Def::{ name: "valueOf", id: 33U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 34U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "description", id: 35U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toPrimitive", id: 36U, len: 1U, flags: CONFIGURABLE, kind: Method, safe: false }])
+  rt.install__bmoon_view(sf, m, [Def::{ name: "for", id: 31U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "keyFor", id: 32U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(sp, m, [Def::{ name: "valueOf", id: 33U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 34U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "description", id: 35U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toPrimitive", id: 36U, len: 1U, flags: CONFIGURABLE, kind: Method, safe: false }].mut_view())
   for i in 0UL..<@runtime.len(sym_SYMBOLS) {
     let key = rt.key(sym_SYMBOLS[(i).to_int()])
     rt.define_flags(sf, key, Value::symbol((sym_FIRST_SYMBOL + (@runtime.to_u32(i) * 2U))), 0U)
@@ -5335,7 +5337,7 @@ fn install_big_symbol(rt : Runtime, m : UInt) -> Unit {
 
 ///|
 pub fn runtime_big(rt : Runtime, v : Value) -> BigInt {
-  let limbs = rt.bigint_digits(v)
+  let limbs : MutArrayView[UInt64] = (rt.bigint_digits(v)).mut_view()
   let mag = if (@runtime.len(limbs) < 2UL) {
     @js_big.from_u64(if (@runtime.len(limbs) == 0UL) {
       0UL
@@ -5371,10 +5373,10 @@ pub fn runtime_big(rt : Runtime, v : Value) -> BigInt {
 ///|
 pub fn store_big(rt : Runtime, n : BigInt) -> Value {
   if @runtime.bigint_is_zero(n) {
-    return rt.new_bigint(false, [])
+    return rt.new_bigint__bmoon_view(false, (([] : Array[UInt64]).mut_view()))
   }
   if (@runtime.bigint_bit_len(n) <= 64UL) {
-    return rt.new_bigint(@runtime.bigint_is_neg(n), [@runtime.bigint_to_u64_wrapping(n.abs())])
+    return rt.new_bigint__bmoon_view(@runtime.bigint_is_neg(n), [@runtime.bigint_to_u64_wrapping(n.abs())].mut_view())
   }
   let s = @runtime.bigint_to_str_radix(n, 16)
   let _bmoon_sb_s_2 : Array[Byte] = {
@@ -5400,7 +5402,7 @@ pub fn store_big(rt : Runtime, n : BigInt) -> Value {
     let mut word : UInt64 = 0UL
     for k in j..<i {
       let c = (if _bmoon_sb_s_2.length() == 0 { s.code_unit_at((k).to_int()).to_byte() } else { _bmoon_sb_s_2[(k).to_int()] })
-      word = ((word << 4) | @runtime.to_u64(if (c <= (57 : Byte)) {
+      word = ((word << @runtime.to_i32(4)) | @runtime.to_u64(if (c <= (57 : Byte)) {
         (c - (48 : Byte))
       } else {
         ((c - (97 : Byte)) + (10 : Byte))
@@ -5409,7 +5411,7 @@ pub fn store_big(rt : Runtime, n : BigInt) -> Value {
     limbs.push(word)
     i = j
   }
-  rt.new_bigint(@runtime.bigint_is_neg(n), limbs)
+  rt.new_bigint__bmoon_view(@runtime.bigint_is_neg(n), (limbs).mut_view())
 }
 
 ///|
@@ -5420,14 +5422,14 @@ pub fn to_big(rt : Runtime, v : Value, allow_number : Bool) -> Value raise {
   }
   if x.is_bool() {
     return (if (x == c_TRUE) {
-      rt.new_bigint(false, [1])
+      rt.new_bigint__bmoon_view(false, [1UL].mut_view())
     } else {
-      rt.new_bigint(false, [])
+      rt.new_bigint__bmoon_view(false, (([] : Array[UInt64]).mut_view()))
     })._bmoon_copy()
   }
   if x.is_string() {
     let b = numeric_bytes(rt, x)
-    let n = match @js_big.from_text(@runtime.to_byte_array(b)) {
+    let n = match @js_big.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b))) {
       Option::Some(n) => n
       _ => {
         raise rt.syntax_error("Invalid BigInt")
@@ -5566,18 +5568,18 @@ fn install_fundamentals(rt : Runtime) -> Unit {
   let obj = rt.proto(P_OBJECT)
   let ctor = rt.new_ctor(m, 0U, "Object", 1U, obj)
   rt.define_global("Object", ctor)
-  rt.install(obj, m, [Def::{ name: "valueOf", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "hasOwnProperty", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "propertyIsEnumerable", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isPrototypeOf", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 6U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "__proto__", id: 7U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "__proto__", id: 8U, kind: Setter, len: 0, safe: false, flags: 5 }])
+  rt.install__bmoon_view(obj, m, [Def::{ name: "valueOf", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "hasOwnProperty", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "propertyIsEnumerable", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isPrototypeOf", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 6U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "__proto__", id: 7U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "__proto__", id: 8U, kind: DefKind::Setter, len: 0, safe: false, flags: 5 }].mut_view())
   let value_of = (try {
     rt.get(obj, sym_VALUE_OF)
   } catch {
     _ => c_UNDEFINED
   })._bmoon_copy()
   rt.set_intrinsic(F_OBJECT_VALUE_OF, value_of)
-  rt.install(ctor, m, [Def::{ name: "is", id: 10U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "hasOwn", id: 11U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getPrototypeOf", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setPrototypeOf", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "create", id: 14U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperty", id: 15U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperties", id: 16U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptor", id: 17U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptors", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "assign", id: 19U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "keys", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "values", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyNames", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertySymbols", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromEntries", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "preventExtensions", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "seal", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "freeze", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isExtensible", id: 29U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSealed", id: 30U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFrozen", id: 31U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "is", id: 10U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "hasOwn", id: 11U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getPrototypeOf", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setPrototypeOf", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "create", id: 14U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperty", id: 15U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperties", id: 16U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptor", id: 17U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptors", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "assign", id: 19U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "keys", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "values", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyNames", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertySymbols", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromEntries", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "preventExtensions", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "seal", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "freeze", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isExtensible", id: 29U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSealed", id: 30U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFrozen", id: 31U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   let fp = rt.proto(P_FUNCTION)
   let function = rt.new_ctor(m, 32U, "Function", 1U, fp)
   rt.define_global("Function", function)
-  rt.install(fp, m, [Def::{ name: "call", id: 33U, len: 1U, safe: true, kind: Method, flags: 5 }, Def::{ name: "apply", id: 34U, len: 2U, safe: true, kind: Method, flags: 5 }, Def::{ name: "bind", id: 35U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 36U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@hasInstance", id: 37U, len: 1U, flags: 0U, kind: Method, safe: false }])
+  rt.install__bmoon_view(fp, m, [Def::{ name: "call", id: 33U, len: 1U, safe: true, kind: Method, flags: 5 }, Def::{ name: "apply", id: 34U, len: 2U, safe: true, kind: Method, flags: 5 }, Def::{ name: "bind", id: 35U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 36U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@hasInstance", id: 37U, len: 1U, flags: 0U, kind: Method, safe: false }].mut_view())
   let call = (try {
     rt.get_str(fp, "call")
   } catch {
@@ -5604,8 +5606,8 @@ fn install_fundamentals(rt : Runtime) -> Unit {
   rt.set_intrinsic(P_BOOLEAN, bp)
   let boolean = rt.new_ctor(m, 40U, "Boolean", 1U, bp)
   rt.define_global("Boolean", boolean)
-  rt.install(bp, m, [Def::{ name: "valueOf", id: 41U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 42U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.proto(P_ERROR), m, [Def::{ name: "toString", id: 43U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(bp, m, [Def::{ name: "valueOf", id: 41U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 42U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(P_ERROR), m, [Def::{ name: "toString", id: 43U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let eval = rt.new_native(m, 44U, "eval", 1U)
   rt.set_intrinsic(F_EVAL, eval)
   rt.define_global("eval", eval)
@@ -5676,7 +5678,9 @@ fn builtin(rt : Runtime, id : UInt, a : Args) -> Value raise {
         rt.define(result, key, value)
       } catch {
         Throw::Throw(v=v) => {
-          let _ = (try { Ok(rt.close_iter(entries)) } catch { _e => Err(_e) })
+          let _ = (try { Ok(rt.close_iter(entries)) } catch {
+            _e => Result::Err(_e)
+          })
           raise Throw::Throw(v=v)
         }
         _ => abort("uncaught error")
@@ -5718,7 +5722,7 @@ fn builtin(rt : Runtime, id : UInt, a : Args) -> Value raise {
       }
       (c_FALSE)._bmoon_copy()
     }
-    6 => rt.invoke(this, sym_TO_STRING, [])
+    6 => rt.invoke__bmoon_view(this, sym_TO_STRING, (([] : Array[Value]).mut_view()))
     7 | 12 => rt.proto_of(o.ix())
     8 | 13 => {
       let proto = (if (id == 8U) {
@@ -5753,11 +5757,7 @@ fn builtin(rt : Runtime, id : UInt, a : Args) -> Value raise {
         return Value::bool((d is Some(_)))
       }
       if (d is Option::Some(desc)) {
-        let seen = try {
-          @runtime.web_lazy_global(rt, o.ix(), key, desc)
-        } catch {
-          _ => desc
-        }
+        let seen = @runtime.web_lazy_global(rt, o.ix(), key, desc)
         return rt.from_descriptor(seen)
       }
       (c_UNDEFINED)._bmoon_copy()
@@ -5835,7 +5835,7 @@ fn object_list(rt : Runtime, o : Value, id : UInt) -> Value raise {
   let result = (if (id == 18U) {
     rt.new_object()
   } else {
-    rt.new_array([])
+    rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   })._bmoon_copy()
   for k in rt.own_keys(o.ix()) {
     if ((id != 18U) && (k.is_symbol() != (id == 24U))) {
@@ -5862,7 +5862,7 @@ fn object_list(rt : Runtime, o : Value, id : UInt) -> Value raise {
         rt.get(o, k)
       })._bmoon_copy()
       if (id == 22U) {
-        v = rt.new_array([name, v])
+        v = rt.new_array__bmoon_view([name, v].mut_view())
       }
       rt.array_push(result, v)
     }
@@ -6022,7 +6022,7 @@ fn integrity(rt : Runtime, id : UInt, o : Value) -> Value raise {
 
 ///|
 fn function_builtin(rt : Runtime, id : UInt, a : Args, this : Value, x : Value, y : Value) -> Value raise {
-  if (((id >= 33U) && (id <= 36U)) && !rt.is_callable(this)) {
+  if ((id >= 33U) && (id <= 36U) && !rt.is_callable(this)) {
     raise rt.type_error("Not callable")
   }
   (match id {
@@ -6033,25 +6033,28 @@ fn function_builtin(rt : Runtime, id : UInt, a : Args, this : Value, x : Value, 
       } else {
         0UL
       }))), @runtime.to_i32(@runtime.to_u64((a.base + a.argc))))
-      rt.call_open(this, x, args)
+      rt.call_open__bmoon_view(this, x, (args).mut_view())
     }
     34 => {
       if y.is_nullish() {
-        return rt.call_open(this, x, [])
+        return rt.call_open__bmoon_view(this, x, (([] : Array[Value]).mut_view()))
       }
       if !y.is_object() {
         raise rt.type_error("Invalid arguments list")
       }
       rt.no_gc += 1U
-      let list = (try { Ok(elements(rt, y)) } catch { _e => Err(_e) })
+      let list = (try { Ok(elements(rt, y)) } catch {
+        Throw::Throw(..) as _e => Result::Err(_e)
+        _ => abort("uncaught error")
+      })
       rt.no_gc -= 1U
       let args = (match list { Ok(_v) => _v; Err(_e) => raise _e })
-      rt.call_open(this, x, args)
+      rt.call_open__bmoon_view(this, x, (args).mut_view())
     }
     35 => {
       let p = rt.proto_of(this.ix())
       let bound = rt.new_object_with(p, CLASS_BOUND, 3U)
-      let args = rt.new_array([])
+      let args = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
       for i in 1U..<a.argc {
         let v = rt.arg(a, i)
         rt.array_push(args, v)
@@ -6092,7 +6095,7 @@ fn function_builtin(rt : Runtime, id : UInt, a : Args, this : Value, x : Value, 
       if (default_class(rt, this) is Option::Some(at)) {
         let c = rt.units[(at.0).to_int()].tree.classes[(at.1).to_int()]
         let text = @runtime.slice(rt.units[(at.0).to_int()].tree.source, @runtime.to_i32(@runtime.to_u64(c.from)), @runtime.to_i32(@runtime.to_u64(c.to)))
-        return rt.str_wtf8(@runtime.to_byte_array(text))
+        return rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)))
       }
       let name = if (rt.class_of(this) == CLASS_NATIVE) {
         rt.to_utf8(rt.hidden(this, 1U))
@@ -6169,7 +6172,7 @@ fn function_builtin(rt : Runtime, id : UInt, a : Args, this : Value, x : Value, 
       let s = rt.to_wtf8(code)
       let env = (rt.realms[(rt.realm).to_int()].lexical)._bmoon_copy()
       may_eval(rt)
-      evaluate_string(rt, @runtime.to_byte_array(s), env, rt.global(), @js_parse.Options::_bmoon_default(), Option::None)
+      evaluate_string(rt, @runtime.to_byte_view(@runtime.to_byte_view(s)), env, rt.global(), @js_parse.Options::_bmoon_default(), Option::None)
     }
   })._bmoon_copy()
 }
@@ -6177,14 +6180,14 @@ fn function_builtin(rt : Runtime, id : UInt, a : Args, this : Value, x : Value, 
 ///|
 fn cached_slot(rt : Runtime, site : UInt, v : Value, read : Bool) -> UInt {
   if !v.is_object() {
-    return if (((read && v.is_string()) && (rt.sites[(site).to_int()].inherited == OF_STRING)) && (rt.sites[(site).to_int()].epoch == rt.epoch)) {
+    return if (read && v.is_string() && (rt.sites[(site).to_int()].inherited == OF_STRING) && (rt.sites[(site).to_int()].epoch == rt.epoch)) {
       rt.sites[(site).to_int()].holder
     } else {
       0U
     }
   }
   let shape = @runtime.to_u32(rt.heap[(v.ix()).to_int()])
-  if ((read && (rt.sites[(site).to_int()].key == sym_LENGTH)) && (rt.kind_of(v.ix()) == CLASS_ARRAY)) {
+  if (read && (rt.sites[(site).to_int()].key == sym_LENGTH) && (rt.kind_of(v.ix()) == CLASS_ARRAY)) {
     return (v.ix() + 2U)
   }
   if ((rt.sites[(site).to_int()].inherited == shape) && (rt.sites[(site).to_int()].epoch == rt.epoch)) {
@@ -6195,7 +6198,7 @@ fn cached_slot(rt : Runtime, site : UInt, v : Value, read : Bool) -> UInt {
     if (read && (o != 0U)) {
       return o
     }
-    if ((!read && (o == 0U)) && ((rt.heap[(v.ix()).to_int()] & (HF_WATCHED | HF_LAZY)) == 0UL)) {
+    if (!read && (o == 0U) && ((rt.heap[(v.ix()).to_int()] & (HF_WATCHED | HF_LAZY)) == 0UL)) {
       rt.set_shape(v.ix(), rt.sites[(site).to_int()].slot)
       return ((v.ix() + 2U) + rt.shapes[(shape).to_int()].count)
     }
@@ -6203,7 +6206,7 @@ fn cached_slot(rt : Runtime, site : UInt, v : Value, read : Bool) -> UInt {
   for i in 0U..<4U {
     if (rt.sites[(site).to_int()].shapes[(i).to_int()] == shape) {
       let off = rt.sites[(site).to_int()].slots[(i).to_int()]
-      if ((rt.sites[(site).to_int()].watched & (1 << @runtime.to_i32(@runtime.to_u8(i)))) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(rt.sites[(site).to_int()].watched) & @runtime.to_i32((1 << @runtime.to_i32(@runtime.to_u8(i)))))) != (0 : Byte)) {
         if (read && (rt.sites[(site).to_int()].epoch == rt.epoch)) {
           return off
         }
@@ -6220,7 +6223,7 @@ fn own_address(rt : Runtime, o : UInt, offset : UInt) -> UInt {
   if ((offset & OVERFLOW_OFFSET) == 0U) {
     (o + offset)
   } else {
-    (@runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> 32)) + (offset & @runtime.bit_not(OVERFLOW_OFFSET)))
+    (@runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> @runtime.to_i32(32))) + (offset & @runtime.bit_not(OVERFLOW_OFFSET)))
   }
 }
 
@@ -6254,7 +6257,7 @@ fn fill_site(rt : Runtime, site : UInt, o : Value) -> Unit {
   let pos = rt.find_prop(shape, key)
   if (pos == NIL) {
     let typed = ((key == sym_LENGTH) && (rt.kind_of(o.ix()) == CLASS_TYPED_ARRAY))
-    if (typed || (((key != sym_LENGTH) && (key != sym_NAME)) && (key != sym_PROTOTYPE))) {
+    if (typed || ((key != sym_LENGTH) && (key != sym_NAME) && (key != sym_PROTOTYPE))) {
       cache_inherited(rt, site, shape, key)
     }
     return
@@ -6277,7 +6280,7 @@ fn fill_site(rt : Runtime, site : UInt, o : Value) -> Unit {
     rt.sites[(site).to_int()].holder = offset
     rt.sites[(site).to_int()].slot = OWN_ACCESS
     rt.sites[(site).to_int()].epoch = rt.epoch
-    if ((s.flags & SF_DICT) != (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
       rt.shapes[(shape).to_int()].flags = (rt.shapes[(shape).to_int()].flags | SF_CACHED)
     }
     return
@@ -6297,7 +6300,7 @@ fn fill_site(rt : Runtime, site : UInt, o : Value) -> Unit {
     }
   }
   rt.sites[(site).to_int()].next = ((i + (1 : Byte)) & (3 : Byte))
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
     rt.shapes[(shape).to_int()].flags = (rt.shapes[(shape).to_int()].flags | SF_CACHED)
   }
 }
@@ -6306,7 +6309,7 @@ fn fill_site(rt : Runtime, site : UInt, o : Value) -> Unit {
 fn remember_method(site : Site, epoch : UInt) -> Unit {
   if (site.epoch != epoch) {
     for i in 0U..<4U {
-      if ((site.watched & (1 << @runtime.to_i32(@runtime.to_u8(i)))) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(site.watched) & @runtime.to_i32((1 << @runtime.to_i32(@runtime.to_u8(i)))))) != (0 : Byte)) {
         site.shapes[(i).to_int()] = 0U
       }
     }
@@ -6319,7 +6322,7 @@ fn remember_method(site : Site, epoch : UInt) -> Unit {
   let i = site.next
   site.shapes[(i).to_int()] = site.inherited
   site.slots[(i).to_int()] = site.holder
-  site.watched = (site.watched | (1 << @runtime.to_i32(i)))
+  site.watched = (site.watched | ((1 : Byte) << @runtime.to_i32(i)))
   if (i == (0 : Byte)) {
     site.inline_offset = 0U
   }
@@ -6366,7 +6369,7 @@ fn cache_inherited(rt : Runtime, site : UInt, shape : UInt, key : Key) -> Unit {
   }
   for _ in 0..<8 {
     if (at == 0U) {
-      if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
         rt.shapes[(shape).to_int()].flags = (rt.shapes[(shape).to_int()].flags | SF_CACHED_MISS)
       }
       if (rt.sites[(site).to_int()].scratch != (0 : Byte)) {
@@ -6390,7 +6393,7 @@ fn cache_inherited(rt : Runtime, site : UInt, shape : UInt, key : Key) -> Unit {
     rt.heap[(at).to_int()] = (rt.heap[(at).to_int()] | HF_WATCHED)
     if (pos != NIL) {
       let p = rt.prop_at(s, pos)
-      if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
         rt.shapes[(shape).to_int()].flags = (rt.shapes[(shape).to_int()].flags | SF_CACHED_MISS)
       }
       if (rt.sites[(site).to_int()].scratch != (0 : Byte)) {
@@ -6433,10 +6436,10 @@ fn Builder::emit(b : Builder, op : UInt, x : UInt, y : UInt, z : UInt) -> Unit {
 ///|
 fn Builder::emit_raw(b : Builder, op : UInt, x : UInt, y : UInt, z : UInt) -> Unit {
   if ((op < 128U) && (((x | y) | z) < 256U)) {
-    b.code.push((((op | (x << 8)) | (y << 16)) | (z << 24)))
+    b.code.push((((op | (x << @runtime.to_i32(8))) | (y << @runtime.to_i32(16))) | (z << @runtime.to_i32(24))))
   } else {
     b.code.push(if ((op >= 128U) && (op < 256U)) {
-      ((RARE | 128U) | (op << 8))
+      ((RARE | 128U) | (op << @runtime.to_i32(8)))
     } else {
       (op | 128U)
     })
@@ -6465,7 +6468,7 @@ fn Builder::patch(b : Builder, at : UInt) -> Unit {
 ///|
 fn Builder::load(b : Builder, r : UInt, v : Value) -> Unit {
   let n = b.constant(v)
-  b.emit(LOAD, r, (n & 255U), (n >> 8))
+  b.emit(LOAD, r, (n & 255U), (n >> @runtime.to_i32(8)))
 }
 
 ///|
@@ -6534,7 +6537,7 @@ fn compile(rt : Runtime, number : UInt) -> Unit raise {
       b.code[(record.0).to_int()] = literal_shape(rt, info.unit, record.1)
     }
     for table in b.switches {
-      hash_cases(b.code, b.values, b.const_base, table.0, table.1)
+      hash_cases(b.code, (b.values).mut_view(), b.const_base, table.0, table.1)
     }
     for env in b.env_shapes {
       b.code[(env.0).to_int()] = scope_shape(rt, info.unit, env.1)
@@ -6544,15 +6547,15 @@ fn compile(rt : Runtime, number : UInt) -> Unit raise {
     if (again is Option::Some(undo)) {
       @js_parse.forget(rt.units[(info.unit).to_int()].tree, undo)
     }
-    if (((ast.simple_params && !ast.is_async) && !ast.is_generator) && (ast.kind is (@js_parse.FuncKind::Normal | Arrow | Method))) {
-      rt.funcs[(number).to_int()].leaf = numeric_leaf(b.code, b.values, b.const_base)
+    if (ast.simple_params && !ast.is_async && !ast.is_generator && (ast.kind is (@js_parse.FuncKind::Normal | Arrow | Method))) {
+      rt.funcs[(number).to_int()].leaf = numeric_leaf((b.code).mut_view(), (b.values).mut_view(), b.const_base)
       let mut prefix : UInt = 0U
-      while (((prefix < 8U) && (@runtime.to_u64(prefix) < @runtime.len(b.code))) && (b.code[(prefix).to_int()] == ((ARG | ((prefix + 5U) << 8)) | (prefix << 16)))) {
+      while ((prefix < 8U) && (@runtime.to_u64(prefix) < @runtime.len(b.code)) && (b.code[(prefix).to_int()] == ((ARG | ((prefix + 5U) << @runtime.to_i32(8))) | (prefix << @runtime.to_i32(16))))) {
         prefix += 1U
       }
       rt.funcs[(number).to_int()].prefix = @runtime.to_u8(prefix)
       if (rt.funcs[(number).to_int()].leaf == 0U) {
-        rt.funcs[(number).to_int()].expression = summarize(b.code, prefix, (ast.kind is Arrow), b.site_base)
+        rt.funcs[(number).to_int()].expression = summarize((b.code).mut_view(), prefix, (ast.kind is Arrow), b.site_base)
         if ((prefix == ast.arity) && (rt.funcs[(number).to_int()].expression.op == 0U)) {
           let start = b.here()
           let name = scalar_copy(b, prefix)
@@ -6604,8 +6607,8 @@ fn compile(rt : Runtime, number : UInt) -> Unit raise {
 
 ///|
 fn case_hash(bits : UInt64) -> UInt {
-  let h = (@runtime.to_u32((bits ^ (bits >> 32))) * 0x9E37_79B1U)
-  (h ^ (h >> 15))
+  let h = (@runtime.to_u32((bits ^ (bits >> @runtime.to_i32(32)))) * 0x9E37_79B1U)
+  (h ^ (h >> @runtime.to_i32(15)))
 }
 
 ///|
@@ -6618,7 +6621,7 @@ fn case_slots(n : UInt) -> UInt {
 }
 
 ///|
-fn hash_cases(code : Array[UInt], values : Array[Value], first : UInt, at : UInt, n : UInt) -> Unit {
+fn hash_cases(code : Array[UInt], values : MutArrayView[Value], first : UInt, at : UInt, n : UInt) -> Unit {
   let size = case_slots(n)
   let cases : Array[(UInt, UInt)] = []
   for i in 0U..<n {
@@ -6783,8 +6786,8 @@ fn clear(b : Builder, r : UInt, how : UInt) -> Unit {
   let n = @runtime.len(b.code)
   if ((b.cleared == n) && (n > 0UL)) {
     let last = b.code[((n - 1UL)).to_int()]
-    let count = ((last >> 16) & 255U)
-    if ((((last >> 24) == how) && ((((last >> 8) & 255U) + count) == r)) && (count < 255U)) {
+    let count = ((last >> @runtime.to_i32(16)) & 255U)
+    if (((last >> @runtime.to_i32(24)) == how) && ((((last >> @runtime.to_i32(8)) & 255U) + count) == r) && (count < 255U)) {
       b.code[((n - 1UL)).to_int()] = (last + 0x1_0000U)
       return
     }
@@ -6841,11 +6844,11 @@ fn enter_scope(b : Builder, u : Unit_, scope : UInt) -> Unit {
   for ix in u.tree.list(s.bindings) {
     let binding = u.tree.bindings[(ix).to_int()]
     let kind = binding.kind
-    if (((s.kind is Eval) && !u.tree.strict) && (kind is (Var | Function))) {
+    if ((s.kind is Eval) && !u.tree.strict && (kind is (Var | Function))) {
       continue
     }
     let heap = ((scope == 0U) || binding.captured)
-    if ((heap && fixed) && (match kind {
+    if (heap && fixed && (match kind {
       @js_parse.BindKind::PrivateName | This | NewTarget | @js_parse.BindKind::Callee | @js_parse.BindKind::FunctionName | @js_parse.BindKind::Arguments => false
       Var => !((s.kind is FunctionBody))
       @js_parse.BindKind::Param => u.tree.funcs[(s.func).to_int()].simple_params
@@ -6853,7 +6856,7 @@ fn enter_scope(b : Builder, u : Unit_, scope : UInt) -> Unit {
     })) {
       continue
     }
-    if ((!heap && (kind is This)) && (u.tree.funcs[(s.func).to_int()].kind != @js_parse.FuncKind::DerivedConstructor)) {
+    if (!heap && (kind is This) && (u.tree.funcs[(s.func).to_int()].kind != @js_parse.FuncKind::DerivedConstructor)) {
       b.locals.set(ix, 2)
       continue
     }
@@ -6927,7 +6930,7 @@ fn hoist(b : Builder, u : Unit_, scope : UInt) -> Unit {
 
 ///|
 fn leave_scope(b : Builder, u : Unit_, scope : UInt) -> Unit {
-  if (((scope != NIL) && (scope != 0U)) && u.tree.scopes[(scope).to_int()].heap) {
+  if ((scope != NIL) && (scope != 0U) && u.tree.scopes[(scope).to_int()].heap) {
     b.emit(LEAVE, 1U, 0U, 0U)
     b.scopes -= 1U
     b.envs.truncate(((@runtime.len(b.envs) - 1UL)).to_int())
@@ -7001,7 +7004,7 @@ fn place(b : Builder, u : Unit_, id : UInt) -> Place {
     return Place::{ op: SUPER_GET, base, key }
   }
   expr(b, u, n.a, base)
-  if ((n.flags & @js_parse.F_OPTIONAL) != 0) {
+  if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) != 0) {
     let j = b.jump(JNULL, base)
     b.optional.push(j)
   }
@@ -7054,7 +7057,7 @@ fn pattern(b : Builder, u : Unit_, id : UInt, value : UInt, init_ : Bool) -> Uni
     }
     @js_parse.Op::PatObject => {
       b.emit(COERCIBLE, value, 0U, 0U)
-      let items = u.tree.list(n.a)
+      let items : MutArrayView[UInt] = (u.tree.list(n.a)).mut_view()
       let rest = (!items.is_empty() && (u.tree.nodes[(items[((@runtime.len(items) - 1UL)).to_int()]).to_int()].op is @js_parse.Op::PatRest))
       let used = if rest {
         b.reg()
@@ -7202,7 +7205,7 @@ fn expr(b : Builder, u : Unit_, id : UInt, dst : UInt) -> Unit {
     False => b.load(dst, c_FALSE)
     Null => b.load(dst, c_NULL)
     This | NewTarget => {
-      if (((((n.op is NewTarget) || u.tree.in_function) && (n.b != NIL)) && (u.tree.scopes[0].kind is Eval)) && (u.tree.refs[(n.b).to_int()].binding == NIL)) {
+      if (((n.op is NewTarget) || u.tree.in_function) && (n.b != NIL) && (u.tree.scopes[0].kind is Eval) && (u.tree.refs[(n.b).to_int()].binding == NIL)) {
         read_ref(b, u, n.b, dst, (n.op is NewTarget))
       } else if ((n.b == NIL) || (u.tree.refs[(n.b).to_int()].binding == NIL)) {
         b.emit(MOV, dst, if (n.op is This) {
@@ -7368,7 +7371,7 @@ fn expr(b : Builder, u : Unit_, id : UInt, dst : UInt) -> Unit {
       expr(b, u, n.a, dst)
       let options = b.reg()
       expr(b, u, n.b, options)
-      b.emit(IMPORT_CALL, dst, options, @runtime.to_u32((n.flags & (@js_parse.F_SOURCE | @js_parse.F_DEFER))))
+      b.emit(IMPORT_CALL, dst, options, @runtime.to_u32((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32((@runtime.to_u16(@runtime.to_i32(@js_parse.F_SOURCE) | @runtime.to_i32(@js_parse.F_DEFER))))))))
     }
     @js_parse.Op::ImportMeta => b.emit(IMPORT_META, dst, 0U, 0U)
     @js_parse.Op::Await => {
@@ -7414,12 +7417,12 @@ fn assignment(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
   read_place(b, u, p, dst)
   if (n.op is @js_parse.Op::Update) {
     b.emit(AS_NUM, dst, dst, 0U)
-    let next = if ((n.flags & @js_parse.F_PREFIX) == 0) {
+    let next = if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_PREFIX))) == 0) {
       b.reg()
     } else {
       dst
     }
-    b.emit(UPDATE, next, dst, if ((n.flags & @js_parse.F_DEC) == 0) {
+    b.emit(UPDATE, next, dst, if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_DEC))) == 0) {
       0U
     } else {
       1U
@@ -7459,12 +7462,12 @@ fn call_expr(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
     b.load(this, c_UNDEFINED)
     b.patch(done)
     b.next = (this + 1U)
-  } else if (((callee.op is @js_parse.Op::Member) && ((callee.flags & @js_parse.F_OPTIONAL) == 0)) && !((u.tree.nodes[(callee.a).to_int()].op is @js_parse.Op::Super))) {
+  } else if ((callee.op is @js_parse.Op::Member) && ((@runtime.to_u16(@runtime.to_i32(callee.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) == 0) && !((u.tree.nodes[(callee.a).to_int()].op is @js_parse.Op::Super))) {
     let mut receiver = local_read(b, u, u.tree.nodes[(callee.a).to_int()])
     let mut arg = NIL
-    let mut fuse = (((n.op is @js_parse.Op::Call) && ((n.flags & @js_parse.F_OPTIONAL) == 0)) && (this < 256U))
+    let mut fuse = ((n.op is @js_parse.Op::Call) && ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) == 0) && (this < 256U))
     if fuse {
-      let args = u.tree.list(n.b)
+      let args : MutArrayView[UInt] = (u.tree.list(n.b)).mut_view()
       if (@runtime.len(args) == 1UL) {
         arg = local_read(b, u, u.tree.nodes[(args[0]).to_int()])
         fuse = (arg < 255U)
@@ -7498,12 +7501,12 @@ fn call_expr(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
     b.next = (this + 1U)
   } else {
     expr(b, u, n.a, f)
-    bare = ((n.op is @js_parse.Op::Call) && ((n.flags & @js_parse.F_EVAL) == 0))
+    bare = ((n.op is @js_parse.Op::Call) && ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_EVAL))) == 0))
     if !bare {
       b.load(this, c_UNDEFINED)
     }
   }
-  if ((n.flags & @js_parse.F_OPTIONAL) != 0) {
+  if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) != 0) {
     let j = b.jump(JNULL, f)
     b.optional.push(j)
   }
@@ -7536,7 +7539,7 @@ fn call_expr(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
     array_items(b, u, n.b, list)
     b.emit(if (n.op is @js_parse.Op::New) {
       NEW_LIST
-    } else if ((n.flags & @js_parse.F_EVAL) != 0) {
+    } else if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_EVAL))) != 0) {
       DIRECT_LIST
     } else {
       CALL_LIST
@@ -7548,7 +7551,7 @@ fn call_expr(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
     }
     b.emit(if (n.op is @js_parse.Op::New) {
       NEW
-    } else if ((n.flags & @js_parse.F_EVAL) != 0) {
+    } else if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_EVAL))) != 0) {
       DIRECT
     } else if bare {
       BARE_CALL
@@ -7585,7 +7588,7 @@ fn array_items(b : Builder, u : Unit_, items : UInt, dst : UInt) -> Unit {
 ///|
 fn literal(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
   if (n.op is Array) {
-    let ids = u.tree.list(n.a)
+    let ids : MutArrayView[UInt] = (u.tree.list(n.a)).mut_view()
     let mut small = ((@runtime.len(ids) <= 16UL) && (b.next < 100U))
     for x in ids {
       if ((x == NIL) || (u.tree.nodes[(x).to_int()].op is @js_parse.Op::Spread)) {
@@ -7620,16 +7623,16 @@ fn literal(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
       expr(b, u, p.a, k)
       b.emit(TO_KEY, k, k, 0U)
       expr(b, u, p.b, v)
-      if ((p.flags & ((@js_parse.F_METHOD | @js_parse.F_GETTER) | @js_parse.F_SETTER)) != 0) {
+      if ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32((@runtime.to_u16(@runtime.to_i32((@runtime.to_u16(@runtime.to_i32(@js_parse.F_METHOD) | @runtime.to_i32(@js_parse.F_GETTER)))) | @runtime.to_i32(@js_parse.F_SETTER)))))) != 0) {
         b.emit(HOME, v, dst, k)
-      } else if (anonymous(u, p.b) && ((p.flags & @js_parse.F_PROTO) == 0)) {
+      } else if (anonymous(u, p.b) && ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32(@js_parse.F_PROTO))) == 0)) {
         b.emit(NAME_VALUE, v, k, 1U)
       }
-      let op = if ((p.flags & @js_parse.F_PROTO) != 0) {
+      let op = if ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32(@js_parse.F_PROTO))) != 0) {
         PROTO
-      } else if ((p.flags & @js_parse.F_GETTER) != 0) {
+      } else if ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32(@js_parse.F_GETTER))) != 0) {
         ACCESS
-      } else if ((p.flags & @js_parse.F_SETTER) != 0) {
+      } else if ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32(@js_parse.F_SETTER))) != 0) {
         METHOD
       } else {
         DEFINE
@@ -7653,19 +7656,19 @@ fn literal(b : Builder, u : Unit_, n : @js_parse.Node, dst : UInt) -> Unit {
 
 ///|
 fn looks_like_index(u : Unit_, id : UInt) -> Bool {
-  let t = u.tree.str(id)
-  (((!t.is_empty() && (@runtime.len(t) <= 10UL)) && (t[0] >= (48 : Byte))) && (t[0] <= (57 : Byte)))
+  let t : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(u.tree.str(id)))
+  (!t.is_empty() && (@runtime.len(t) <= 10UL) && (t[0] >= (48 : Byte)) && (t[0] <= (57 : Byte)))
 }
 
 ///|
 fn record_literal(b : Builder, u : Unit_, list : UInt, dst : UInt) -> Bool {
-  let ids = u.tree.list(list)
+  let ids : MutArrayView[UInt] = (u.tree.list(list)).mut_view()
   if (((@runtime.len(ids) == 0UL) || (@runtime.len(ids) > 32UL)) || ((@runtime.len(ids) > 4UL) && (b.next > 100U))) {
     return false
   }
   for i in 0UL..<@runtime.len(ids) {
     let p = u.tree.nodes[(ids[(i).to_int()]).to_int()]
-    if (!((p.op is @js_parse.Op::Prop)) || ((p.flags & @runtime.bit_not(@js_parse.F_SHORTHAND)) != 0)) {
+    if (!((p.op is @js_parse.Op::Prop)) || ((@runtime.to_u16(@runtime.to_i32(p.flags) & @runtime.to_i32(@runtime.bit_not(@js_parse.F_SHORTHAND)))) != 0)) {
       return false
     }
     let k = u.tree.nodes[(p.a).to_int()]
@@ -7714,7 +7717,7 @@ fn statements(b : Builder, u : Unit_, list : UInt) -> Unit {
   let mut cleanup = ResourceScope::{ at: NIL, outer: NIL }
   for x in u.tree.list(list) {
     let n = u.tree.nodes[(x).to_int()]
-    if (((n.op is @js_parse.Op::VarDecl) && (n.flags >= 3)) && (cleanup.at == NIL)) {
+    if ((n.op is @js_parse.Op::VarDecl) && (n.flags >= 3) && (cleanup.at == NIL)) {
       cleanup = begin_resources(b)
     }
     stmt(b, u, x)
@@ -7764,14 +7767,14 @@ fn stmt(b : Builder, u : Unit_, id : UInt) -> Unit {
           continue
         }
         let lhs = u.tree.nodes[(d.a).to_int()]
-        if ((((((n.flags < 3) && (lhs.op is @js_parse.Op::Ident)) && !u.tree.refs[(lhs.b).to_int()].dynamic) && (d.b != NIL)) && (u.tree.nodes[(d.b).to_int()].op is Class)) && anonymous(u, d.b)) {
+        if ((n.flags < 3) && (lhs.op is @js_parse.Op::Ident) && !u.tree.refs[(lhs.b).to_int()].dynamic && (d.b != NIL) && (u.tree.nodes[(d.b).to_int()].op is Class) && anonymous(u, d.b)) {
           let before = b.next
           compile_class(b, u, u.tree.nodes[(d.b).to_int()].a, r, lhs.a)
           b.next = before
           write_ref(b, u, lhs.b, r, (n.flags != 0))
           continue
         }
-        if (((n.flags < 3) && (lhs.op is @js_parse.Op::Ident)) && u.tree.refs[(lhs.b).to_int()].dynamic) {
+        if ((n.flags < 3) && (lhs.op is @js_parse.Op::Ident) && u.tree.refs[(lhs.b).to_int()].dynamic) {
           let p = place(b, u, d.a)
           expr(b, u, d.b, r)
           infer_binding_name(b, u, d.a, d.b, r)
@@ -7779,7 +7782,7 @@ fn stmt(b : Builder, u : Unit_, id : UInt) -> Unit {
           b.next = (r + 1U)
           continue
         }
-        if ((((n.flags < 3) && (lhs.op is @js_parse.Op::Ident)) && (b.locals.get(u.tree.refs[(lhs.b).to_int()].binding) is Option::Some(local_))) && into_local(b, u, d.b, local_)) {
+        if ((n.flags < 3) && (lhs.op is @js_parse.Op::Ident) && (b.locals.get(u.tree.refs[(lhs.b).to_int()].binding) is Option::Some(local_)) && into_local(b, u, d.b, local_)) {
           infer_binding_name(b, u, d.a, d.b, local_)
           b.next = (r + 1U)
           continue
@@ -7806,7 +7809,7 @@ fn stmt(b : Builder, u : Unit_, id : UInt) -> Unit {
         let r = b.reg()
         read_ref(b, u, n.b, r, false)
         let outside = u.tree.refs[(n.c).to_int()]
-        if ((!b.locals.contains(outside.binding) && !b.locals.contains(u.tree.refs[(n.b).to_int()].binding)) && (address(b, u, outside.binding).0 == NIL)) {
+        if (!b.locals.contains(outside.binding) && !b.locals.contains(u.tree.refs[(n.b).to_int()].binding) && (address(b, u, outside.binding).0 == NIL)) {
           b.emit(WRITE, r, outside.name, 3U)
         } else {
           write_ref(b, u, n.c, r, false)
@@ -7858,7 +7861,7 @@ fn stmt(b : Builder, u : Unit_, id : UInt) -> Unit {
         r = b.reg()
         expr(b, u, n.a, r)
       }
-      if ((b.async_gen && (n.op is @js_parse.Op::Return)) && (n.a != NIL)) {
+      if (b.async_gen && (n.op is @js_parse.Op::Return) && (n.a != NIL)) {
         await_value(b, r)
       }
       b.emit(if (n.op is @js_parse.Op::Throw) {
@@ -7920,7 +7923,7 @@ fn assign_implicit_arguments(b : Builder, u : Unit_, n : @js_parse.Node) -> Unit
     return
   }
   let f = u.tree.funcs[(s.func).to_int()]
-  if ((f.strict || !f.uses_arguments) || !(u.tree.str(ref.name) == @runtime.to_byte_array("arguments"))) {
+  if ((f.strict || !f.uses_arguments) || !@runtime.bytes_eq(u.tree.str(ref.name), "arguments")) {
     return
   }
   let mut parent = s.parent
@@ -8046,7 +8049,9 @@ fn patch_jumps(b : Builder, again : Bool) -> Unit {
     let j = (b.jumps[(i).to_int()])._bmoon_copy()
     if ((@runtime.to_u64(j.target) == (@runtime.len(b.loops) - 1UL)) && (j.again == again)) {
       b.patch(j.at)
-      let _ = (try { Ok(@runtime.array_swap_remove(b.jumps, i)) } catch { _e => Err(_e) })
+      let _ = (try { Ok(@runtime.array_swap_remove(b.jumps, i)) } catch {
+        _e => Result::Err(_e)
+      })
     } else {
       i += 1UL
     }
@@ -8069,7 +8074,7 @@ fn switch_stmt(b : Builder, u : Unit_, n : @js_parse.Node) -> Unit {
   push_target(b, NIL, false)
   let jumps : Array[UInt] = []
   let entries : Array[UInt] = []
-  let arms = u.tree.list(n.b)
+  let arms : MutArrayView[UInt] = (u.tree.list(n.b)).mut_view()
   let mut ends : UInt64 = 0UL
   let mut miss = NIL
   for at in 0UL..<@runtime.len(arms) {
@@ -8127,7 +8132,7 @@ fn switch_stmt(b : Builder, u : Unit_, n : @js_parse.Node) -> Unit {
     }
     let saved = b.next
     let probe = binary_rhs(b, u, item.a)
-    b.emit_raw((JFCMP | (15U << 24)), value, NIL, probe)
+    b.emit_raw((JFCMP | (15U << @runtime.to_i32(24))), value, NIL, probe)
     b.next = saved
     jumps.push((@runtime.to_u32(@runtime.len(b.code)) - 2U))
   }
@@ -8180,7 +8185,7 @@ fn iterator_cleanup(b : Builder, pending : UInt, it : UInt, close : UInt) -> Uni
 fn loop_stmt(b : Builder, u : Unit_, n : @js_parse.Node, label : UInt) -> Unit {
   if (n.op is @js_parse.Op::ForOf) {
     let lhs = u.tree.nodes[(u.tree.nodes[(n.a).to_int()].a).to_int()]
-    if ((b.resumable || ((n.flags & @js_parse.F_AWAIT) != 0)) || ((lhs.op is @js_parse.Op::VarDecl) && (lhs.flags >= 3))) {
+    if ((b.resumable || ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_AWAIT))) != 0)) || ((lhs.op is @js_parse.Op::VarDecl) && (lhs.flags >= 3))) {
       for_await(b, u, n, label)
       return
     }
@@ -8222,7 +8227,7 @@ fn loop_stmt(b : Builder, u : Unit_, n : @js_parse.Node, label : UInt) -> Unit {
     step = head.c
   } else if iter {
     let head = u.tree.nodes[(n.a).to_int()]
-    if (((n.op is @js_parse.Op::ForIn) && (u.tree.nodes[(head.a).to_int()].op is @js_parse.Op::VarDecl)) && (u.tree.nodes[(head.a).to_int()].flags == 0)) {
+    if ((n.op is @js_parse.Op::ForIn) && (u.tree.nodes[(head.a).to_int()].op is @js_parse.Op::VarDecl) && (u.tree.nodes[(head.a).to_int()].flags == 0)) {
       stmt(b, u, head.a)
     }
     expr(b, u, head.b, source)
@@ -8288,7 +8293,7 @@ fn loop_stmt(b : Builder, u : Unit_, n : @js_parse.Node, label : UInt) -> Unit {
   if (close != NIL) {
     b.emit(END_TRY, 0U, 0U, 0U)
   }
-  if ((!iter && (scope != NIL)) && u.tree.scopes[(scope).to_int()].heap) {
+  if (!iter && (scope != NIL) && u.tree.scopes[(scope).to_int()].heap) {
     b.emit(REENV, 1U, 0U, 0U)
   }
   let latch = ((step != NIL) && counted_loop(b, u, step, start, end))
@@ -8363,8 +8368,8 @@ fn compile_class(b : Builder, u : Unit_, id : UInt, dst : UInt, inferred : UInt)
 ///|
 fn template_object(rt : Runtime, unit : UInt, node : UInt) -> Value {
   let n = rt.units[(unit).to_int()].tree.nodes[(node).to_int()]
-  let raw = rt.new_array([])
-  let cooked = rt.new_array([])
+  let raw = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
+  let cooked = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   for i in 0UL..<@runtime.len(rt.units[(unit).to_int()].tree.list(n.a)) {
     let r = rt.units[(unit).to_int()].tree.list(n.b)[(i).to_int()]
     let c = rt.units[(unit).to_int()].tree.list(n.a)[(i).to_int()]
@@ -8560,7 +8565,7 @@ fn branch(b : Builder, u : Unit_, id : UInt, tmp : UInt, when : Bool, to : Array
         } else {
           binary_rhs(b, u, n.b)
         }
-        b.emit_raw((JFCMP | (relation << 24)), lhs, NIL, rhs)
+        b.emit_raw((JFCMP | (relation << @runtime.to_i32(24))), lhs, NIL, rhs)
         b.next = saved
         to.push((@runtime.to_u32(@runtime.len(b.code)) - 2U))
         { {
@@ -8596,7 +8601,7 @@ fn into_local(b : Builder, u : Unit_, id : UInt, local_ : UInt) -> Bool {
   let n = u.tree.nodes[(id).to_int()]
   match n.op {
     @js_parse.Op::Num | @js_parse.Op::Str | True | False | Null | @js_parse.Op::Ident | Function | Arrow | @js_parse.Op::Regex | @js_parse.Op::Call | @js_parse.Op::New => expr(b, u, id, local_)
-    @js_parse.Op::Member | @js_parse.Op::Index if (((n.flags & @js_parse.F_OPTIONAL) == 0) && !((u.tree.nodes[(n.a).to_int()].op is @js_parse.Op::Super))) => expr(b, u, id, local_)
+    @js_parse.Op::Member | @js_parse.Op::Index if (((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) == 0) && !((u.tree.nodes[(n.a).to_int()].op is @js_parse.Op::Super))) => expr(b, u, id, local_)
     @js_parse.Op::Binary => {
       let left = b.reg()
       let lhs = binary_left(b, u, n, left)
@@ -8632,7 +8637,7 @@ fn effect(b : Builder, u : Unit_, id : UInt) -> Unit {
         effect(b, u, x)
       }
     }
-    @js_parse.Op::Unary if (((n.flags & 7) == 2) || ((n.flags & 7) == 5)) => effect(b, u, n.a)
+    @js_parse.Op::Unary if (((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(7))) == 2) || ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(7))) == 5)) => effect(b, u, n.a)
     And | Or => {
       let end : Array[UInt] = []
       let tmp = b.reg()
@@ -8679,7 +8684,7 @@ fn loop_step(b : Builder, u : Unit_, id : UInt, tmp : UInt) -> Unit {
     let arg = u.tree.nodes[(n.a).to_int()]
     let r = mutable_local(b, u, arg)
     if (r != NIL) {
-      b.emit(STEP_LOCAL, r, 0U, if ((n.flags & @js_parse.F_DEC) == 0) {
+      b.emit(STEP_LOCAL, r, 0U, if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_DEC))) == 0) {
         0U
       } else {
         1U
@@ -8715,7 +8720,7 @@ fn anonymous_node(tree : @js_parse.Program, value : UInt) -> Bool {
 ///|
 fn infer_binding_name(b : Builder, u : Unit_, target : UInt, value : UInt, dst : UInt) -> Unit {
   let n = u.tree.nodes[(target).to_int()]
-  if (((n.op is @js_parse.Op::Ident) && ((n.flags & @js_parse.F_PARENED) == 0)) && anonymous(u, value)) {
+  if ((n.op is @js_parse.Op::Ident) && ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_PARENED))) == 0) && anonymous(u, value)) {
     b.emit(NAME_VALUE, dst, n.a, 0U)
   }
 }
@@ -8788,7 +8793,7 @@ fn await_value(b : Builder, dst : UInt) -> Unit {
 ///|
 fn direct_place(b : Builder, u : Unit_, id : UInt) -> Place {
   let n = u.tree.nodes[(id).to_int()]
-  if (((n.flags & @js_parse.F_OPTIONAL) == 0) && (n.op is (@js_parse.Op::Member | @js_parse.Op::Index))) {
+  if (((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_OPTIONAL))) == 0) && (n.op is (@js_parse.Op::Member | @js_parse.Op::Index))) {
     let obj = local_read(b, u, u.tree.nodes[(n.a).to_int()])
     if (obj != NIL) {
       if (n.op is @js_parse.Op::Member) {
@@ -8817,7 +8822,7 @@ fn preserves_locals(u : Unit_, id : UInt, budget : UInt) -> Bool {
     return preserves_locals(u, n.a, (budget - 1U))
   }
   if (n.op is (@js_parse.Op::Call | @js_parse.Op::New)) {
-    if (((n.flags & @js_parse.F_EVAL) != 0) || !preserves_locals(u, n.a, (budget - 1U))) {
+    if (((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_EVAL))) != 0) || !preserves_locals(u, n.a, (budget - 1U))) {
       return false
     }
     for arg in u.tree.list(n.b) {
@@ -8851,7 +8856,7 @@ fn discarded(b : Builder, u : Unit_, id : UInt) -> Bool {
       return false
     }
     if (n.op is @js_parse.Op::Update) {
-      b.emit(STEP_LOCAL, r, 0U, if ((n.flags & @js_parse.F_DEC) == 0) {
+      b.emit(STEP_LOCAL, r, 0U, if ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_DEC))) == 0) {
         0U
       } else {
         1U
@@ -8865,7 +8870,7 @@ fn discarded(b : Builder, u : Unit_, id : UInt) -> Bool {
     b.emit_raw((BIN + (@runtime.to_u32(n.flags) & 31U)), r, r, rhs)
     return true
   }
-  if (((n.op is @js_parse.Op::Assign) && (u.tree.nodes[(n.a).to_int()].op is (@js_parse.Op::Member | @js_parse.Op::Index))) && preserves_locals(u, n.b, 5U)) {
+  if ((n.op is @js_parse.Op::Assign) && (u.tree.nodes[(n.a).to_int()].op is (@js_parse.Op::Member | @js_parse.Op::Index)) && preserves_locals(u, n.b, 5U)) {
     let p = direct_place(b, u, n.a)
     let mut src = local_read(b, u, u.tree.nodes[(n.b).to_int()])
     if (src == NIL) {
@@ -8888,13 +8893,13 @@ fn counted_loop(b : Builder, u : Unit_, step : UInt, start : UInt, end : UInt) -
   if !((n.op is @js_parse.Op::Update)) {
     return false
   }
-  let dec = ((n.flags & @js_parse.F_DEC) != 0)
+  let dec = ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_DEC))) != 0)
   let relation : UInt = if dec {
     18U
   } else {
     16U
   }
-  if (b.code[(i).to_int()] != ((JFCMP | (relation << 24)) | 128U)) {
+  if (b.code[(i).to_int()] != ((JFCMP | (relation << @runtime.to_i32(24))) | 128U)) {
     return false
   }
   let r = mutable_local(b, u, u.tree.nodes[(n.a).to_int()])
@@ -8922,7 +8927,7 @@ fn for_await(b : Builder, u : Unit_, n : @js_parse.Node, label : UInt) -> Unit {
     let _ = b.reg()
   }
   expr(b, u, head.b, value)
-  let async_ = ((n.flags & @js_parse.F_AWAIT) != 0)
+  let async_ = ((@runtime.to_u16(@runtime.to_i32(n.flags) & @runtime.to_i32(@js_parse.F_AWAIT))) != 0)
   b.emit(if async_ {
     ASYNC_ITER
   } else {
@@ -9085,7 +9090,7 @@ pub fn Runtime::is_constructor(rt : Runtime, v : Value) -> Bool {
     f = rt.hidden(f, 0U)
   }
   match rt.class_of(f) {
-    CLASS_NATIVE => ((rt.hidden(f, 0U).bits & (1UL << 36)) != 0UL)
+    CLASS_NATIVE => ((rt.hidden(f, 0U).bits & (1UL << @runtime.to_i32(36))) != 0UL)
     CLASS_FUNCTION => rt.funcs[(rt.hidden(f, 0U).ix()).to_int()].ctor
     CLASS_PROXY => ((rt.hidden(f, 2U).bits & 3UL) == 2UL)
     _ => false
@@ -9118,6 +9123,11 @@ fn record_hit(rt : Runtime, n : UInt) -> Unit {
 
 ///|
 pub fn Runtime::call(rt : Runtime, f : Value, this : Value, args : Array[Value]) -> Value raise {
+  return Runtime::call__bmoon_view(rt, f, this, args.mut_view())
+}
+
+///|
+pub fn Runtime::call__bmoon_view(rt : Runtime, f : Value, this : Value, args : MutArrayView[Value]) -> Value raise {
   let v = call_leaf(rt, f, args)
   if !v.is_empty() {
     return (v)._bmoon_copy()
@@ -9126,8 +9136,8 @@ pub fn Runtime::call(rt : Runtime, f : Value, this : Value, args : Array[Value])
 }
 
 ///|
-fn call_leaf(rt : Runtime, f : Value, args : Array[Value]) -> Value {
-  if ((((((((rt.no_gc != 0U) && (rt.depth != 0U)) && (rt.class_of(f) == CLASS_FUNCTION)) && (rt.fuel > 0)) && !rt.terminated) && !rt.out_of_memory) && (rt.depth < rt.max_depth)) && (@runtime.len(rt.frames) < 16384UL)) {
+fn call_leaf(rt : Runtime, f : Value, args : MutArrayView[Value]) -> Value {
+  if ((rt.no_gc != 0U) && (rt.depth != 0U) && (rt.class_of(f) == CLASS_FUNCTION) && (rt.fuel > 0) && !rt.terminated && !rt.out_of_memory && (rt.depth < rt.max_depth) && (@runtime.len(rt.frames) < 16384UL)) {
     let n = rt.hidden(f, 0U).ix()
     let leaf = rt.funcs[(n).to_int()].leaf
     if ((leaf != 0U) && ((((@runtime.to_u64(rt.top) + @runtime.len(args)) + 2UL) + @runtime.to_u64(rt.funcs[(n).to_int()].regs)) <= @runtime.to_u64(rt.max_stack))) {
@@ -9144,12 +9154,22 @@ fn call_leaf(rt : Runtime, f : Value, args : Array[Value]) -> Value {
 
 ///|
 pub fn Runtime::call_open(rt : Runtime, f : Value, this : Value, args : Array[Value]) -> Value raise {
+  return Runtime::call_open__bmoon_view(rt, f, this, args.mut_view())
+}
+
+///|
+pub fn Runtime::call_open__bmoon_view(rt : Runtime, f : Value, this : Value, args : MutArrayView[Value]) -> Value raise {
   rt.open = true
   apply(rt, f, this, args, c_UNDEFINED, false)
 }
 
 ///|
 pub fn Runtime::call_rooted(rt : Runtime, f : Value, this : Value, args : Array[Value]) -> Value raise {
+  return Runtime::call_rooted__bmoon_view(rt, f, this, args.mut_view())
+}
+
+///|
+pub fn Runtime::call_rooted__bmoon_view(rt : Runtime, f : Value, this : Value, args : MutArrayView[Value]) -> Value raise {
   let v = call_leaf(rt, f, args)
   if !v.is_empty() {
     return (v)._bmoon_copy()
@@ -9180,6 +9200,11 @@ pub fn Runtime::call_rooted(rt : Runtime, f : Value, this : Value, args : Array[
 
 ///|
 pub fn Runtime::construct(rt : Runtime, f : Value, args : Array[Value]) -> Value raise {
+  return Runtime::construct__bmoon_view(rt, f, args.mut_view())
+}
+
+///|
+pub fn Runtime::construct__bmoon_view(rt : Runtime, f : Value, args : MutArrayView[Value]) -> Value raise {
   if !rt.is_constructor(f) {
     raise rt.type_error("Not a constructor")
   }
@@ -9216,7 +9241,7 @@ pub fn Runtime::poll(rt : Runtime, force_clock : Bool) -> Unit raise {
   }
   let made = @runtime.perf_heap_bytes()
   let heavy = ((rt.unweighed == 0U) || ((made - rt.weighed) >= WEIGH_STEP))
-  if (rt.terminated || (((rt.deadline_ns != 0UL) && ((force_clock || heavy) || ((rt.unweighed & 15U) == 0U))) && (@runtime.perf_now_ns() >= rt.deadline_ns))) {
+  if (rt.terminated || ((rt.deadline_ns != 0UL) && ((force_clock || heavy) || ((rt.unweighed & 15U) == 0U)) && (@runtime.perf_now_ns() >= rt.deadline_ns))) {
     rt.terminated = true
     raise rt.range_error("Script execution timed out")
   }
@@ -9357,7 +9382,7 @@ fn weigh(rt : Runtime) -> Unit raise {
 }
 
 ///|
-fn apply(rt : Runtime, f : Value, this : Value, args : Array[Value], target : Value, rooted_callback : Bool) -> Value raise {
+fn apply(rt : Runtime, f : Value, this : Value, args : MutArrayView[Value], target : Value, rooted_callback : Bool) -> Value raise {
   let open = { let _old = rt.open; rt.open = false; _old }
   if (rt.class_of(f) == CLASS_FUNCTION) {
     rt.tick()
@@ -9428,7 +9453,7 @@ fn apply(rt : Runtime, f : Value, this : Value, args : Array[Value], target : Va
         all_args.push((x)._bmoon_copy())
       }
       rt.open = open
-      { let _ret_val = apply(rt, callee, receiver, all_args, if (target == f) {
+      { let _ret_val = apply(rt, callee, receiver, (all_args).mut_view(), if (target == f) {
         callee
       } else {
         target
@@ -9442,7 +9467,7 @@ fn apply(rt : Runtime, f : Value, this : Value, args : Array[Value], target : Va
       }; return _ret_val }
     }
     if (rt.class_of(f) == CLASS_FUNCTION) {
-      if ((rooted_callback && (rt.no_gc == rt.entry.level)) && ((rt.gc_due || rt.full_due) || rt.gc_stress)) {
+      if (rooted_callback && (rt.no_gc == rt.entry.level) && ((rt.gc_due || rt.full_due) || rt.gc_stress)) {
         rt.safepoint()
       }
       { let _ret_val = execute(rt, top, @runtime.to_u32(@runtime.len(args)), target); {
@@ -9487,6 +9512,11 @@ fn apply(rt : Runtime, f : Value, this : Value, args : Array[Value], target : Va
 
 ///|
 pub fn Runtime::apply_here(rt : Runtime, f : Value, this : Value, args : Array[Value], target : Value) -> Value raise {
+  return Runtime::apply_here__bmoon_view(rt, f, this, args.mut_view(), target)
+}
+
+///|
+pub fn Runtime::apply_here__bmoon_view(rt : Runtime, f : Value, this : Value, args : MutArrayView[Value], target : Value) -> Value raise {
   apply(rt, f, this, args, target, false)
 }
 
@@ -9513,14 +9543,14 @@ fn native_window(rt : Runtime, f : Value, base : UInt, argc : UInt, target : Val
   try {
     let raw = rt.heap[((f.ix() + 2U)).to_int()]
     let previous = rt.realm
-    rt.realm = @runtime.to_u32((raw >> 40))
+    rt.realm = @runtime.to_u32((raw >> @runtime.to_i32(40)))
     try {
       let dispatch = rt.mods[((raw & 4095UL)).to_int()].f
-      let protect = ((raw & (2UL << 36)) == 0UL)
+      let protect = ((raw & (2UL << @runtime.to_i32(36))) == 0UL)
       if protect {
         rt.no_gc += 1U
       }
-      let ok = dispatch(rt, (@runtime.to_u32((raw >> 12)) & 65535U), base, argc)
+      let ok = dispatch(rt, (@runtime.to_u32((raw >> @runtime.to_i32(12))) & 65535U), base, argc)
       if protect {
         rt.no_gc -= 1U
       }
@@ -9548,7 +9578,7 @@ fn native_window(rt : Runtime, f : Value, base : UInt, argc : UInt, target : Val
       }
       if ((((!window || (rt.fuel <= 0)) || rt.terminated) || rt.out_of_memory) || ((rt.live_bytes + rt.debt) > rt.heap_limit)) {
         rt.poll(false)
-        if ((window && !rt.gc_due) && !rt.full_due) {
+        if (window && !rt.gc_due && !rt.full_due) {
           rt.refuel()
         }
       }
@@ -9611,10 +9641,14 @@ pub fn Runtime::capture_stack(rt : Runtime, e : Value) -> Unit {
 
 ///|
 pub fn Runtime::describe(rt : Runtime, v : Value) -> String {
-  if (!rt.terminated && ((try { Ok(rt.to_text(v)) } catch { _e => Err(_e) }) is Result::Ok(s))) {
+  if (!rt.terminated && ((try { Ok(rt.to_text(v)) } catch {
+    _e => Result::Err(_e)
+  }) is Result::Ok(s))) {
     return s
   }
-  if (((rt.class_of(v) == CLASS_ERROR) && ((try { Ok(rt.get_own(v.ix(), sym_MESSAGE)) } catch { _e => Err(_e) }) is Result::Ok(Option::Some(d)))) && d.value.is_string()) {
+  if ((rt.class_of(v) == CLASS_ERROR) && ((try { Ok(rt.get_own(v.ix(), sym_MESSAGE)) } catch {
+    _e => Result::Err(_e)
+  }) is Result::Ok(Option::Some(d))) && d.value.is_string()) {
     let text = rt.to_utf8(d.value)
     return { let _sb = StringBuilder(); _sb.write_string("RangeError: "); _sb.write_string(Show::to_string(text)); _sb.to_string() }
   }
@@ -9664,7 +9698,7 @@ pub fn target_realm(rt : Runtime, target : Value) -> UInt raise {
     }
   }
   match rt.class_of(v) {
-    CLASS_NATIVE => @runtime.to_u32((rt.hidden(v, 0U).bits >> 40))
+    CLASS_NATIVE => @runtime.to_u32((rt.hidden(v, 0U).bits >> @runtime.to_i32(40)))
     CLASS_FUNCTION => rt.units[(rt.funcs[(rt.hidden(v, 0U).ix()).to_int()].unit).to_int()].realm
     _ => rt.realm
   }
@@ -9672,10 +9706,10 @@ pub fn target_realm(rt : Runtime, target : Value) -> UInt raise {
 
 ///|
 pub fn copy_checkpoint(source : Runtime, h : @runtime.WebHost[@js_parse.Program, ScriptCache], originals : Array[Runtime], copies : Array[Runtime]) -> Unit {
-  h.bindings = @runtime.blood_clone(source.host.bindings)
-  h.slots = @runtime.blood_clone(source.host.slots)
-  h.dom = @runtime.blood_clone(source.host.dom)
-  h.events = @runtime.blood_clone(source.host.events)
+  h.bindings = source.host.bindings
+  h.slots = source.host.slots
+  h.dom = source.host.dom
+  h.events = source.host.events
   let rt = uninitialized(h)
   rt.wasm = source.wasm.clone()
   rt.ret = (source.ret)._bmoon_copy()
@@ -9823,11 +9857,11 @@ fn make_class(rt : Runtime, unit : UInt, id : UInt, parent : Value, env : Value)
       base = (parent)._bmoon_copy()
     }
   }
-  let fields = rt.new_array([])
-  let statics = rt.new_array([])
+  let fields = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
+  let statics = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   let mut ctor = (c_UNDEFINED)._bmoon_copy()
   if (c.constructor == NIL) {
-    ctor = native_cell(rt, rt.class_mod, 0U, 0U, NATIVE_CTOR, name, [parent, fields, statics, Value::raw(@runtime.to_u64(unit)), Value::raw(@runtime.to_u64(id))])
+    ctor = native_cell(rt, rt.class_mod, 0U, 0U, NATIVE_CTOR, name, [parent, fields, statics, Value::raw(@runtime.to_u64(unit)), Value::raw(@runtime.to_u64(id))].mut_view())
     rt.unlazy(ctor.ix())
   } else {
     let number = (rt.units[(unit).to_int()].first + c.constructor)
@@ -9853,7 +9887,7 @@ fn default_class(rt : Runtime, f : Value) -> (UInt, UInt)? {
     return Option::None
   }
   let raw = rt.hidden(f, 0U).bits
-  if ((@runtime.to_u32((raw & 0xFFFUL)) != rt.class_mod) || (@runtime.to_u32(((raw >> 36) & 15UL)) != NATIVE_CTOR)) {
+  if ((@runtime.to_u32((raw & 0xFFFUL)) != rt.class_mod) || (@runtime.to_u32(((raw >> @runtime.to_i32(36)) & 15UL)) != NATIVE_CTOR)) {
     return Option::None
   }
   Option::Some((@runtime.to_u32(rt.hidden(f, 5U).bits), @runtime.to_u32(rt.hidden(f, 6U).bits)))
@@ -9957,8 +9991,8 @@ fn auto_accessor(rt : Runtime, obj : Value, fields : Value, key : Key, private :
   let name = property_name(rt, key)
   let storage = Value::{ bits: rt.new_private_name(name).bits }
   let text = rt.to_utf8(name)
-  let getter = rt.new_native_with(rt.class_mod, 1U, { let _sb = StringBuilder(); _sb.write_string("get "); _sb.write_string(Show::to_string(text)); _sb.to_string() }, 0U, [storage])
-  let setter = rt.new_native_with(rt.class_mod, 2U, { let _sb = StringBuilder(); _sb.write_string("set "); _sb.write_string(Show::to_string(text)); _sb.to_string() }, 1U, [storage])
+  let getter = rt.new_native_with__bmoon_view(rt.class_mod, 1U, { let _sb = StringBuilder(); _sb.write_string("get "); _sb.write_string(Show::to_string(text)); _sb.to_string() }, 0U, [storage].mut_view())
+  let setter = rt.new_native_with__bmoon_view(rt.class_mod, 2U, { let _sb = StringBuilder(); _sb.write_string("set "); _sb.write_string(Show::to_string(text)); _sb.to_string() }, 1U, [storage].mut_view())
   if private {
     let member = rt.key_value(key)
     rt.array_push(fields, member)
@@ -9990,7 +10024,7 @@ fn init_fields(rt : Runtime, obj : Value, fields : Value) -> Unit raise {
       let key = rt.list_get(list, (i * 3U))
       let init_ = rt.list_get(list, ((i * 3U) + 1U))
       let value = (if ((kind == 0U) && !init_.is_undefined()) {
-        rt.call(init_, obj, [])
+        rt.call__bmoon_view(init_, obj, (([] : Array[Value]).mut_view()))
       } else {
         (init_)._bmoon_copy()
       })._bmoon_copy()
@@ -10091,9 +10125,9 @@ fn private_access(rt : Runtime, obj : Value, k : Key, write : Bool, value : Valu
       raise rt.type_error("Missing private accessor")
     }
     if write {
-      return rt.call(f, obj, [value])
+      return rt.call__bmoon_view(f, obj, [value].mut_view())
     }
-    return rt.call(f, obj, [])
+    return rt.call__bmoon_view(f, obj, (([] : Array[Value]).mut_view()))
   }
   if !write {
     return (d.value)._bmoon_copy()
@@ -10121,7 +10155,7 @@ fn default_ctor(rt : Runtime, a : Args) -> Value raise {
       raise rt.type_error("Invalid superclass")
     }
     let args = @runtime.slice(rt.stack, @runtime.to_i32(@runtime.to_u64(a.base)), @runtime.to_i32(@runtime.to_u64((a.base + a.argc))))
-    apply(rt, parent, c_UNDEFINED, args, target, false)
+    apply(rt, parent, c_UNDEFINED, (args).mut_view(), target, false)
   })._bmoon_copy()
   let fields = rt.hidden(f, 3U)
   init_fields(rt, obj, fields)
@@ -10174,7 +10208,7 @@ fn name_value(rt : Runtime, value : Value, key : Key) -> Unit {
   if ((rt.class_of(value) == CLASS_FUNCTION) && ((rt.heap[(value.ix()).to_int()] & HF_LAZY) != 0UL)) {
     rt.set_hidden(value, 4U, name)
   } else if rt.is_callable(value) {
-    if (((ordinary_get_own(rt, value.ix(), sym_NAME) is Option::Some(d)) && (d.value == c_EMPTY_STRING)) && ((d.flags & 7U) == CONFIGURABLE)) {
+    if ((ordinary_get_own(rt, value.ix(), sym_NAME) is Option::Some(d)) && (d.value == c_EMPTY_STRING) && ((d.flags & 7U) == CONFIGURABLE)) {
       rt.define_flags(value, sym_NAME, name, CONFIGURABLE)
     }
   }
@@ -10209,10 +10243,10 @@ pub fn Runtime::to_primitive(rt : Runtime, v : Value, hint : Hint) -> Value rais
   if !f.is_undefined() {
     let name = match hint {
       Hint::Default => sym_DEFAULT
-      Number => sym_NUMBER
-      String => sym_STRING
+      Hint::Number => sym_NUMBER
+      Hint::String => sym_STRING
     }
-    let r = rt.call(f, v, [Value::{ bits: name.bits }])
+    let r = rt.call__bmoon_view(f, v, [Value::{ bits: name.bits }].mut_view())
     if r.is_object() {
       raise rt.type_error("Cannot convert object to primitive value")
     }
@@ -10223,21 +10257,21 @@ pub fn Runtime::to_primitive(rt : Runtime, v : Value, hint : Hint) -> Value rais
 
 ///|
 pub fn Runtime::ordinary_to_primitive(rt : Runtime, v : Value, hint : Hint) -> Value raise {
-  let names = if (hint is String) {
+  let names = if (hint is Hint::String) {
     (sym_TO_STRING, sym_VALUE_OF)
   } else {
     (sym_VALUE_OF, sym_TO_STRING)
   }
   let f = rt.get(v, names.0)
   if rt.is_callable(f) {
-    let r = rt.call(f, v, [])
+    let r = rt.call__bmoon_view(f, v, (([] : Array[Value]).mut_view()))
     if !r.is_object() {
       return (r)._bmoon_copy()
     }
   }
   let g = rt.get(v, names.1)
   if rt.is_callable(g) {
-    let r = rt.call(g, v, [])
+    let r = rt.call__bmoon_view(g, v, (([] : Array[Value]).mut_view()))
     if !r.is_object() {
       return (r)._bmoon_copy()
     }
@@ -10284,7 +10318,7 @@ fn to_number_slow(rt : Runtime, v : Value) -> Double raise {
 pub fn Runtime::string_to_number(rt : Runtime, v : Value) -> Double {
   let c = rt.chars(v)
   if !c.wide {
-    return @js_num.from_text(@runtime.to_byte_array(rt.narrow(c)))
+    return @js_num.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c))))
   }
   let mut from : UInt = 0U
   let mut to = c.len
@@ -10294,7 +10328,7 @@ pub fn Runtime::string_to_number(rt : Runtime, v : Value) -> Double {
   while ((to > from) && @js_num.is_space(rt.unit(c, (to - 1U)))) {
     to -= 1U
   }
-  let b : Array[Byte] = []
+  let b : Array[Byte] = ([] : Array[Byte])
   for i in from..<to {
     let u = rt.unit(c, i)
     if (u > 127U) {
@@ -10302,7 +10336,7 @@ pub fn Runtime::string_to_number(rt : Runtime, v : Value) -> Double {
     }
     b.push(@runtime.to_u8(u))
   }
-  @js_num.from_text(@runtime.to_byte_array(b))
+  @js_num.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
 }
 
 ///|
@@ -10436,7 +10470,7 @@ pub fn Runtime::number_to_string(rt : Runtime, v : Value) -> Value {
     if (i >= 0) {
       return rt.str_uint(@runtime.to_u64(i))
     }
-    let b : FixedArray[Byte] = FixedArray::make((12).to_int(), 0)
+    let b : FixedArray[Byte] = FixedArray::make((12).to_int(), (0 : Byte))
     let mut at : UInt64 = 12UL
     let mut n = (0L - @runtime.to_i64(i))
     while (n > 0L) {
@@ -10446,10 +10480,10 @@ pub fn Runtime::number_to_string(rt : Runtime, v : Value) -> Value {
     }
     at -= 1UL
     b[(at).to_int()] = (45 : Byte)
-    return rt.str_latin1(@runtime.to_byte_array(@runtime.slice(b, (at).to_int(), (12).to_int())))
+    return rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32(12)))))
   }
   let t = @js_num.to_text(v.as_num())
-  rt.str_latin1(@runtime.to_byte_array(t))
+  rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t)))
 }
 
 ///|
@@ -10665,7 +10699,7 @@ pub fn Runtime::bigint_loose_eq(rt : Runtime, x : Value, y : Value) -> Bool {
     return false
   }
   let s = rt.to_utf8(b)
-  if (@js_big.from_text(@runtime.to_byte_array(s)) is Option::Some(n)) {
+  if (@js_big.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(s))) is Option::Some(n)) {
     return (@runtime.blood_cmp(a, n) is @runtime.Ordering::Equal)
   }
   false
@@ -10677,8 +10711,8 @@ fn install_date(rt : Runtime) -> Unit {
   let p = rt.proto(P_DATE)
   let ctor = rt.new_ctor(m, 0U, "Date", 7U, p)
   rt.define_global("Date", ctor)
-  rt.install(ctor, m, [Def::{ name: "now", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "parse", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "UTC", id: 3U, len: 7U, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "toString", id: 4U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toDateString", id: 5U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toTimeString", id: 6U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toUTCString", id: 7U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toISOString", id: 8U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 9U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleDateString", id: 10U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleTimeString", id: 11U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "valueOf", id: 12U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getTime", id: 13U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getTimezoneOffset", id: 14U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getYear", id: 15U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toJSON", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setTime", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setYear", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getFullYear", id: 20U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setFullYear", id: 40U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMonth", id: 21U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMonth", id: 41U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getDate", id: 22U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setDate", id: 42U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getHours", id: 23U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setHours", id: 43U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMinutes", id: 24U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMinutes", id: 44U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getSeconds", id: 25U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setSeconds", id: 45U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMilliseconds", id: 26U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMilliseconds", id: 46U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getDay", id: 27U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCFullYear", id: 30U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCFullYear", id: 50U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMonth", id: 31U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMonth", id: 51U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCDate", id: 32U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCDate", id: 52U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCHours", id: 33U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCHours", id: 53U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMinutes", id: 34U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMinutes", id: 54U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCSeconds", id: 35U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCSeconds", id: 55U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMilliseconds", id: 36U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMilliseconds", id: 56U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCDay", id: 37U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@toPrimitive", id: 19U, len: 1U, flags: CONFIGURABLE, kind: Method, safe: false }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "now", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "parse", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "UTC", id: 3U, len: 7U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "toString", id: 4U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toDateString", id: 5U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toTimeString", id: 6U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toUTCString", id: 7U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toISOString", id: 8U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 9U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleDateString", id: 10U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleTimeString", id: 11U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "valueOf", id: 12U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getTime", id: 13U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getTimezoneOffset", id: 14U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getYear", id: 15U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toJSON", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setTime", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setYear", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getFullYear", id: 20U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setFullYear", id: 40U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMonth", id: 21U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMonth", id: 41U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getDate", id: 22U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setDate", id: 42U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getHours", id: 23U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setHours", id: 43U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMinutes", id: 24U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMinutes", id: 44U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getSeconds", id: 25U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setSeconds", id: 45U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getMilliseconds", id: 26U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setMilliseconds", id: 46U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getDay", id: 27U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCFullYear", id: 30U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCFullYear", id: 50U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMonth", id: 31U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMonth", id: 51U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCDate", id: 32U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCDate", id: 52U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCHours", id: 33U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCHours", id: 53U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMinutes", id: 34U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMinutes", id: 54U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCSeconds", id: 35U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCSeconds", id: 55U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCMilliseconds", id: 36U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setUTCMilliseconds", id: 56U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getUTCDay", id: 37U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@toPrimitive", id: 19U, len: 1U, flags: CONFIGURABLE, kind: Method, safe: false }].mut_view())
   let utc = (try {
     rt.get_str(p, "toUTCString")
   } catch {
@@ -10734,7 +10768,7 @@ fn date_input(rt : Runtime, a : Args, local_ : Bool) -> Double raise {
         return @js_date.clip(rt.to_number(v))
       }
       let text = numeric_bytes(rt, v)
-      return @js_date.parse_in(@runtime.to_byte_array(text), rt.date_zone)
+      return @js_date.parse_in__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)), rt.date_zone)
     }
   }
   let v = date_fields(0.0)
@@ -10766,7 +10800,7 @@ fn date_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
   if (id == 2U) {
     let s = rt.to_string(arg)
     let text = numeric_bytes(rt, s)
-    return Value::num(@js_date.parse_in(@runtime.to_byte_array(text), rt.date_zone))
+    return Value::num(@js_date.parse_in__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)), rt.date_zone))
   }
   if (id == 3U) {
     return Value::num(date_input(rt, a, false))
@@ -10778,7 +10812,7 @@ fn date_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
       return (c_NULL)._bmoon_copy()
     }
     let k = rt.key("toISOString")
-    return rt.invoke(obj, k, [])
+    return rt.invoke__bmoon_view(obj, k, (([] : Array[Value]).mut_view()))
   }
   if (id == 19U) {
     if (!o.is_object() || !arg.is_string()) {
@@ -10912,7 +10946,7 @@ fn direct_eval(rt : Runtime, arg : Value, frame : Frame) -> Value raise {
   }
   let options = @js_parse.Options::{ ..@js_parse.Options::_bmoon_default(), direct: true, strict: info.strict, new_target: in_function, super_property: (kind != @js_parse.FuncKind::Normal), super_call: (kind is @js_parse.FuncKind::DerivedConstructor), no_arguments: (kind is (@js_parse.FuncKind::FieldInit | StaticBlock)), private_names: private_names }
   let receiver = (rt.stack[((frame.base + 2U)).to_int()])._bmoon_copy()
-  evaluate_string(rt, @runtime.to_byte_array(source), env, receiver, options, if in_function {
+  evaluate_string(rt, @runtime.to_byte_view(@runtime.to_byte_view(source)), env, receiver, options, if in_function {
     Option::Some(kind)
   } else {
     Option::None
@@ -10927,11 +10961,11 @@ fn may_eval(rt : Runtime) -> Unit raise {
 }
 
 ///|
-fn evaluate_string(rt : Runtime, source : Array[Byte], env : Value, receiver : Value, options : @js_parse.Options, within : @js_parse.FuncKind?) -> Value raise {
+fn evaluate_string(rt : Runtime, source : MutArrayView[Byte], env : Value, receiver : Value, options : @js_parse.Options, within : @js_parse.FuncKind?) -> Value raise {
   options.web_compat = rt.host.o.scripts
   let direct = options.direct
   let tree = try {
-    @js_parse.parse(@runtime.to_byte_array(source), @js_parse.Goal::Eval, options)
+    @js_parse.parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(source)), @js_parse.Goal::Eval, options)
   } catch {
     @js_parse.SyntaxError(message=message, ..) => {
       raise rt.syntax_error(message)
@@ -10954,7 +10988,7 @@ fn evaluate_string(rt : Runtime, source : Array[Byte], env : Value, receiver : V
 ///|
 fn evaluate_tree(rt : Runtime, tree : @js_parse.Program, env : Value, receiver : Value) -> Value raise {
   if tree.list(tree.body).is_empty() {
-    if (rt.host.view.debug_evals && !source_url(@runtime.to_byte_array(tree.text())).is_empty()) {
+    if (rt.host.view.debug_evals && !source_url__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.text()))).is_empty()) {
       let _ = link_unit(rt, tree, "<eval>")
     }
     return (c_UNDEFINED)._bmoon_copy()
@@ -10965,8 +10999,8 @@ fn evaluate_tree(rt : Runtime, tree : @js_parse.Program, env : Value, receiver :
       let item = tree.nodes[(stmt.a).to_int()]
       match item.op {
         @js_parse.Op::Regex => {
-          let pattern = rt.str_wtf8(@runtime.to_byte_array(tree.str(item.a)))
-          let flags = rt.str_wtf8(@runtime.to_byte_array(tree.str(item.b)))
+          let pattern = rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.str(item.a))))
+          let flags = rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.str(item.b))))
           return regexp_literal(rt, pattern, flags)
         }
         _ => {
@@ -10987,7 +11021,7 @@ fn evaluate_tree(rt : Runtime, tree : @js_parse.Program, env : Value, receiver :
     rt.set_hidden(scope, 2U, Value::raw(2UL))
   }
   let f = closure(rt, first, scope)
-  rt.call_open(f, receiver, [])
+  rt.call_open__bmoon_view(f, receiver, (([] : Array[Value]).mut_view()))
 }
 
 ///|
@@ -11126,7 +11160,7 @@ fn operand(rt : Runtime, base : UInt, c : UInt) -> Value {
 fn step_slow(rt : Runtime, v : Value, op : UInt) -> Value raise {
   let x = rt.to_numeric(v)
   let one = (if x.is_bigint() {
-    rt.new_bigint(false, [1])
+    rt.new_bigint__bmoon_view(false, [1UL].mut_view())
   } else {
     Value::int(1)
   })._bmoon_copy()
@@ -11134,10 +11168,10 @@ fn step_slow(rt : Runtime, v : Value, op : UInt) -> Value raise {
 }
 
 ///|
-fn numeric_leaf(code : Array[UInt], values : Array[Value], first : UInt) -> UInt {
+fn numeric_leaf(code : MutArrayView[UInt], values : MutArrayView[Value], first : UInt) -> UInt {
   let mut i : UInt64 = 0UL
   while ((i < @runtime.len(code)) && ((code[(i).to_int()] & 255U) == ARG)) {
-    if ((i >= 8UL) || ((code[(i).to_int()] >> 8) != ((@runtime.to_u32(i) + 5U) | (@runtime.to_u32(i) << 8)))) {
+    if ((i >= 8UL) || ((code[(i).to_int()] >> @runtime.to_i32(8)) != ((@runtime.to_u32(i) + 5U) | (@runtime.to_u32(i) << @runtime.to_i32(8))))) {
       return 0
     }
     i += 1UL
@@ -11150,15 +11184,15 @@ fn numeric_leaf(code : Array[UInt], values : Array[Value], first : UInt) -> UInt
   let mut literal : UInt = 0U
   if ((i < @runtime.len(code)) && ((code[(i).to_int()] & 127U) == LOAD)) {
     let ins = code[(i).to_int()]
-    reg = ((ins >> 8) & 255U)
-    let mut index = (ins >> 16)
+    reg = ((ins >> @runtime.to_i32(8)) & 255U)
+    let mut index = (ins >> @runtime.to_i32(16))
     i += 1UL
     if ((ins & 128U) != 0U) {
       if ((i + 3UL) > @runtime.len(code)) {
         return 0
       }
       reg = code[(i).to_int()]
-      index = (code[((i + 1UL)).to_int()] | (code[((i + 2UL)).to_int()] << 8))
+      index = (code[((i + 1UL)).to_int()] | (code[((i + 2UL)).to_int()] << @runtime.to_i32(8)))
       i += 3UL
     }
     if ((index < first) || (@runtime.to_u64((index - first)) >= @runtime.len(values))) {
@@ -11178,8 +11212,8 @@ fn numeric_leaf(code : Array[UInt], values : Array[Value], first : UInt) -> UInt
   if (((op < BIN) || (op >= (BIN + 20U))) || (code[((i + 1UL)).to_int()] != (RET | (ins & 0xFF00U)))) {
     return 0
   }
-  let b = ((ins >> 16) & 255U)
-  let c = (ins >> 24)
+  let b = ((ins >> @runtime.to_i32(16)) & 255U)
+  let c = (ins >> @runtime.to_i32(24))
   let x = if (b == reg) {
     literal
   } else if ((b >= 5U) && (b < (5U + argc))) {
@@ -11196,13 +11230,13 @@ fn numeric_leaf(code : Array[UInt], values : Array[Value], first : UInt) -> UInt
   } else {
     return 0
   }
-  ((op | (x << 8)) | (y << 16))
+  ((op | (x << @runtime.to_i32(8))) | (y << @runtime.to_i32(16)))
 }
 
 ///|
-fn leaf_value(leaf : UInt, args : Array[Value]) -> Value {
-  let a = ((leaf >> 8) & 255U)
-  let b = (leaf >> 16)
+fn leaf_value(leaf : UInt, args : MutArrayView[Value]) -> Value {
+  let a = ((leaf >> @runtime.to_i32(8)) & 255U)
+  let b = (leaf >> @runtime.to_i32(16))
   let x = (if (a >= 128U) {
     Value::int(@runtime.to_i32((a - 128U)))
   } else if (@runtime.to_u64(a) < @runtime.len(args)) {
@@ -11218,7 +11252,7 @@ fn leaf_value(leaf : UInt, args : Array[Value]) -> Value {
     return (c_EMPTY)._bmoon_copy()
   })._bmoon_copy()
   let op = ((leaf & 255U) - BIN)
-  if ((x.is_int() && y.is_int()) && (op < 2U)) {
+  if (x.is_int() && y.is_int() && (op < 2U)) {
     let a = @runtime.to_i64(x.as_int())
     let b = @runtime.to_i64(y.as_int())
     let n = if (op == 0U) {
@@ -11240,7 +11274,7 @@ fn leaf_value(leaf : UInt, args : Array[Value]) -> Value {
 ///|
 fn cache_transition(rt : Runtime, site : UInt, before : UInt, after : UInt, key : Key) -> Unit {
   let s = (rt.shapes[(before).to_int()])._bmoon_copy()
-  if (((((s.flags & (SF_DICT | SF_NO_EXTEND)) != (0 : Byte)) || (s.hidden != (0 : Byte))) || (s.count >= @runtime.to_u32(s.inline_slots))) || key.is_index()) {
+  if (((((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(SF_DICT) | @runtime.to_i32(SF_NO_EXTEND)))))) != (0 : Byte)) || (s.hidden != (0 : Byte))) || (s.count >= @runtime.to_u32(s.inline_slots))) || key.is_index()) {
     return
   }
   if (find_transition(rt, before, key.bits, PLAIN) != after) {
@@ -11274,7 +11308,7 @@ fn enumeration_shape(rt : Runtime, src : Value) -> UInt {
   }
   let shape = rt.shape_of(src.ix())
   let s = (rt.shapes[(shape).to_int()])._bmoon_copy()
-  if (((s.flags & (SF_DICT | SF_INDEXES)) != (0 : Byte)) || (s.count > 65535U)) {
+  if (((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(SF_DICT) | @runtime.to_i32(SF_INDEXES)))))) != (0 : Byte)) || (s.count > 65535U)) {
     return 0
   }
   if (s.proto != 0U) {
@@ -11294,7 +11328,7 @@ fn enumeration_shape(rt : Runtime, src : Value) -> UInt {
   }
   for i in 0U..<s.count {
     let p = (rt.tables[(s.table).to_int()].props[(i).to_int()])._bmoon_copy()
-    if (((p.flags & ENUMERABLE) == 0U) || ((p.key >> 48) != TAG_STRING)) {
+    if (((p.flags & ENUMERABLE) == 0U) || ((p.key >> @runtime.to_i32(48)) != TAG_STRING)) {
       return 0
     }
   }
@@ -11335,11 +11369,11 @@ fn call_getter(rt : Runtime, f : Value, o : Value) -> Value raise {
 
 ///|
 fn call_accessor(rt : Runtime, f : Value, o : Value, x : Value, get : Bool) -> Value raise {
-  if (!f.is_object() || (@runtime.to_u8((rt.heap[(f.ix()).to_int()] >> 32)) != CLASS_NATIVE)) {
+  if (!f.is_object() || (@runtime.to_u8((rt.heap[(f.ix()).to_int()] >> @runtime.to_i32(32))) != CLASS_NATIVE)) {
     if (get && (rt.class_of(f) == CLASS_FUNCTION)) {
       let n = @runtime.to_u32(rt.heap[((f.ix() + 2U)).to_int()])
       let at = rt.top
-      if (((rt.funcs[(n).to_int()].expression.op != 0U) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm)) && ((@runtime.to_u64(at) + 2UL) <= @runtime.to_u64(rt.max_stack))) {
+      if ((rt.funcs[(n).to_int()].expression.op != 0U) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm) && ((@runtime.to_u64(at) + 2UL) <= @runtime.to_u64(rt.max_stack))) {
         rt.reserve_stack((at + 2U))
         rt.stack[(at).to_int()] = (f)._bmoon_copy()
         rt.stack[((at + 1U)).to_int()] = (o)._bmoon_copy()
@@ -11351,9 +11385,9 @@ fn call_accessor(rt : Runtime, f : Value, o : Value, x : Value, get : Bool) -> V
       }
     }
     if get {
-      return rt.call(f, o, [])
+      return rt.call__bmoon_view(f, o, (([] : Array[Value]).mut_view()))
     }
-    return rt.call(f, o, [x])
+    return rt.call__bmoon_view(f, o, [x].mut_view())
   }
   let top = rt.top
   let argc : UInt = if get {
@@ -11366,10 +11400,10 @@ fn call_accessor(rt : Runtime, f : Value, o : Value, x : Value, get : Bool) -> V
     raise rt.range_error("Maximum call stack size exceeded")
   }
   let raw = rt.heap[((f.ix() + 2U)).to_int()]
-  if ((get && (rt.class_of(o) == CLASS_TYPED_ARRAY)) && (quick_number(rt, f) == Q_TYPED_LENGTH)) {
+  if (get && (rt.class_of(o) == CLASS_TYPED_ARRAY) && (quick_number(rt, f) == Q_TYPED_LENGTH)) {
     return Value::uint(typed_length(rt, o))
   }
-  if (((((((((get && ((raw & (@runtime.to_u64(NATIVE_NODE_GETTER) << 36)) != 0UL)) && !rt.worlds) && (rt.realm == rt.host.bindings.realm)) && ((raw >> 40) == @runtime.to_u64(rt.realm))) && (rt.depth < rt.max_depth)) && (rt.fuel > 4)) && !rt.terminated) && !rt.out_of_memory) && ((rt.live_bytes + rt.debt) <= rt.heap_limit)) {
+  if (get && ((raw & (@runtime.to_u64(NATIVE_NODE_GETTER) << @runtime.to_i32(36))) != 0UL) && !rt.worlds && (rt.realm == rt.host.bindings.realm) && ((raw >> @runtime.to_i32(40)) == @runtime.to_u64(rt.realm)) && (rt.depth < rt.max_depth) && (rt.fuel > 4) && !rt.terminated && !rt.out_of_memory && ((rt.live_bytes + rt.debt) <= rt.heap_limit)) {
     let v = (@runtime.web_node_projection(rt, o, @runtime.to_u32(rt.heap[((f.ix() + 4U)).to_int()])) : Value)
     if !v.is_empty() {
       rt.fuel -= 4
@@ -11421,7 +11455,7 @@ fn method_lookup(rt : Runtime, site : UInt, receiver : Value) -> Value raise {
 }
 
 ///|
-fn find_bytes(h : Array[Byte], n : Array[Byte], from : UInt) -> Find {
+fn find_bytes(h : MutArrayView[Byte], n : MutArrayView[Byte], from : UInt) -> Find {
   let m = @runtime.len(n)
   let len = @runtime.len(h)
   let mut i = @runtime.to_u64(from)
@@ -11438,7 +11472,7 @@ fn find_bytes(h : Array[Byte], n : Array[Byte], from : UInt) -> Find {
     let mut fits = (@runtime.simd_eq(@runtime.simd_u8x32_load_slice(h, i), a) & @runtime.simd_eq(@runtime.simd_u8x32_load_slice(h, ((i + m) - 1UL)), z)).bitmask()
     while (fits != 0) {
       let at = (i + @runtime.to_u64(fits.ctz().to_uint64()))
-      if ((m <= 2UL) || (@runtime.slice(h, (at).to_int(), ((at + m)).to_int()) == n)) {
+      if ((m <= 2UL) || (h.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + m))) == n)) {
         return Find::At(@runtime.to_u32(at))
       }
       spent += m
@@ -11450,7 +11484,7 @@ fn find_bytes(h : Array[Byte], n : Array[Byte], from : UInt) -> Find {
     }
   }
   while ((i + m) <= len) {
-    if ((h[(i).to_int()] == n[0]) && (@runtime.slice(h, (i).to_int(), ((i + m)).to_int()) == n)) {
+    if ((h[(i).to_int()] == n[0]) && (h.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + m))) == n)) {
       return Find::At(@runtime.to_u32(i))
     }
     i += 1UL
@@ -11459,7 +11493,7 @@ fn find_bytes(h : Array[Byte], n : Array[Byte], from : UInt) -> Find {
 }
 
 ///|
-fn find_wide(h : Array[UInt16], n : Array[UInt16], from : UInt) -> Find {
+fn find_wide(h : MutArrayView[UInt16], n : MutArrayView[UInt16], from : UInt) -> Find {
   let m = @runtime.len(n)
   let len = @runtime.len(h)
   let mut i = @runtime.to_u64(from)
@@ -11476,7 +11510,7 @@ fn find_wide(h : Array[UInt16], n : Array[UInt16], from : UInt) -> Find {
     let mut fits = (@runtime.simd_eq(@runtime.simd_u16x16_load_slice(h, i), a) & @runtime.simd_eq(@runtime.simd_u16x16_load_slice(h, ((i + m) - 1UL)), z)).bitmask()
     while (fits != 0) {
       let at = (i + @runtime.to_u64(fits.ctz().to_uint64()))
-      if ((m <= 2UL) || (@runtime.slice(h, (at).to_int(), ((at + m)).to_int()) == n)) {
+      if ((m <= 2UL) || (h.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + m))) == n)) {
         return Find::At(@runtime.to_u32(at))
       }
       spent += m
@@ -11488,7 +11522,7 @@ fn find_wide(h : Array[UInt16], n : Array[UInt16], from : UInt) -> Find {
     }
   }
   while ((i + m) <= len) {
-    if ((h[(i).to_int()] == n[0]) && (@runtime.slice(h, (i).to_int(), ((i + m)).to_int()) == n)) {
+    if ((h[(i).to_int()] == n[0]) && (h.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + m))) == n)) {
       return Find::At(@runtime.to_u32(i))
     }
     i += 1UL
@@ -11505,14 +11539,14 @@ fn find_text(rt : Runtime, text : Chars, pat : Chars, from : UInt) -> Find {
     return if text.wide {
       find_wide(rt.units(text), rt.units(pat), from)
     } else {
-      find_bytes(@runtime.to_byte_array(rt.narrow(text)), @runtime.to_byte_array(rt.narrow(pat)), from)
+      find_bytes(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(text))), @runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(pat))), from)
     }
   }
   if text.wide {
-    return find_wide(rt.units(text), widened(rt, pat), from)
+    return find_wide(rt.units(text), (widened(rt, pat)).mut_view(), from)
   }
   if (narrowed(rt, pat) is Option::Some(own)) {
-    find_bytes(@runtime.to_byte_array(rt.narrow(text)), @runtime.to_byte_array(own), from)
+    find_bytes(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(text))), @runtime.to_byte_view(@runtime.to_byte_view(own)), from)
   } else {
     Find::Nowhere
   }
@@ -11525,7 +11559,7 @@ fn widened(rt : Runtime, c : Chars) -> Array[UInt16] {
 
 ///|
 fn narrowed(rt : Runtime, c : Chars) -> Array[Byte]? {
-  let own : Array[Byte] = []
+  let own : Array[Byte] = ([] : Array[Byte])
   for u in rt.units(c) {
     if (u > 255) {
       return Option::None
@@ -11541,12 +11575,12 @@ fn find_places(rt : Runtime, text : Chars, pat : Chars, limit : UInt) -> (Array[
   let wide : Array[UInt16] = if (text.wide && !pat.wide) {
     widened(rt, pat)
   } else {
-    []
+    ([] : Array[UInt16])
   }
   let thin : Array[Byte] = if (text.wide || !pat.wide) {
-    []
+    ([] : Array[Byte])
   } else if (narrowed(rt, pat) is Option::Some(own)) {
-    @runtime.blood_clone(own)
+    own
   } else {
     return (out, Option::None)
   }
@@ -11556,13 +11590,13 @@ fn find_places(rt : Runtime, text : Chars, pat : Chars, limit : UInt) -> (Array[
       find_wide(rt.units(text), if pat.wide {
         rt.units(pat)
       } else {
-        wide
+        wide.mut_view()
       }, at)
     } else {
-      find_bytes(@runtime.to_byte_array(rt.narrow(text)), @runtime.to_byte_array(if pat.wide {
-        thin
+      find_bytes(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(text))), @runtime.to_byte_view(if pat.wide {
+        @runtime.to_byte_view(thin)
       } else {
-        rt.narrow(pat)
+        @runtime.to_byte_view(rt.narrow(pat))
       }), at)
     }
     match next {
@@ -11611,7 +11645,10 @@ fn forward_call(rt : Runtime, method : Value, at : UInt, argc : UInt, dst : UInt
     }
     rt.depth += 1U
     rt.no_gc += 1U
-    let actuals = (try { Ok(elements(rt, list)) } catch { _e => Err(_e) })
+    let actuals = (try { Ok(elements(rt, list)) } catch {
+      Throw::Throw(..) as _e => Result::Err(_e)
+      _ => abort("uncaught error")
+    })
     rt.no_gc -= 1U
     rt.depth -= 1U
     args = (match actuals { Ok(_v) => _v; Err(_e) => raise _e })
@@ -11642,7 +11679,7 @@ pub fn Runtime::eval_frame_script(rt : Runtime, source : String, url : String) -
   let mut index = NIL
   for i in 0UL..<@runtime.len(rt.host.html_api.bridge.programs) {
     let t : @js_parse.Program = rt.host.html_api.bridge.programs[(i).to_int()]
-    if ((@runtime.len(t.text()) == @runtime.len(source)) && (t.text() == @runtime.to_byte_array(source))) {
+    if ((@runtime.len(t.text()) == @runtime.len(source)) && @runtime.bytes_eq(t.text(), source)) {
       index = @runtime.to_u32(i)
       break
     }
@@ -11659,7 +11696,7 @@ pub fn Runtime::eval_frame_script(rt : Runtime, source : String, url : String) -
       } else {
         rt.eval_script(source, url)
       })._bmoon_copy()
-      if (((@runtime.len(rt.host.html_api.bridge.programs) < 128UL) && (@runtime.to_u64(rt.units[(id).to_int()].compiled) < @runtime.len(rt.units[(id).to_int()].tree.funcs))) && rt.units[(id).to_int()].tree.is_whole()) {
+      if ((@runtime.len(rt.host.html_api.bridge.programs) < 128UL) && (@runtime.to_u64(rt.units[(id).to_int()].compiled) < @runtime.len(rt.units[(id).to_int()].tree.funcs)) && rt.units[(id).to_int()].tree.is_whole()) {
         rt.units[(id).to_int()].reusable = false
         rt.units[(id).to_int()].frame_program = @runtime.to_u32(@runtime.len(rt.host.html_api.bridge.programs))
         let tree = { let _ref_0 = Ref(rt.units[(id).to_int()].tree); let _res = lend_tree(_ref_0); rt.units[(id).to_int()].tree = _ref_0.val; _res }
@@ -11695,7 +11732,7 @@ pub fn Runtime::eval_frame_script(rt : Runtime, source : String, url : String) -
   exchange_program(rt, id, index)
   check_global_declarations(rt, id)
   let f = closure(rt, first, rt.realms[(rt.realm).to_int()].lexical)
-  rt.call_open(f, rt.global(), [])
+  rt.call_open__bmoon_view(f, rt.global(), (([] : Array[Value]).mut_view()))
 }
 
 ///|
@@ -11704,12 +11741,12 @@ pub fn Runtime::ran_before(rt : Runtime, source : String) -> Bool {
     return false
   }
   for t in rt.host.html_api.bridge.programs {
-    if ((@runtime.len(t.text()) == @runtime.len(source)) && (t.text() == @runtime.to_byte_array(source))) {
+    if ((@runtime.len(t.text()) == @runtime.len(source)) && @runtime.bytes_eq(t.text(), source)) {
       return true
     }
   }
   for u in rt.units {
-    if ((@runtime.len(u.tree.text()) == @runtime.len(source)) && (u.tree.text() == @runtime.to_byte_array(source))) {
+    if ((@runtime.len(u.tree.text()) == @runtime.len(source)) && @runtime.bytes_eq(u.tree.text(), source)) {
       return true
     }
   }
@@ -11800,7 +11837,7 @@ fn install_generators(rt : Runtime) -> Unit {
     } else {
       0U
     }
-    rt.install(g, m, [Def::{ name: "next", id: first, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: (first + 1U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "throw", id: (first + 2U), len: 1U, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(g, m, [Def::{ name: "next", id: first, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: (first + 1U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "throw", id: (first + 2U), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   }
 }
 
@@ -11868,7 +11905,7 @@ fn dynamic_function(rt : Runtime, id : UInt, a : Args) -> Value raise {
   }
   let options = @js_parse.Options::{ ..@js_parse.Options::_bmoon_default(), dynamic_params_end: params_end, web_compat: ((id == P_FUNCTION) && rt.host.o.scripts) }
   let tree = try {
-    @js_parse.parse(@runtime.to_byte_array(src), Script, options)
+    @js_parse.parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(src)), Script, options)
   } catch {
     @js_parse.SyntaxError(message=message, ..) => raise rt.syntax_error(message)
     _ => abort("uncaught error")
@@ -11930,12 +11967,12 @@ fn save_frame(rt : Runtime, frame : Frame, g : Value, state : UInt, pc : UInt, i
     rt.list_set(list, (at + 2U), h.env)
   }
   let old = rt.hidden(g, G_COUNT).bits
-  let used = (@runtime.to_u32((old >> 16)) + (3U * @runtime.to_u32((old & 65535UL))))
+  let used = (@runtime.to_u32((old >> @runtime.to_i32(16))) + (3U * @runtime.to_u32((old & 65535UL))))
   for i in n..<@runtime.num_min(used, rt.list_cap(list)) {
     rt.list_set(list, i, c_EMPTY)
   }
   rt.set_hidden(g, G_STATE, Value::raw(@runtime.to_u64(state)))
-  rt.set_hidden(g, G_COUNT, Value::raw(((@runtime.to_u64(regs) << 16) | @runtime.to_u64(count))))
+  rt.set_hidden(g, G_COUNT, Value::raw(((@runtime.to_u64(regs) << @runtime.to_i32(16)) | @runtime.to_u64(count))))
   rt.set_hidden(g, G_PC, Value::raw(@runtime.to_u64(pc)))
   rt.set_hidden(g, G_INPUT, Value::raw(@runtime.to_u64(input)))
   rt.set_hidden(g, G_MODE, Value::raw(@runtime.to_u64(mode)))
@@ -11968,7 +12005,7 @@ fn resume_frame(rt : Runtime, g : Value, mode : Value, input : Value) -> Value r
       rt.top = (base + regs)
       rt.reserve_stack(rt.top)
       let saved = rt.hidden(g, G_COUNT).bits
-      let live = @runtime.to_u32((saved >> 16))
+      let live = @runtime.to_u32((saved >> @runtime.to_i32(16)))
       let count = @runtime.to_u32((saved & 65535UL))
       for i in 0U..<live {
         rt.stack[((base + i)).to_int()] = rt.list_get(list, i)
@@ -11979,7 +12016,7 @@ fn resume_frame(rt : Runtime, g : Value, mode : Value, input : Value) -> Value r
       for i in 0U..<count {
         let at = (live + (i * 3U))
         let reg = rt.list_get(list, (at + 1U)).bits
-        rt.handlers.push(Handler::{ frame: @runtime.to_u32(depth), pc: rt.list_get(list, at).ix(), env: rt.list_get(list, (at + 2U)), dst: (base + @runtime.to_u32((reg >> 1))), cleanup: ((reg & 1UL) != 0UL) })
+        rt.handlers.push(Handler::{ frame: @runtime.to_u32(depth), pc: rt.list_get(list, at).ix(), env: rt.list_get(list, (at + 2U)), dst: (base + @runtime.to_u32((reg >> @runtime.to_i32(1)))), cleanup: ((reg & 1UL) != 0UL) })
       }
       if (rt.hidden(g, G_STATE).ix() != G_START) {
         rt.stack[((base + rt.hidden(g, G_INPUT).ix())).to_int()] = (input)._bmoon_copy()
@@ -12075,7 +12112,7 @@ fn delegate_step(rt : Runtime, state : Value, input : Value, mode : Value) -> Va
   let obj = rt.hidden(state, 1U)
   let next = rt.hidden(state, 2U)
   if mode.is_undefined() {
-    return rt.call(next, obj, [input])
+    return rt.call__bmoon_view(next, obj, [input].mut_view())
   }
   let f = rt.get_method(obj, if (mode == c_TRUE) {
     sym_RETURN
@@ -12083,7 +12120,7 @@ fn delegate_step(rt : Runtime, state : Value, input : Value, mode : Value) -> Va
     sym_THROW
   })
   if !f.is_undefined() {
-    return rt.call(f, obj, [input])
+    return rt.call__bmoon_view(f, obj, [input].mut_view())
   }
   if (mode == c_TRUE) {
     return rt.iter_result(input, true)
@@ -12094,7 +12131,7 @@ fn delegate_step(rt : Runtime, state : Value, input : Value, mode : Value) -> Va
 
 ///|
 fn head(kind : Byte, low : UInt, words : UInt) -> UInt64 {
-  ((@runtime.to_u64(low) | (@runtime.to_u64(kind) << 32)) | (@runtime.to_u64(words) << 48))
+  ((@runtime.to_u64(low) | (@runtime.to_u64(kind) << @runtime.to_i32(32))) | (@runtime.to_u64(words) << @runtime.to_i32(48)))
 }
 
 ///|
@@ -12104,7 +12141,7 @@ pub fn Runtime::word(rt : Runtime, at : UInt) -> UInt64 {
 
 ///|
 pub fn Runtime::kind_of(rt : Runtime, cell : UInt) -> Byte {
-  @runtime.to_u8((rt.heap[(cell).to_int()] >> 32))
+  @runtime.to_u8((rt.heap[(cell).to_int()] >> @runtime.to_i32(32)))
 }
 
 ///|
@@ -12119,12 +12156,12 @@ pub fn Runtime::set_val(rt : Runtime, at : UInt, v : Value) -> Unit {
 
 ///|
 fn cell_words(h : UInt64) -> UInt {
-  match @runtime.to_u8((h >> 32)) {
+  match @runtime.to_u8((h >> @runtime.to_i32(32))) {
     KIND_FREE => @runtime.to_u32(h)
     KIND_LIST => ((@runtime.to_u32(h) + 2U) & 0xFFFF_FFFEU)
     KIND_RAW => ((@runtime.to_u32(h) + 2U) & 0xFFFF_FFFEU)
     KIND_BIGINT => ((@runtime.to_u32(h) + 2U) & 0xFFFF_FFFEU)
-    _ => @runtime.to_u32((h >> 48))
+    _ => @runtime.to_u32((h >> @runtime.to_i32(48)))
   }
 }
 
@@ -12153,10 +12190,12 @@ pub fn Runtime::alloc_slow(rt : Runtime, words : UInt) -> UInt {
   for back in 0UL..<@runtime.num_min(n, 8UL) {
     let i = ((n - 1UL) - back)
     let run = rt.runs[(i).to_int()]
-    let len = @runtime.to_u32((run >> 32))
+    let len = @runtime.to_u32((run >> @runtime.to_i32(32)))
     if (len >= words) {
       let at = @runtime.to_u32(run)
-      let _ = (try { Ok(@runtime.array_swap_remove(rt.runs, i)) } catch { _e => Err(_e) })
+      let _ = (try { Ok(@runtime.array_swap_remove(rt.runs, i)) } catch {
+        _e => Result::Err(_e)
+      })
       hand_out(rt, at, (at + len))
       if (words >= 1024U) {
         rt.retire((at + words), (at + len))
@@ -12199,7 +12238,7 @@ pub fn Runtime::alloc_slow(rt : Runtime, words : UInt) -> UInt {
 ///|
 fn hand_out(rt : Runtime, from : UInt, to : UInt) -> Unit {
   if (rt.entry.level != 0U) {
-    rt.young.push(((@runtime.to_u64(from) << 32) | @runtime.to_u64(to)))
+    rt.young.push(((@runtime.to_u64(from) << @runtime.to_i32(32)) | @runtime.to_u64(to)))
     rt.handed += @runtime.to_u64((to - from))
   }
 }
@@ -12252,7 +12291,7 @@ pub fn Runtime::retire(rt : Runtime, from : UInt, to : UInt) -> Unit {
     rt.free_lists[((len / 2U)).to_int()] = from
   } else {
     rt.heap[((from + 1U)).to_int()] = 0UL
-    rt.runs.push((@runtime.to_u64(from) | (@runtime.to_u64(len) << 32)))
+    rt.runs.push((@runtime.to_u64(from) | (@runtime.to_u64(len) << @runtime.to_i32(32))))
   }
 }
 
@@ -12260,7 +12299,7 @@ pub fn Runtime::retire(rt : Runtime, from : UInt, to : UInt) -> Unit {
 pub fn Runtime::new_list(rt : Runtime, cap : UInt) -> UInt {
   let n = (cap | 1U)
   let at = rt.alloc((n + 1U))
-  rt.heap[(at).to_int()] = (@runtime.to_u64(n) | (@runtime.to_u64(KIND_LIST) << 32))
+  rt.heap[(at).to_int()] = (@runtime.to_u64(n) | (@runtime.to_u64(KIND_LIST) << @runtime.to_i32(32)))
   for i in (at + 1U)..<((at + 1U) + n) {
     rt.heap[(i).to_int()] = c_EMPTY.bits
   }
@@ -12319,9 +12358,14 @@ pub fn Runtime::new_scope(rt : Runtime, parent : UInt, n : UInt) -> UInt {
 
 ///|
 pub fn Runtime::new_bigint(rt : Runtime, negative : Bool, digits : Array[UInt64]) -> Value {
+  return Runtime::new_bigint__bmoon_view(rt, negative, digits.mut_view())
+}
+
+///|
+pub fn Runtime::new_bigint__bmoon_view(rt : Runtime, negative : Bool, digits : MutArrayView[UInt64]) -> Value {
   let n = @runtime.to_u32(@runtime.len(digits))
   let at = rt.alloc(((n + 2U) & 0xFFFF_FFFEU))
-  rt.heap[(at).to_int()] = ((@runtime.to_u64(n) | (@runtime.to_u64(KIND_BIGINT) << 32)) | (if (negative && (n > 0U)) {
+  rt.heap[(at).to_int()] = ((@runtime.to_u64(n) | (@runtime.to_u64(KIND_BIGINT) << @runtime.to_i32(32))) | (if (negative && (n > 0U)) {
     HF_NEG
   } else {
     0UL
@@ -12334,9 +12378,9 @@ pub fn Runtime::new_bigint(rt : Runtime, negative : Bool, digits : Array[UInt64]
 }
 
 ///|
-pub fn Runtime::bigint_digits(rt : Runtime, v : Value) -> Array[UInt64] {
+pub fn Runtime::bigint_digits(rt : Runtime, v : Value) -> MutArrayView[UInt64] {
   let at = @runtime.to_u64(v.ix())
-  @runtime.slice(rt.heap, ((at + 1UL)).to_int(), (((at + 1UL) + @runtime.to_u64(@runtime.to_u32(rt.heap[(at).to_int()])))).to_int())
+  rt.heap.mut_view(start=@runtime.to_i32((at + 1UL)), end=@runtime.to_i32(((at + 1UL) + @runtime.to_u64(@runtime.to_u32(rt.heap[(at).to_int()])))))
 }
 
 ///|
@@ -12440,18 +12484,18 @@ fn drain_marks(rt : Runtime) -> Unit {
     let at = rt.marks[(n).to_int()]
     rt.marks.truncate((n).to_int())
     let h = rt.heap[(at).to_int()]
-    if (!rt.private_slots.is_empty() && (@runtime.to_u8((h >> 32)) >= CLASS_OBJECT)) {
+    if (!rt.private_slots.is_empty() && (@runtime.to_u8((h >> @runtime.to_i32(32))) >= CLASS_OBJECT)) {
       if (rt.private_slots.get(at) is Option::Some(record)) {
         rt.mark(record)
       }
     }
-    match @runtime.to_u8((h >> 32)) {
+    match @runtime.to_u8((h >> @runtime.to_i32(32))) {
       KIND_LIST => mark_words(rt, (at + 1U), ((at + 1U) + @runtime.to_u32(h)))
       KIND_STRING => {
         if ((h & HF_ROPE) != 0UL) {
           let w = rt.heap[((at + 1U)).to_int()]
           rt.mark_cell(@runtime.to_u32(w))
-          rt.mark_cell(@runtime.to_u32((w >> 32)))
+          rt.mark_cell(@runtime.to_u32((w >> @runtime.to_i32(32))))
         }
       }
       KIND_SYMBOL => mark_words(rt, (at + 1U), (at + 2U))
@@ -12459,7 +12503,7 @@ fn drain_marks(rt : Runtime) -> Unit {
         if (@runtime.to_u32(h) != 0U) {
           rt.mark_cell(@runtime.to_u32(h))
         }
-        mark_words(rt, (at + 1U), (at + @runtime.to_u32((h >> 48))))
+        mark_words(rt, (at + 1U), (at + @runtime.to_u32((h >> @runtime.to_i32(48)))))
       }
       KIND_ACCESSOR => mark_words(rt, (at + 1U), (at + 3U))
       KIND_BIGINT => {
@@ -12475,28 +12519,28 @@ fn drain_marks(rt : Runtime) -> Unit {
         mark_shape(rt, @runtime.to_u32(h))
         let w = rt.heap[((at + 1U)).to_int()]
         rt.mark_cell(@runtime.to_u32(w))
-        rt.mark_cell(@runtime.to_u32((w >> 32)))
-        mark_words(rt, (at + 3U), (at + @runtime.to_u32((h >> 48))))
+        rt.mark_cell(@runtime.to_u32((w >> @runtime.to_i32(32))))
+        mark_words(rt, (at + 3U), (at + @runtime.to_u32((h >> @runtime.to_i32(48)))))
         rt.weak.push(at)
       }
       CLASS_WEAK_MAP => {
         mark_shape(rt, @runtime.to_u32(h))
         let w = rt.heap[((at + 1U)).to_int()]
         rt.mark_cell(@runtime.to_u32(w))
-        rt.mark_cell(@runtime.to_u32((w >> 32)))
-        mark_words(rt, (at + 3U), (at + @runtime.to_u32((h >> 48))))
+        rt.mark_cell(@runtime.to_u32((w >> @runtime.to_i32(32))))
+        mark_words(rt, (at + 3U), (at + @runtime.to_u32((h >> @runtime.to_i32(48)))))
         rt.weak.push(at)
       }
       _ => {
-        let kind = @runtime.to_u8((h >> 32))
+        let kind = @runtime.to_u8((h >> @runtime.to_i32(32)))
         if ((((kind == CLASS_HOST) || (kind == CLASS_HOST_EXOTIC)) || (kind == CLASS_HOST_ALL)) || (kind == CLASS_GLOBAL)) {
           @runtime.web_trace_binding(rt, at)
         }
         mark_shape(rt, @runtime.to_u32(h))
         let w = rt.heap[((at + 1U)).to_int()]
         rt.mark_cell(@runtime.to_u32(w))
-        rt.mark_cell(@runtime.to_u32((w >> 32)))
-        mark_words(rt, (at + 2U), (at + @runtime.to_u32((h >> 48))))
+        rt.mark_cell(@runtime.to_u32((w >> @runtime.to_i32(32))))
+        mark_words(rt, (at + 2U), (at + @runtime.to_u32((h >> @runtime.to_i32(48)))))
       }
     }
   }
@@ -12541,7 +12585,7 @@ fn mark_ephemerons(rt : Runtime) -> Unit {
       let mut i : UInt = 0U
       while ((i + 1U) < cap) {
         let key = rt.list_get(table, i)
-        if ((!key.is_empty() && (key.bits >= OBJECT_BITS)) && is_marked(rt, key)) {
+        if (!key.is_empty() && (key.bits >= OBJECT_BITS) && is_marked(rt, key)) {
           let v = rt.list_get(table, (i + 1U))
           if !is_marked(rt, v) {
             rt.mark(v)
@@ -12613,7 +12657,7 @@ pub fn Runtime::safepoint(rt : Runtime) -> Unit {
 
 ///|
 pub fn Runtime::tidy(rt : Runtime) -> Unit {
-  if ((((!rt.gc_due && !rt.full_due) && !rt.gc_stress) || (rt.no_gc != 0U)) || !rt.frames.is_empty()) {
+  if (((!rt.gc_due && !rt.full_due && !rt.gc_stress) || (rt.no_gc != 0U)) || !rt.frames.is_empty()) {
     return
   }
   rt.collect()
@@ -12689,14 +12733,14 @@ pub fn Runtime::collect_young(rt : Runtime) -> Unit {
 fn mark_older(rt : Runtime) -> Unit {
   let e = (rt.entry)._bmoon_copy()
   if (e.to > e.from) {
-    rt.young.push(((@runtime.to_u64(e.from) << 32) | @runtime.to_u64(e.to)))
+    rt.young.push(((@runtime.to_u64(e.from) << @runtime.to_i32(32)) | @runtime.to_u64(e.to)))
   }
   let list = @runtime.slice(rt.young, @runtime.to_i32(e.young), @runtime.to_i32(@runtime.len(rt.young)))
   @runtime.slice_sort_u64(list)
   rt.young.truncate((e.young).to_int())
   for r in list {
     let n = @runtime.len(rt.young)
-    if ((n > e.young) && ((r >> 32) <= (rt.young[((n - 1UL)).to_int()] & 0xFFFF_FFFFUL))) {
+    if ((n > e.young) && ((r >> @runtime.to_i32(32)) <= (rt.young[((n - 1UL)).to_int()] & 0xFFFF_FFFFUL))) {
       let last = rt.young[((n - 1UL)).to_int()]
       rt.young[((n - 1UL)).to_int()] = ((last & 0xFFFF_FFFF_0000_0000UL) | @runtime.num_max((last & 0xFFFF_FFFFUL), (r & 0xFFFF_FFFFUL)))
     } else {
@@ -12711,8 +12755,8 @@ fn mark_older(rt : Runtime) -> Unit {
     while ((k < @runtime.len(rt.young)) && (@runtime.to_u32((rt.young[(k).to_int()] & 0xFFFF_FFFFUL)) <= at)) {
       k += 1UL
     }
-    let old = ((k >= @runtime.len(rt.young)) || (@runtime.to_u32((rt.young[(k).to_int()] >> 32)) > at))
-    let kind = @runtime.to_u8((h >> 32))
+    let old = ((k >= @runtime.len(rt.young)) || (@runtime.to_u32((rt.young[(k).to_int()] >> @runtime.to_i32(32))) > at))
+    let kind = @runtime.to_u8((h >> @runtime.to_i32(32)))
     if (((h & HF_MARK) == 0UL) && (kind != KIND_FREE)) {
       if (old || ((((kind == CLASS_HOST) || (kind == CLASS_HOST_EXOTIC)) || (kind == CLASS_HOST_ALL)) && !@runtime.web_made_since(rt, at, e.clock))) {
         rt.mark_cell(at)
@@ -12797,7 +12841,7 @@ fn collection(rt : Runtime, partial : Bool) -> Unit {
   }
   rt.gc_size = enough(size)
   rt.gc_ns += (@runtime.perf_now_ns() - t0)
-  if ((!partial && rt.full_due) && (rt.live_bytes <= rt.heap_limit)) {
+  if (!partial && rt.full_due && (rt.live_bytes <= rt.heap_limit)) {
     rt.out_of_memory = false
   }
   rt.full_due = (partial && heap_pressure(rt))
@@ -12880,8 +12924,8 @@ fn sweep(rt : Runtime) -> Unit {
     let n = cell_words(h)
     if ((h & HF_MARK) != 0UL) {
       rt.heap[(at).to_int()] = (h & @runtime.bit_not(HF_MARK))
-      if ((@runtime.to_u8((h >> 32)) == KIND_STRING) && ((h & HF_ROPE) == 0UL)) {
-        let e = ((rt.heap[((at + 1U)).to_int()] << 32) | @runtime.to_u64(at))
+      if ((@runtime.to_u8((h >> @runtime.to_i32(32))) == KIND_STRING) && ((h & HF_ROPE) == 0UL)) {
+        let e = ((rt.heap[((at + 1U)).to_int()] << @runtime.to_i32(32)) | @runtime.to_u64(at))
         if ((h & HF_WIDE) != 0UL) {
           rt.live_wide.push(e)
         } else {
@@ -12894,7 +12938,7 @@ fn sweep(rt : Runtime) -> Unit {
       }
       live += @runtime.to_u64(n)
     } else {
-      let kind = @runtime.to_u8((h >> 32))
+      let kind = @runtime.to_u8((h >> @runtime.to_i32(32)))
       if ((kind == KIND_STRING) && !rt.response_cells.is_empty()) {
         let _ = @runtime.map_shift_remove(rt.response_cells, at)
       }
@@ -12916,7 +12960,7 @@ fn sweep(rt : Runtime) -> Unit {
   if (run != 0U) {
     rt.retire(run, end)
   }
-  rt.heap[0] = (@runtime.to_u64(KIND_LIST) << 32)
+  rt.heap[0] = (@runtime.to_u64(KIND_LIST) << @runtime.to_i32(32))
   let before = (@runtime.len(rt.latin) + (@runtime.len(rt.wide) * 2UL))
   if ((before > 1_048_576UL) || (before > (rt.heap_limit / 4UL))) {
     compact_text(rt)
@@ -12936,7 +12980,7 @@ pub fn Runtime::all_objects(rt : Runtime) -> Array[UInt] {
     if (n == 0U) {
       break
     }
-    if (@runtime.to_u8((h >> 32)) >= CLASS_OBJECT) {
+    if (@runtime.to_u8((h >> @runtime.to_i32(32))) >= CLASS_OBJECT) {
       out.push(at)
     }
     at += n
@@ -12956,7 +13000,7 @@ fn finalize_buffer(rt : Runtime, o : UInt) -> Unit {
     let i = @runtime.to_u64(v.as_int())
     if (i < @runtime.len(rt.buffers)) {
       rt.buffer_bytes -= @runtime.num_min(rt.buffer_bytes, @runtime.len(rt.buffers[(i).to_int()]))
-      rt.buffers[(i).to_int()] = []
+      rt.buffers[(i).to_int()] = ([] : Array[Byte])
       rt.free_buffers.push(@runtime.to_u32(i))
     }
   }
@@ -12970,7 +13014,7 @@ fn compact_text(rt : Runtime) -> Unit {
   let mut end = rt.entry.latin
   for i in 0UL..<@runtime.len(rt.live_chars) {
     let cell = @runtime.to_u32(rt.live_chars[(i).to_int()])
-    let off = (rt.live_chars[(i).to_int()] >> 32)
+    let off = (rt.live_chars[(i).to_int()] >> @runtime.to_i32(32))
     let len = @runtime.to_u64(@runtime.to_u32(rt.heap[(cell).to_int()]))
     if (off >= end) {
       if (end > from) {
@@ -13000,7 +13044,7 @@ fn compact_text(rt : Runtime) -> Unit {
   end = rt.entry.wide
   for i in 0UL..<@runtime.len(rt.live_wide) {
     let cell = @runtime.to_u32(rt.live_wide[(i).to_int()])
-    let off = (rt.live_wide[(i).to_int()] >> 32)
+    let off = (rt.live_wide[(i).to_int()] >> @runtime.to_i32(32))
     let len = @runtime.to_u64(@runtime.to_u32(rt.heap[(cell).to_int()]))
     if (off >= end) {
       if (end > from) {
@@ -13071,7 +13115,7 @@ fn index_fast(rt : Runtime, obj : Value, key : Value) -> Value {
       if ((key.ix() < rt.list_cap(list)) && !rt.list_get(list, key.ix()).is_empty()) {
         return rt.list_get(list, key.ix())
       }
-      if (rt.inherits_elements(o) || ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_INDEXES) != (0 : Byte))) {
+      if (rt.inherits_elements(o) || ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) != (0 : Byte))) {
         return (c_EMPTY)._bmoon_copy()
       }
       return (c_UNDEFINED)._bmoon_copy()
@@ -13140,8 +13184,11 @@ fn set_index_fast(rt : Runtime, obj : Value, key : Value, v : Value) -> Bool {
     if ((class == CLASS_TYPED_ARRAY) && typed_set_quick(rt, o, key.ix(), v)) {
       return true
     }
-    if ((((class == CLASS_TYPED_ARRAY) && v.is_number()) && !is_big_type(rt.hidden(obj, 3U).ix())) && !immutable_view(rt, obj)) {
-      return ((try { Ok(typed_write(rt, obj, @runtime.to_u64(key.ix()), v)) } catch { _e => Err(_e) }) is Ok(_))
+    if ((class == CLASS_TYPED_ARRAY) && v.is_number() && !is_big_type(rt.hidden(obj, 3U).ix()) && !immutable_view(rt, obj)) {
+      return ((try { Ok(typed_write(rt, obj, @runtime.to_u64(key.ix()), v)) } catch {
+        Throw::Throw(..) as _e => Result::Err(_e)
+        _ => abort("uncaught error")
+      }) is Ok(_))
     }
     if ((class != CLASS_ARRAY) || rt.inherits_elements(o)) {
       return false
@@ -13149,7 +13196,7 @@ fn set_index_fast(rt : Runtime, obj : Value, key : Value, v : Value) -> Bool {
     if ((rt.heap[(o).to_int()] & ((((HF_FROZEN_ELEMS | HF_SEALED_ELEMS) | HF_NO_EXTEND) | HF_FIXED_LENGTH) | HF_PROTO)) != 0UL) {
       return false
     }
-    if ((rt.shapes[(rt.shape_of(o)).to_int()].flags & (SF_INDEXES | SF_NO_EXTEND)) != (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(SF_INDEXES) | @runtime.to_i32(SF_NO_EXTEND)))))) != (0 : Byte)) {
       return false
     }
     let n = rt.array_len(o)
@@ -13252,18 +13299,18 @@ fn quick_unary(rt : Runtime, op : UInt, x : Value) -> Value {
 fn name_code(op : UInt, b : UInt, c : UInt) -> UInt {
   if ((op == TOP) || (op == SET_TOP)) {
     return if ((c < 64U) && (b < 0x100_0000U)) {
-      ((FROM_NAME | (c << 24)) | b)
+      ((FROM_NAME | (c << @runtime.to_i32(24))) | b)
     } else {
       NIL
     }
   }
   let levels = if (op == SET_SCOPED) {
-    (b >> 1)
+    (b >> @runtime.to_i32(1))
   } else {
     b
   }
-  if (((levels < 64U) && (c < 65536U)) && !(((op == SET_SCOPED) && ((b & 1U) != 0U)))) {
-    (((FROM_NAME | FROM_SCOPE) | (levels << 16)) | c)
+  if ((levels < 64U) && (c < 65536U) && !(((op == SET_SCOPED) && ((b & 1U) != 0U)))) {
+    (((FROM_NAME | FROM_SCOPE) | (levels << @runtime.to_i32(16))) | c)
   } else {
     NIL
   }
@@ -13272,7 +13319,7 @@ fn name_code(op : UInt, b : UInt, c : UInt) -> UInt {
 ///|
 fn name_slot(rt : Runtime, env : Value, unit : UInt, code : UInt, write : Bool) -> UInt {
   if ((code & FROM_SCOPE) != 0U) {
-    return env_slot(rt, scope_out(rt, env, ((code >> 16) & 63U)), (code & 0xFFFFU))
+    return env_slot(rt, scope_out(rt, env, ((code >> @runtime.to_i32(16)) & 63U)), (code & 0xFFFFU))
   }
   let name = (code & 0xFF_FFFFU)
   if rt.units[(unit).to_int()].bindings.is_empty() {
@@ -13282,11 +13329,11 @@ fn name_slot(rt : Runtime, env : Value, unit : UInt, code : UInt, write : Bool) 
   if (hit.accessor || (write && !hit.writable)) {
     return 0
   }
-  top_slot(rt, unit, env, name, ((code >> 24) & 63U))
+  top_slot(rt, unit, env, name, ((code >> @runtime.to_i32(24)) & 63U))
 }
 
 ///|
-fn summarize(code : Array[UInt], prefix : UInt, arrow : Bool, first_site : UInt) -> InlineExpr {
+fn summarize(code : MutArrayView[UInt], prefix : UInt, arrow : Bool, first_site : UInt) -> InlineExpr {
   let mut i = @runtime.to_u64(prefix)
   let inputs : FixedArray[UInt] = FixedArray::make((2).to_int(), NIL)
   let regs : FixedArray[UInt] = FixedArray::make((2).to_int(), NIL)
@@ -13299,9 +13346,9 @@ fn summarize(code : Array[UInt], prefix : UInt, arrow : Bool, first_site : UInt)
     let ins = code[(i).to_int()]
     i += 1UL
     let inst = (ins & 127U)
-    let mut a = ((ins >> 8) & 255U)
-    let mut b = ((ins >> 16) & 255U)
-    let mut c = (ins >> 24)
+    let mut a = ((ins >> @runtime.to_i32(8)) & 255U)
+    let mut b = ((ins >> @runtime.to_i32(16)) & 255U)
+    let mut c = (ins >> @runtime.to_i32(24))
     if ((ins & 128U) != 0U) {
       if ((i + 3UL) > @runtime.len(code)) {
         break
@@ -13311,19 +13358,19 @@ fn summarize(code : Array[UInt], prefix : UInt, arrow : Bool, first_site : UInt)
       c = code[((i + 2UL)).to_int()]
       i += 3UL
     }
-    if (((((((((count == 0U) && (inst == GET)) && (b >= 5U)) && (b < (5U + prefix))) && (c < FROM_FIELD)) && (first_site < (FROM_FIELD - c))) && (a < 256U)) && (i < @runtime.len(code))) && (code[(i).to_int()] == (RET | (a << 8)))) {
+    if ((count == 0U) && (inst == GET) && (b >= 5U) && (b < (5U + prefix)) && (c < FROM_FIELD) && (first_site < (FROM_FIELD - c)) && (a < 256U) && (i < @runtime.len(code)) && (code[(i).to_int()] == (RET | (a << @runtime.to_i32(8))))) {
       return InlineExpr::{ op: GET, left: (b - 5U), right: (first_site + c) }
     }
     if ((count == 1U) && (op == 0U)) {
       if ((inst == RET) && (a == regs[0])) {
         return InlineExpr::{ op: GET, left: inputs[0], right: NIL }
       }
-      if (((((((inst == GET) && (b == regs[0])) && (c < FROM_FIELD)) && (first_site < (FROM_FIELD - c))) && (a < 256U)) && (i < @runtime.len(code))) && (code[(i).to_int()] == (RET | (a << 8)))) {
+      if ((inst == GET) && (b == regs[0]) && (c < FROM_FIELD) && (first_site < (FROM_FIELD - c)) && (a < 256U) && (i < @runtime.len(code)) && (code[(i).to_int()] == (RET | (a << @runtime.to_i32(8))))) {
         return InlineExpr::{ op: GET, left: inputs[0], right: (first_site + c) }
       }
-      if ((((((inst == MOV) && (a != regs[0])) && (a < 256U)) && (b >= 5U)) && (b < (5U + prefix))) && ((i + 2UL) <= @runtime.len(code))) {
+      if ((inst == MOV) && (a != regs[0]) && (a < 256U) && (b >= 5U) && (b < (5U + prefix)) && ((i + 2UL) <= @runtime.len(code))) {
         let read = code[(i).to_int()]
-        if (((read & 0xFFFF_00FFU) == ((INDEX | (regs[0] << 16)) | (a << 24))) && (code[((i + 1UL)).to_int()] == (RET | (read & 0xFF00U)))) {
+        if (((read & 0xFFFF_00FFU) == ((INDEX | (regs[0] << @runtime.to_i32(16))) | (a << @runtime.to_i32(24)))) && (code[((i + 1UL)).to_int()] == (RET | (read & 0xFF00U)))) {
           return InlineExpr::{ op: INDEX, left: inputs[0], right: (b - 5U) }
         }
       }
@@ -13334,7 +13381,7 @@ fn summarize(code : Array[UInt], prefix : UInt, arrow : Bool, first_site : UInt)
       }
       break
     }
-    if ((((((inst == SET_TOP) || (inst == SET_SCOPED)) && (a == result)) && (op != 0U)) && (op < UPDATE_NAME)) && (lhs == name_code(inst, b, c))) {
+    if (((inst == SET_TOP) || (inst == SET_SCOPED)) && (a == result) && (op != 0U) && (op < UPDATE_NAME) && (lhs == name_code(inst, b, c))) {
       op = (op | UPDATE_NAME)
       continue
     }
@@ -13392,7 +13439,7 @@ fn field_slot(rt : Runtime, receiver : Value, site : UInt) -> UInt {
   }
   let h = rt.heap[(receiver.ix()).to_int()]
   if (rt.sites[(site).to_int()].shapes[0] != @runtime.to_u32(h)) {
-    if ((@runtime.to_u8((h >> 32)) == CLASS_ARRAY) && (rt.sites[(site).to_int()].key == sym_LENGTH)) {
+    if ((@runtime.to_u8((h >> @runtime.to_i32(32))) == CLASS_ARRAY) && (rt.sites[(site).to_int()].key == sym_LENGTH)) {
       return (receiver.ix() + 2U)
     }
     return 0
@@ -13441,7 +13488,7 @@ fn inline_expr(rt : Runtime, n : UInt, f : Value, base : UInt, argc : UInt) -> V
     return Value::{ bits: rt.heap[(second).to_int()] }
   }
   if (e.op == INDEX) {
-    if (((r >= argc) || !x.is_object()) || (@runtime.to_u8((rt.heap[(x.ix()).to_int()] >> 32)) != CLASS_ARRAY)) {
+    if (((r >= argc) || !x.is_object()) || (@runtime.to_u8((rt.heap[(x.ix()).to_int()] >> @runtime.to_i32(32))) != CLASS_ARRAY)) {
       return (c_EMPTY)._bmoon_copy()
     }
     let key = (rt.stack[(((base + 2U) + r)).to_int()])._bmoon_copy()
@@ -13476,7 +13523,7 @@ fn inline_expr(rt : Runtime, n : UInt, f : Value, base : UInt, argc : UInt) -> V
     return (c_EMPTY)._bmoon_copy()
   }
   let op = ((e.op & 255U) - BIN)
-  let v = (if (((op <= 1U) && x.is_int()) && y.is_int()) {
+  let v = (if ((op <= 1U) && x.is_int() && y.is_int()) {
     let l = @runtime.to_i64(x.as_int())
     let right = @runtime.to_i64(y.as_int())
     let sum = if (op == 0U) {
@@ -13523,7 +13570,7 @@ fn eval_source(rt : Runtime, source : String, name : String, external : Bool) ->
     }
     _ => abort("uncaught error")
   }
-  if ((!external && !tree.is_module) && (name == "")) {
+  if (!external && !tree.is_module && (name == "")) {
     let v = immediate_primitive(rt, tree, false)
     if !v.is_empty() {
       return (v)._bmoon_copy()
@@ -13542,7 +13589,7 @@ fn immediate_primitive(rt : Runtime, tree : @js_parse.Program, direct : Bool) ->
     return (c_EMPTY)._bmoon_copy()
   }
   let item = tree.nodes[(stmt.a).to_int()]
-  if (!((item.op is (Null | True | False | @js_parse.Op::Num | @js_parse.Op::Str))) || !source_url(@runtime.to_byte_array(tree.text())).is_empty()) {
+  if (!((item.op is (Null | True | False | @js_parse.Op::Num | @js_parse.Op::Str))) || !source_url__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.text()))).is_empty()) {
     return (c_EMPTY)._bmoon_copy()
   }
   let value = (match item.op {
@@ -13550,7 +13597,7 @@ fn immediate_primitive(rt : Runtime, tree : @js_parse.Program, direct : Bool) ->
     True => c_TRUE
     False => c_FALSE
     @js_parse.Op::Num => Value::num(tree.nums[(item.a).to_int()])
-    @js_parse.Op::Str => rt.str_wtf8(@runtime.to_byte_array(tree.str(item.a)))
+    @js_parse.Op::Str => rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.str(item.a))))
     _ => c_EMPTY
   })._bmoon_copy()
   let syntax = if direct {
@@ -13601,7 +13648,7 @@ pub fn Runtime::eval_program(rt : Runtime, tree : @js_parse.Program, name : Stri
     let f = closure(rt, first, env)
     rt.units[(index).to_int()].reusable = reusable
     (try {
-      rt.call_open(f, rt.global(), [])
+      rt.call_open__bmoon_view(f, rt.global(), (([] : Array[Value]).mut_view()))
     } catch {
       Throw::Throw(v=v) => {
         rt.units[(index).to_int()].reusable = false
@@ -13636,7 +13683,7 @@ pub fn Runtime::eval_program(rt : Runtime, tree : @js_parse.Program, name : Stri
 fn link_unit(rt : Runtime, tree : @js_parse.Program, name0 : String) -> UInt {
   let first = @runtime.to_u32(@runtime.len(rt.funcs))
   let unit = @runtime.to_u32(@runtime.len(rt.units))
-  let given = source_url(@runtime.to_byte_array(tree.text()))
+  let given = source_url__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(tree.text())))
   let name : String = if (given == "") {
     name0
   } else {
@@ -13664,7 +13711,7 @@ fn link_unit(rt : Runtime, tree : @js_parse.Program, name0 : String) -> UInt {
   }
   for i in 0UL..<@runtime.len(tree.funcs) {
     let f = tree.funcs[(i).to_int()]
-    let ctor = ((((i != 0UL) && !f.is_async) && !f.is_generator) && (f.kind is (@js_parse.FuncKind::Normal | @js_parse.FuncKind::ClassConstructor | @js_parse.FuncKind::DerivedConstructor)))
+    let ctor = ((i != 0UL) && !f.is_async && !f.is_generator && (f.kind is (@js_parse.FuncKind::Normal | @js_parse.FuncKind::ClassConstructor | @js_parse.FuncKind::DerivedConstructor)))
     rt.funcs.push(Func::{ unit, index: @runtime.to_u32(i), start: NIL, end: 0U, regs: 0U, ctor, strict: f.strict, kind: f.kind, generator: f.is_generator, async_fn: f.is_async, prefix: 0, leaf: 0, expression: InlineExpr::{ op: 0, left: 0, right: 0 }, first_site: 0, scalar: 0, self_name: 0, names_value: false, this_name: NIL })
   }
   charge_syntax(rt, syntax_bytes(tree))
@@ -13691,7 +13738,7 @@ fn link_unit(rt : Runtime, tree : @js_parse.Program, name0 : String) -> UInt {
 
 ///|
 fn is_unmade(bits : UInt64) -> Bool {
-  ((bits >> 32) == 0xFFFA_8000UL)
+  ((bits >> @runtime.to_i32(32)) == 0xFFFA_8000UL)
 }
 
 ///|
@@ -13732,7 +13779,7 @@ fn make_key_cache(rt : Runtime, unit : UInt) -> Unit {
 fn make_name(rt : Runtime, unit : UInt, id : UInt) -> Unit {
   let mut v = (rt.units[(unit).to_int()].names[(id).to_int()])._bmoon_copy()
   if is_unmade(v.bits) {
-    v = rt.str_wtf8(@runtime.to_byte_array(rt.units[(unit).to_int()].tree.str(id).copy()))
+    v = rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(rt.units[(unit).to_int()].tree.str(id).to_owned())))
   }
   let k = rt.key_of(v)
   if !rt.units[(unit).to_int()].keys.is_empty() {
@@ -13950,10 +13997,13 @@ fn run_frames(rt : Runtime, depth : UInt64, handler : UInt64) -> Value raise {
   }
   let before = enter(rt)
   try {
-    let result = (try { Ok(unwind_frames(rt, depth, handler)) } catch { _e => Err(_e) })
+    let result = (try { Ok(unwind_frames(rt, depth, handler)) } catch {
+      Throw::Throw(..) as _e => Result::Err(_e)
+      _ => abort("uncaught error")
+    })
     last_chance(rt, match result {
       Result::Ok(v) => v
-      Result::Err(e) => (match e { Throw::Throw(v~, ..) => v; _ => abort("unexpected error") })
+      Result::Err(e) => (match e { Throw::Throw(v~, ..) => v })
     })
     (match result { Ok(_v) => _v; Err(_e) => raise _e })
   } catch {
@@ -13976,7 +14026,10 @@ fn run_frames(rt : Runtime, depth : UInt64, handler : UInt64) -> Value raise {
 ///|
 fn unwind_frames(rt : Runtime, depth : UInt64, handler : UInt64) -> Value raise {
   while true {
-    let result = (try { Ok(dispatch(rt, depth)) } catch { _e => Err(_e) })
+    let result = (try { Ok(dispatch(rt, depth)) } catch {
+      Throw::Throw(..) as _e => Result::Err(_e)
+      _ => abort("uncaught error")
+    })
     match result {
       Result::Ok(v) => {
         return (v)._bmoon_copy()
@@ -13994,7 +14047,7 @@ fn unwind_frames(rt : Runtime, depth : UInt64, handler : UInt64) -> Value raise 
         rt.realm = frame.realm
         rt.top = (frame.base + rt.funcs[(frame.func).to_int()].regs)
         rt.stack[((frame.base + 1U)).to_int()] = (h.env)._bmoon_copy()
-        rt.stack[(h.dst).to_int()] = (match e { Throw::Throw(v~, ..) => v; _ => abort("unexpected error") })
+        rt.stack[(h.dst).to_int()] = ((match e { Throw::Throw(v~, ..) => v }))._bmoon_copy()
         if h.cleanup {
           rt.stack[((h.dst + 1U)).to_int()] = (c_FALSE)._bmoon_copy()
         }
@@ -14014,9 +14067,9 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
     let ins = rt.code[(pc).to_int()]
     pc += 1U
     let op = (ins & 127U)
-    let mut a = ((ins >> 8) & 255U)
-    let mut b = ((ins >> 16) & 255U)
-    let mut c = (ins >> 24)
+    let mut a = ((ins >> @runtime.to_i32(8)) & 255U)
+    let mut b = ((ins >> @runtime.to_i32(16)) & 255U)
+    let mut c = (ins >> @runtime.to_i32(24))
     if ((ins & 128U) != 0U) {
       a = rt.code[(pc).to_int()]
       b = rt.code[((pc + 1U)).to_int()]
@@ -14027,7 +14080,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
     if (((op >= BIN) && (op < UN)) || (op == JFCMP)) {
       let branch = (op == JFCMP)
       let k = if branch {
-        (ins >> 24)
+        (ins >> @runtime.to_i32(24))
       } else {
         (op - BIN)
       }
@@ -14040,7 +14093,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
         let equal = if (k >= 14U) {
           x.is_null()
         } else {
-          (x.is_nullish() || (x.is_object() && (@runtime.to_u8((rt.heap[(x.ix()).to_int()] >> 32)) == CLASS_HOST_ALL)))
+          (x.is_nullish() || (x.is_object() && (@runtime.to_u8((rt.heap[(x.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_HOST_ALL)))
         }
         if (equal == ((k & 1U) != 0U)) {
           pc = b
@@ -14071,7 +14124,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
             } else {
               (l * r)
             }
-            (if (((k == 2U) && (n == 0L)) && ((left | right) < 0)) {
+            (if ((k == 2U) && (n == 0L) && ((left | right) < 0)) {
               Value::double(-0.0)
             } else if (@runtime.to_i64(@runtime.to_i32(n)) == n) {
               Value::int(@runtime.to_i32(n))
@@ -14238,7 +14291,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
         rt.stack[(dst).to_int()] = (rt.stack[((base + b)).to_int()])._bmoon_copy()
       }
       LOAD => {
-        rt.stack[(dst).to_int()] = (rt.consts[((b | (c << 8))).to_int()])._bmoon_copy()
+        rt.stack[(dst).to_int()] = (rt.consts[((b | (c << @runtime.to_i32(8)))).to_int()])._bmoon_copy()
       }
       ARG => {
         rt.stack[(dst).to_int()] = (if (b < frame.argc) {
@@ -14279,7 +14332,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
         rt.stack[(dst).to_int()] = (v)._bmoon_copy()
       }
       SET_SCOPED => {
-        let at = env_slot(rt, scope_out(rt, rt.stack[((base + 1U)).to_int()], (b >> 1)), c)
+        let at = env_slot(rt, scope_out(rt, rt.stack[((base + 1U)).to_int()], (b >> @runtime.to_i32(1))), c)
         if (((b & 1U) == 0U) && Value::{ bits: rt.heap[(at).to_int()] }.is_empty()) {
           rt.frames[(fi).to_int()].pc = pc
           raise rt.reference_error("Cannot access before initialization")
@@ -14329,7 +14382,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
         }
       }
       RARE => {
-        if (((ins >> 8) & 255U) == LOOP_GT) {
+        if (((ins >> @runtime.to_i32(8)) & 255U) == LOOP_GT) {
           let x = (rt.stack[(dst).to_int()])._bmoon_copy()
           if (x.is_int() && (x.as_int() != -2147483648)) {
             rt.stack[(dst).to_int()] = Value::int((x.as_int() - 1))
@@ -14365,7 +14418,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           }
           continue
         }
-        if (((ins >> 8) & 255U) == SWITCH) {
+        if (((ins >> @runtime.to_i32(8)) & 255U) == SWITCH) {
           let x = (rt.stack[(dst).to_int()])._bmoon_copy()
           if ((x.is_double() || x.is_bigint()) || (x.is_string() && ((rt.heap[(x.ix()).to_int()] & HF_ATOM) == 0UL))) {
             pc += ((c + 1U) * 2U)
@@ -14387,7 +14440,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           continue
         }
         rt.frames[(fi).to_int()].pc = pc
-        slow_op(rt, frame, ((ins >> 8) & 255U), dst, b, c)
+        slow_op(rt, frame, ((ins >> @runtime.to_i32(8)) & 255U), dst, b, c)
       }
       UN => {
         let x = (rt.stack[((base + b)).to_int()])._bmoon_copy()
@@ -14471,15 +14524,15 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
         }
         let src = (rt.stack[((cursor + 1U)).to_int()])._bmoon_copy()
         let s = (rt.shapes[(state.ix()).to_int()])._bmoon_copy()
-        let mut i = @runtime.to_u32((state.bits >> 32))
+        let mut i = @runtime.to_u32((state.bits >> @runtime.to_i32(32)))
         if ((i < s.count) && (@runtime.to_u32(rt.heap[(src.ix()).to_int()]) == state.ix())) {
           let p = (rt.tables[(s.table).to_int()].props[(i).to_int()])._bmoon_copy()
           rt.stack[(dst).to_int()] = Value::{ bits: p.key }
-          rt.stack[(cursor).to_int()] = Value::raw((state.bits + (1UL << 32)))
+          rt.stack[(cursor).to_int()] = Value::raw((state.bits + (1UL << @runtime.to_i32(32))))
           let next = rt.code[(pc).to_int()]
-          if ((((((next & 255U) == INDEX) && ((next >> 24) == a)) && (rt.stack[((base + ((next >> 16) & 255U))).to_int()] == src)) && ((p.flags & ACCESSOR) == 0U)) && (p.slot < @runtime.to_u32(s.inline_slots))) {
+          if (((next & 255U) == INDEX) && ((next >> @runtime.to_i32(24)) == a) && (rt.stack[((base + ((next >> @runtime.to_i32(16)) & 255U))).to_int()] == src) && ((p.flags & ACCESSOR) == 0U) && (p.slot < @runtime.to_u32(s.inline_slots))) {
             let slot = (((src.ix() + 2U) + @runtime.to_u32(s.hidden)) + p.slot)
-            rt.stack[((base + ((next >> 8) & 255U))).to_int()] = Value::{ bits: rt.heap[(slot).to_int()] }
+            rt.stack[((base + ((next >> @runtime.to_i32(8)) & 255U))).to_int()] = Value::{ bits: rt.heap[(slot).to_int()] }
             pc += 1U
           }
           continue
@@ -14493,7 +14546,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
             continue
           }
           rt.stack[(dst).to_int()] = Value::{ bits: key.bits }
-          rt.stack[(cursor).to_int()] = Value::raw(((@runtime.to_u64(i) << 32) | @runtime.to_u64(state.ix())))
+          rt.stack[(cursor).to_int()] = Value::raw(((@runtime.to_u64(i) << @runtime.to_i32(32)) | @runtime.to_u64(state.ix())))
           done = false
           break
         }
@@ -14503,11 +14556,11 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
       }
       NEXT => {
         let state = (rt.stack[((base + b)).to_int()])._bmoon_copy()
-        if (((c == 0U) || (((c == 1U) && state.is_object()) && (rt.heap[((state.ix() + 5U)).to_int()] != c_TRUE.bits))) && (rt.heap[((state.ix() + 4U)).to_int()] == rt.intrinsics[(((rt.realm * INTRINSICS) + F_ARRAY_ITERATOR_NEXT)).to_int()].bits)) {
+        if (((c == 0U) || ((c == 1U) && state.is_object() && (rt.heap[((state.ix() + 5U)).to_int()] != c_TRUE.bits))) && (rt.heap[((state.ix() + 4U)).to_int()] == rt.intrinsics[(((rt.realm * INTRINSICS) + F_ARRAY_ITERATOR_NEXT)).to_int()].bits)) {
           let it = Value::{ bits: rt.heap[((state.ix() + 3U)).to_int()] }
           if (rt.is_state(it, STATE_ARRAY_ITERATOR) && (rt.heap[((it.ix() + 5U)).to_int()] == 3UL)) {
             let obj = Value::{ bits: rt.heap[((it.ix() + 3U)).to_int()] }
-            if (obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> 32)) == CLASS_ARRAY)) {
+            if (obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_ARRAY)) {
               let index = Value::{ bits: rt.heap[((it.ix() + 4U)).to_int()] }
               let i = index.ix()
               let list = @runtime.to_u32(rt.heap[((obj.ix() + 1U)).to_int()])
@@ -14519,7 +14572,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
                   continue
                 }
               }
-            } else if (obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> 32)) == CLASS_TYPED_ARRAY)) {
+            } else if (obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_TYPED_ARRAY)) {
               let index = Value::{ bits: rt.heap[((it.ix() + 4U)).to_int()] }
               let v = (if index.is_int() {
                 typed_get_quick(rt, obj.ix(), index.ix())
@@ -14540,7 +14593,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
       INDEX | SETINDEX => {
         let key = (rt.stack[((base + c)).to_int()])._bmoon_copy()
         let obj = (rt.stack[((base + b)).to_int()])._bmoon_copy()
-        if ((key.is_int() && obj.is_object()) && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> 32)) == CLASS_ARRAY)) {
+        if (key.is_int() && obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_ARRAY)) {
           let o = obj.ix()
           let list = @runtime.to_u32(rt.heap[((o + 1U)).to_int()])
           let i = key.ix()
@@ -14558,7 +14611,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
               }
             }
           }
-        } else if (((key.is_int() && obj.is_object()) && (key.as_int() >= 0)) && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> 32)) == CLASS_TYPED_ARRAY)) {
+        } else if (key.is_int() && obj.is_object() && (key.as_int() >= 0) && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_TYPED_ARRAY)) {
           if (op == INDEX) {
             let v = typed_get_quick(rt, obj.ix(), key.ix())
             if !v.is_empty() {
@@ -14569,9 +14622,9 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
             continue
           }
         }
-        if ((((op == INDEX) && key.is_string()) && obj.is_object()) && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> 32)) == CLASS_OBJECT)) {
+        if ((op == INDEX) && key.is_string() && obj.is_object() && (@runtime.to_u8((rt.heap[(obj.ix()).to_int()] >> @runtime.to_i32(32))) == CLASS_OBJECT)) {
           let s = (rt.shapes[(@runtime.to_u32(rt.heap[(obj.ix()).to_int()])).to_int()])._bmoon_copy()
-          if ((((s.flags & SF_DICT) == (0 : Byte)) && (s.hidden == (0 : Byte))) && (s.count <= @runtime.to_u32(s.inline_slots))) {
+          if (((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_DICT))) == (0 : Byte)) && (s.hidden == (0 : Byte)) && (s.count <= @runtime.to_u32(s.inline_slots))) {
             let mut found = false
             for i in 0U..<s.count {
               let p = (rt.tables[(s.table).to_int()].props[(i).to_int()])._bmoon_copy()
@@ -14604,7 +14657,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
       GET | PUT => {
         c += frame.first_site
         let o = (rt.stack[((base + b)).to_int()])._bmoon_copy()
-        if ((o.is_object() && (rt.sites[(c).to_int()].inline_offset != 0U)) && (rt.sites[(c).to_int()].shapes[0] == @runtime.to_u32(rt.heap[(o.ix()).to_int()]))) {
+        if (o.is_object() && (rt.sites[(c).to_int()].inline_offset != 0U) && (rt.sites[(c).to_int()].shapes[0] == @runtime.to_u32(rt.heap[(o.ix()).to_int()]))) {
           let at = (o.ix() + rt.sites[(c).to_int()].inline_offset)
           if (op == GET) {
             rt.stack[(dst).to_int()] = Value::{ bits: rt.heap[(at).to_int()] }
@@ -14613,7 +14666,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           }
           continue
         }
-        let slot = if (((o.is_object() && (rt.sites[(c).to_int()].holder != 0U)) && (rt.sites[(c).to_int()].inherited == @runtime.to_u32(rt.heap[(o.ix()).to_int()]))) && (rt.sites[(c).to_int()].epoch == rt.epoch)) {
+        let slot = if (o.is_object() && (rt.sites[(c).to_int()].holder != 0U) && (rt.sites[(c).to_int()].inherited == @runtime.to_u32(rt.heap[(o.ix()).to_int()])) && (rt.sites[(c).to_int()].epoch == rt.epoch)) {
           if (rt.sites[(c).to_int()].slot >= ACCESS_SLOT) {
             NIL
           } else if (op == GET) {
@@ -14643,7 +14696,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           } else {
             rt.heap[(slot).to_int()] = rt.stack[(dst).to_int()].bits
           }
-        } else if ((o.is_string() && (op == GET)) && (rt.sites[(c).to_int()].key == sym_LENGTH)) {
+        } else if (o.is_string() && (op == GET) && (rt.sites[(c).to_int()].key == sym_LENGTH)) {
           rt.stack[(dst).to_int()] = Value::uint(@runtime.to_u64(rt.str_len(o)))
         } else {
           rt.frames[(fi).to_int()].pc = pc
@@ -14673,7 +14726,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           let o = (rt.stack[((base + b)).to_int()])._bmoon_copy()
           let param = @runtime.to_u32(rt.sites[(c).to_int()].parameter)
           b = @runtime.to_u32(rt.sites[(c).to_int()].scratch)
-          let function = (if ((((o.is_object() && (rt.sites[(c).to_int()].slot == DATA_SLOT)) && (rt.sites[(c).to_int()].holder != 0U)) && (rt.sites[(c).to_int()].inherited == @runtime.to_u32(rt.heap[(o.ix()).to_int()]))) && (rt.sites[(c).to_int()].epoch == rt.epoch)) {
+          let function = (if (o.is_object() && (rt.sites[(c).to_int()].slot == DATA_SLOT) && (rt.sites[(c).to_int()].holder != 0U) && (rt.sites[(c).to_int()].inherited == @runtime.to_u32(rt.heap[(o.ix()).to_int()])) && (rt.sites[(c).to_int()].epoch == rt.epoch)) {
             Value::{ bits: rt.heap[(rt.sites[(c).to_int()].holder).to_int()] }
           } else {
             method_lookup(rt, c, o)
@@ -14714,16 +14767,16 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           (c_UNDEFINED)._bmoon_copy()
         })._bmoon_copy()
         let kind = if f.is_object() {
-          @runtime.to_u8((rt.heap[(f.ix()).to_int()] >> 32))
+          @runtime.to_u8((rt.heap[(f.ix()).to_int()] >> @runtime.to_i32(32)))
         } else {
           (0 : Byte)
         }
         if (kind == CLASS_FUNCTION) {
           let n = @runtime.to_u32(rt.heap[((f.ix() + 2U)).to_int()])
-          if (((((op != NEW) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm)) && ((rt.funcs[(n).to_int()].leaf != 0U) || (rt.funcs[(n).to_int()].expression.op != 0U))) && (fi < 16383UL)) && ((@runtime.to_u64(rt.top) + @runtime.to_u64(rt.funcs[(n).to_int()].regs)) <= @runtime.to_u64(rt.max_stack))) {
+          if ((op != NEW) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm) && ((rt.funcs[(n).to_int()].leaf != 0U) || (rt.funcs[(n).to_int()].expression.op != 0U)) && (fi < 16383UL) && ((@runtime.to_u64(rt.top) + @runtime.to_u64(rt.funcs[(n).to_int()].regs)) <= @runtime.to_u64(rt.max_stack))) {
             let from = @runtime.to_u64(((base + b) + 2U))
             let v = (if (rt.funcs[(n).to_int()].leaf != 0U) {
-              leaf_value(rt.funcs[(n).to_int()].leaf, @runtime.slice(rt.stack, (from).to_int(), ((from + @runtime.to_u64(c))).to_int()))
+              leaf_value(rt.funcs[(n).to_int()].leaf, rt.stack.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32((from + @runtime.to_u64(c)))))
             } else {
               inline_expr(rt, n, f, (base + b), c)
             })._bmoon_copy()
@@ -14733,7 +14786,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
               continue
             }
           }
-          if (((op != NEW) && (rt.funcs[(n).to_int()].scalar != 0U)) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm)) {
+          if ((op != NEW) && (rt.funcs[(n).to_int()].scalar != 0U) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm)) {
             let v = scalar_call(rt, f, n, ((base + b) + 2U), c)
             if !v.is_empty() {
               record_hit(rt, n)
@@ -14741,7 +14794,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
               continue
             }
           }
-          if (((((op != NEW) && (frame.flags == 0U)) && (@runtime.len(rt.handlers) == @runtime.to_u64(frame.handler))) && rt.funcs[(frame.func).to_int()].strict) && tail_return(rt.code, pc, a)) {
+          if ((op != NEW) && (frame.flags == 0U) && (@runtime.len(rt.handlers) == @runtime.to_u64(frame.handler)) && rt.funcs[(frame.func).to_int()].strict && tail_return((rt.code).mut_view(), pc, a)) {
             let start = if (frame.window == NIL) {
               base
             } else {
@@ -14758,7 +14811,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
             let top = rt.top
             let args = (base + b)
             let end = (@runtime.to_u64(top) + @runtime.to_u64(rt.funcs[(n).to_int()].regs))
-            if ((((((((((op != NEW) && (rt.funcs[(n).to_int()].start != NIL)) && (fi < 15999UL)) && (end <= @runtime.to_u64(rt.max_stack))) && (end <= @runtime.len(rt.stack))) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm)) && !rt.funcs[(n).to_int()].async_fn) && !rt.funcs[(n).to_int()].generator) && (rt.funcs[(n).to_int()].kind is (@js_parse.FuncKind::Normal | Method))) && (rt.funcs[(n).to_int()].strict || rt.stack[((args + 1U)).to_int()].is_object())) {
+            if ((op != NEW) && (rt.funcs[(n).to_int()].start != NIL) && (fi < 15999UL) && (end <= @runtime.to_u64(rt.max_stack)) && (end <= @runtime.len(rt.stack)) && (rt.units[(rt.funcs[(n).to_int()].unit).to_int()].realm == rt.realm) && !rt.funcs[(n).to_int()].async_fn && !rt.funcs[(n).to_int()].generator && (rt.funcs[(n).to_int()].kind is (@js_parse.FuncKind::Normal | Method)) && (rt.funcs[(n).to_int()].strict || rt.stack[((args + 1U)).to_int()].is_object())) {
               let copied = @runtime.num_min(@runtime.to_u32(rt.funcs[(n).to_int()].prefix), c)
               rt.stack[(top).to_int()] = (c_UNDEFINED)._bmoon_copy()
               rt.stack[((top + 1U)).to_int()] = Value::{ bits: rt.heap[((f.ix() + 3U)).to_int()] }
@@ -14794,7 +14847,7 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
               }
             }
           }
-          if (((op != NEW) && ((f == rt.proto(F_FUNCTION_APPLY)) || (f == rt.proto(F_FUNCTION_CALL)))) && forward_call(rt, f, (base + b), c, dst)) {
+          if ((op != NEW) && ((f == rt.proto(F_FUNCTION_APPLY)) || (f == rt.proto(F_FUNCTION_CALL))) && forward_call(rt, f, (base + b), c, dst)) {
             fi += 1UL
             frame = (rt.frames[(fi).to_int()])._bmoon_copy()
             base = frame.base
@@ -14810,20 +14863,20 @@ fn dispatch(rt : Runtime, entry : UInt64) -> Value raise {
           if ((op == NEW) && !rt.is_constructor(f)) {
             raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string(Show::to_string(callee_text(rt, true))); _sb.write_string(" is not a constructor"); _sb.to_string() })
           }
-          if (((op != NEW) && (kind != CLASS_HOST_ALL)) && !rt.is_callable(f)) {
+          if ((op != NEW) && (kind != CLASS_HOST_ALL) && !rt.is_callable(f)) {
             raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string(Show::to_string(callee_text(rt, false))); _sb.write_string(" is not a function"); _sb.to_string() })
           }
           let result = (if (op == NEW) {
-            rt.construct(f, args)
+            rt.construct__bmoon_view(f, (args).mut_view())
           } else {
-            rt.call_open(f, this, args)
+            rt.call_open__bmoon_view(f, this, (args).mut_view())
           })._bmoon_copy()
           rt.stack[(dst).to_int()] = (result)._bmoon_copy()
         }
       }
       RET | EXIT | RESUME => {
         let mut v = (rt.stack[(dst).to_int()])._bmoon_copy()
-        if (((((op == RET) && (frame.flags == 0U)) && (frame.window == NIL)) && (fi > entry)) && (@runtime.len(rt.handlers) == @runtime.to_u64(frame.handler))) {
+        if ((op == RET) && (frame.flags == 0U) && (frame.window == NIL) && (fi > entry) && (@runtime.len(rt.handlers) == @runtime.to_u64(frame.handler))) {
           rt.top = base
           rt.frames.truncate((fi).to_int())
           rt.stack[(frame.dst).to_int()] = (v)._bmoon_copy()
@@ -15055,7 +15108,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
       if !rt.is_constructor(parent) {
         raise rt.type_error("Invalid superclass")
       }
-      out = apply(rt, parent, c_UNDEFINED, args, target, false)
+      out = apply(rt, parent, c_UNDEFINED, (args).mut_view(), target, false)
       bind_super_this(rt, frame, out)
     }
     INIT_INSTANCE => {
@@ -15103,7 +15156,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
       out = regexp_literal(rt, source, flags)
     }
     BIG => {
-      let n = match @js_big.from_literal(@runtime.to_byte_array(rt.units[(unit).to_int()].tree.str(b))) {
+      let n = match @js_big.from_literal__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(rt.units[(unit).to_int()].tree.str(b)))) {
         Option::Some(n) => n
         _ => {
           raise rt.range_error("BigInt too large")
@@ -15171,7 +15224,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
         AS_NUM => rt.to_numeric(v)
         UPDATE => {
           let one = (if v.is_bigint() {
-            rt.new_bigint(false, [1])
+            rt.new_bigint__bmoon_view(false, [1UL].mut_view())
           } else {
             Value::int(1)
           })._bmoon_copy()
@@ -15229,7 +15282,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
       out = arguments_object(rt, frame, env)
     }
     REST => {
-      out = rt.new_array([])
+      out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
       for i in b..<frame.argc {
         let v = (rt.stack[((frame.args + i)).to_int()])._bmoon_copy()
         rt.array_push(out, v)
@@ -15248,9 +15301,9 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
         }, frame)
       } else {
         out = (if (op == NEW_LIST) {
-          rt.construct(f, args)
+          rt.construct__bmoon_view(f, (args).mut_view())
         } else {
-          rt.call_open(f, this, args)
+          rt.call_open__bmoon_view(f, this, (args).mut_view())
         })._bmoon_copy()
       }
     }
@@ -15355,7 +15408,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
             raise rt.reference_error({ let _sb = StringBuilder(); _sb.write_string(Show::to_string(t)); _sb.write_string(" is not defined"); _sb.to_string() })
           }
         } else {
-          if ((!lexical && (obj != global)) && !(rt.has(obj, key))) {
+          if (!lexical && (obj != global) && !(rt.has(obj, key))) {
             if info.strict {
               raise rt.reference_error("Binding has been deleted")
             }
@@ -15379,7 +15432,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
             if (!init_ && d.value.is_empty()) {
               raise rt.reference_error("Cannot access before initialization")
             }
-            if ((!init_ && !info.strict) && ((d.flags & 7U) == ENUMERABLE)) {
+            if (!init_ && !info.strict && ((d.flags & 7U) == ENUMERABLE)) {
               return
             }
             if (!init_ && ((d.flags & WRITABLE) == 0U)) {
@@ -15388,7 +15441,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
             rt.define_flags(obj, key, x, (d.flags & 7U))
           }
         } else {
-          if ((((bound && obj.is_object()) && (info.strict || (obj != global))) && !(rt.has(obj, key))) && info.strict) {
+          if (bound && obj.is_object() && (info.strict || (obj != global)) && !(rt.has(obj, key)) && info.strict) {
             raise rt.reference_error("Binding has been deleted")
           }
           if (obj.is_undefined() && info.strict) {
@@ -15433,7 +15486,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
     }
     ASYNC_ITER => {
       let it = rt.async_iterate(rt.stack[((base + b)).to_int()])
-      out = rt.new_state_object(c_NULL, 0U, [it.object, it.next])
+      out = rt.new_state_object__bmoon_view(c_NULL, 0U, [it.object, it.next].mut_view())
     }
     ASYNC_NEXT | ASYNC_CLOSE => {
       let state = (rt.stack[((base + b)).to_int()])._bmoon_copy()
@@ -15446,7 +15499,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
       if ((op == ASYNC_CLOSE) && f.is_undefined()) {
         out = (c_EMPTY)._bmoon_copy()
       } else {
-        out = rt.call(f, obj, [])
+        out = rt.call__bmoon_view(f, obj, (([] : Array[Value]).mut_view()))
       }
     }
     ASYNC_DELEGATE => {
@@ -15492,7 +15545,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
         return
       }
       let keys = enumerate(rt, src)
-      out = rt.new_state_object(c_NULL, 0U, [keys, src, Value::raw(0UL)])
+      out = rt.new_state_object__bmoon_view(c_NULL, 0U, [keys, src, Value::raw(0UL)].mut_view())
     }
     ENUM_NEXT => {
       let state = (rt.stack[((base + b)).to_int()])._bmoon_copy()
@@ -15514,7 +15567,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
     ITER => {
       let src = (rt.stack[((base + b)).to_int()])._bmoon_copy()
       let it = rt.iterate(src)
-      out = rt.new_state_object(c_NULL, 0U, [it.object, it.next, c_FALSE])
+      out = rt.new_state_object__bmoon_view(c_NULL, 0U, [it.object, it.next, c_FALSE].mut_view())
     }
     NEXT | CLOSE_ITER => {
       let state = (if (op == NEXT) {
@@ -15529,7 +15582,9 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
       if (op == CLOSE_ITER) {
         if (rt.hidden(state, 3U) != c_TRUE) {
           if ((c != 0U) && (rt.stack[((base + b)).to_int()] == c_FALSE)) {
-            let _ = (try { Ok(rt.close_iter(it)) } catch { _e => Err(_e) })
+            let _ = (try { Ok(rt.close_iter(it)) } catch {
+              _e => Result::Err(_e)
+            })
           } else {
             rt.close_iter(it)
           }
@@ -15537,7 +15592,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
         return
       }
       if (c == 2U) {
-        out = rt.new_array([])
+        out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
       }
       if (rt.hidden(state, 3U) != c_TRUE) {
         rt.set_hidden(state, 3U, c_TRUE)
@@ -15561,7 +15616,7 @@ fn slow_op(rt : Runtime, frame : Frame, op : UInt, dst : UInt, b : UInt, c : UIn
             }
           }
         } else if ((c == 3U) && (plain_iterator(rt, it) == 0U)) {
-          let result = rt.call(it.next, it.object, [])
+          let result = rt.call__bmoon_view(it.next, it.object, (([] : Array[Value]).mut_view()))
           if !result.is_object() {
             raise rt.type_error("Iterator result must be an object")
           }
@@ -15611,7 +15666,7 @@ fn resolve_name(rt : Runtime, env : Value, key : Key) -> (Value, UInt) raise {
     e = rt.hidden(e, 0U)
   }
   let global = rt.global()
-  if ((!key.is_index() && (rt.class_of(global) == CLASS_GLOBAL)) && ((rt.heap[(global.ix()).to_int()] & HF_LAZY) == 0UL)) {
+  if (!key.is_index() && (rt.class_of(global) == CLASS_GLOBAL) && ((rt.heap[(global.ix()).to_int()] & HF_LAZY) == 0UL)) {
     let shape = rt.shape_of(global.ix())
     let pos = rt.find_prop(shape, key)
     if (pos != NIL) {
@@ -15677,7 +15732,7 @@ fn copy_properties(rt : Runtime, dst : Value, src : Value, omit : Value) -> Unit
 
 ///|
 fn enumerate(rt : Runtime, src : Value) -> Value raise {
-  let result = rt.new_array([])
+  let result = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   if src.is_nullish() {
     return (result)._bmoon_copy()
   }
@@ -15687,11 +15742,11 @@ fn enumerate(rt : Runtime, src : Value) -> Value raise {
     let at = o.ix()
     let shape = rt.shape_of(at)
     let s = (rt.shapes[(shape).to_int()])._bmoon_copy()
-    if ((((s.class == CLASS_OBJECT) && ((rt.heap[(at).to_int()] & HF_LAZY) == 0UL)) && ((s.flags & SF_INDEXES) == (0 : Byte))) && (rt.elems(at) == 0U)) {
+    if ((s.class == CLASS_OBJECT) && ((rt.heap[(at).to_int()] & HF_LAZY) == 0UL) && ((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_INDEXES))) == (0 : Byte)) && (rt.elems(at) == 0U)) {
       for i in 0U..<s.count {
         let p = (rt.tables[(s.table).to_int()].props[(i).to_int()])._bmoon_copy()
         let k = Key::{ bits: p.key }
-        if ((k.is_string() && @runtime.set_insert(seen, p.key)) && ((p.flags & ENUMERABLE) != 0U)) {
+        if (k.is_string() && @runtime.set_insert(seen, p.key) && ((p.flags & ENUMERABLE) != 0U)) {
           rt.array_push(result, Value::{ bits: p.key })
         }
       }
@@ -15716,7 +15771,7 @@ fn enumerate(rt : Runtime, src : Value) -> Value raise {
 }
 
 ///|
-fn tail_return(code : Array[UInt], at : UInt, result : UInt) -> Bool {
+fn tail_return(code : MutArrayView[UInt], at : UInt, result : UInt) -> Bool {
   let mut pc = at
   for _ in 0..<16 {
     let w = code[(pc).to_int()]
@@ -15724,7 +15779,7 @@ fn tail_return(code : Array[UInt], at : UInt, result : UInt) -> Bool {
       return ((if ((w & 128U) != 0U) {
         code[((pc + 1U)).to_int()]
       } else {
-        ((w >> 8) & 255U)
+        ((w >> @runtime.to_i32(8)) & 255U)
       }) == result)
     }
     if ((w & 127U) != JMP) {
@@ -15733,7 +15788,7 @@ fn tail_return(code : Array[UInt], at : UInt, result : UInt) -> Bool {
     let next = if ((w & 128U) != 0U) {
       code[((pc + 2U)).to_int()]
     } else {
-      ((w >> 16) & 255U)
+      ((w >> @runtime.to_i32(16)) & 255U)
     }
     if (next <= pc) {
       break
@@ -15783,7 +15838,7 @@ fn install_intl(rt : Runtime) -> Unit {
   let symbol = rt.new_symbol(desc)
   rt.set_intrinsic(112U, symbol)
   rt.define_global("Intl", intl)
-  rt.install(intl, m, [Def::{ name: "getCanonicalLocales", id: 1000U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "supportedValuesOf", id: 1001U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(intl, m, [Def::{ name: "getCanonicalLocales", id: 1000U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "supportedValuesOf", id: 1001U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   for n in 0U..<10U {
     let name = c_IC_NAMES[(n).to_int()]
     let id = (n * 100U)
@@ -15803,29 +15858,29 @@ fn install_intl(rt : Runtime) -> Unit {
       ic_locale_install(rt, proto, m)
       continue
     }
-    rt.install(ctor, m, [Def::{ name: "supportedLocalesOf", id: (id + 1U), len: 1U, kind: Method, safe: false, flags: 5 }])
-    rt.install(proto, m, [Def::{ name: "resolvedOptions", id: (id + 2U), len: 0, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(ctor, m, [Def::{ name: "supportedLocalesOf", id: (id + 1U), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+    rt.install__bmoon_view(proto, m, [Def::{ name: "resolvedOptions", id: (id + 2U), len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
     if (n == 6U) {
       ic_segments_install(rt, proto, m)
       continue
     }
     if (n == 5U) {
-      rt.install(proto, m, [Def::{ name: "compare", id: (id + 3U), kind: Getter, len: 0, safe: false, flags: 5 }])
+      rt.install__bmoon_view(proto, m, [Def::{ name: "compare", id: (id + 3U), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
       continue
     }
     if (n == 7U) {
-      rt.install(proto, m, [Def::{ name: "of", id: (id + 3U), len: 1U, kind: Method, safe: false, flags: 5 }])
+      rt.install__bmoon_view(proto, m, [Def::{ name: "of", id: (id + 3U), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
       continue
     }
     if (n == 2U) {
-      rt.install(proto, m, [Def::{ name: "select", id: (id + 3U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "selectRange", id: (id + 5U), len: 2U, kind: Method, safe: false, flags: 5 }])
+      rt.install__bmoon_view(proto, m, [Def::{ name: "select", id: (id + 3U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "selectRange", id: (id + 5U), len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
       continue
     }
     if ((n == 0U) || (n == 1U)) {
-      rt.install(proto, m, [Def::{ name: "format", id: (id + 3U), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "formatToParts", id: (id + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "formatRange", id: (id + 5U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "formatRangeToParts", id: (id + 6U), len: 2U, kind: Method, safe: false, flags: 5 }])
+      rt.install__bmoon_view(proto, m, [Def::{ name: "format", id: (id + 3U), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "formatToParts", id: (id + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "formatRange", id: (id + 5U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "formatRangeToParts", id: (id + 6U), len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
       continue
     }
-    rt.install(proto, m, [Def::{ name: "format", id: (id + 3U), len: if (n == 3U) {
+    rt.install__bmoon_view(proto, m, [Def::{ name: "format", id: (id + 3U), len: if (n == 3U) {
       2U
     } else {
       1U
@@ -15833,12 +15888,12 @@ fn install_intl(rt : Runtime) -> Unit {
       2U
     } else {
       1U
-    }, kind: Method, safe: false, flags: 5 }])
+    }, kind: Method, safe: false, flags: 5 }].mut_view())
   }
-  rt.install(rt.proto(P_DATE), m, [Def::{ name: "toLocaleString", id: 1031U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleDateString", id: 1032U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleTimeString", id: 1033U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.proto(P_NUMBER), m, [Def::{ name: "toLocaleString", id: 1020U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.proto(P_BIGINT), m, [Def::{ name: "toLocaleString", id: 1021U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.proto(P_STRING), m, [Def::{ name: "localeCompare", id: 1012U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleLowerCase", id: 1010U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleUpperCase", id: 1011U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.proto(P_DATE), m, [Def::{ name: "toLocaleString", id: 1031U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleDateString", id: 1032U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleTimeString", id: 1033U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(P_NUMBER), m, [Def::{ name: "toLocaleString", id: 1020U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(P_BIGINT), m, [Def::{ name: "toLocaleString", id: 1021U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(P_STRING), m, [Def::{ name: "localeCompare", id: 1012U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleLowerCase", id: 1010U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleUpperCase", id: 1011U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -15857,7 +15912,7 @@ fn ic_dispatch(rt : Runtime, id : UInt, base : UInt, argc : UInt) -> Bool {
 
 ///|
 fn ic_array(rt : Runtime, items : Array[String]) -> Value {
-  let out = rt.new_array([])
+  let out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   for s in items {
     let x = rt.str(s)
     rt.array_push(out, x)
@@ -15967,7 +16022,7 @@ fn ic_resolved(rt : Runtime, c : IC) -> Value {
     let v = (if (((s == "true") || (s == "false")) && (k != "caseFirst")) {
       Value::bool((s == "true"))
     } else if ic_digits(s) {
-      Value::num(@js_num.from_text(@runtime.to_byte_array(s)))
+      Value::num(@js_num.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(s))))
     } else if (k == "pluralCategories") {
       ic_array(rt, @runtime.str_split(s, " "))
     } else {
@@ -15981,14 +16036,14 @@ fn ic_resolved(rt : Runtime, c : IC) -> Value {
 ///|
 fn ic_init(rt : Runtime, n : UInt, x : Value, o : Value, mode : UInt) -> IC raise {
   let tags = ic_locales(rt, x)
-  if ((!o.is_undefined() && !o.is_object()) && (o.is_null() || ((((n != 0U) && (n != 1U)) && (n != 3U)) && (n != 5U)))) {
+  if (!o.is_undefined() && !o.is_object() && (o.is_null() || ((n != 0U) && (n != 1U) && (n != 3U) && (n != 5U)))) {
     raise rt.type_error("Invalid options object")
   }
   let _ = ic_choose(rt, o, "localeMatcher", "lookup", "best fit")
   let mut tag : String = if rt.host.tools.language.is_empty() {
     "en-US"
   } else {
-    @runtime.blood_clone(rt.host.tools.language)
+    rt.host.tools.language
   }
   if (ic_id(tag) == 9999UL) {
     tag = "en-US"
@@ -16099,7 +16154,7 @@ fn ic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     return ic_format_number(rt, c, value, c_UNDEFINED, 3U)
   }
   if (op == 0U) {
-    if (((rt.new_target.is_undefined() && (n != 0U)) && (n != 1U)) && (n != 5U)) {
+    if (rt.new_target.is_undefined() && (n != 0U) && (n != 1U) && (n != 5U)) {
       raise rt.type_error("Constructor requires new")
     }
     let chain = ((n <= 1U) && rt.new_target.is_undefined())
@@ -16110,7 +16165,7 @@ fn ic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     let c = ic_init(rt, n, x, y, 0U)
     let snapshot = rt.str(ic_pack(c))
     let m = (rt.hidden(rt.callee(a), 0U).ix() & 4095U)
-    let obj = rt.new_state_object(proto, (STATE_INTL + n), [snapshot, Value::raw(@runtime.to_u64(m)), c_UNDEFINED])
+    let obj = rt.new_state_object__bmoon_view(proto, (STATE_INTL + n), [snapshot, Value::raw(@runtime.to_u64(m)), c_UNDEFINED].mut_view())
     if (chain && ic_inherits(rt, this, proto)) {
       let key = Key::{ bits: rt.proto(112U).bits }
       if !(rt.define_own(this.ix(), key, Desc::data(obj, 0U))) {
@@ -16126,7 +16181,7 @@ fn ic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
   if (op == 7U) {
     this = rt.hidden(rt.callee(a), 2U)
   }
-  if ((((n <= 1U) && ((op == 2U) || (op == 3U))) && !rt.is_state(this, (STATE_INTL + n))) && ic_inherits(rt, this, rt.proto((100U + n)))) {
+  if ((n <= 1U) && ((op == 2U) || (op == 3U)) && !rt.is_state(this, (STATE_INTL + n)) && ic_inherits(rt, this, rt.proto((100U + n)))) {
     this = rt.get(this, Key::{ bits: rt.proto(112U).bits })
   }
   if !rt.is_state(this, (STATE_INTL + n)) {
@@ -16139,11 +16194,11 @@ fn ic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     let mut bound = rt.hidden(this, 3U)
     if bound.is_undefined() {
       let m = rt.hidden(this, 2U).ix()
-      bound = rt.new_native_with(m, (id + 4U), "", if (n == 5U) {
+      bound = rt.new_native_with__bmoon_view(m, (id + 4U), "", if (n == 5U) {
         2U
       } else {
         1U
-      }, [this])
+      }, [this].mut_view())
       rt.set_hidden(this, 3U, bound)
     }
     return (bound)._bmoon_copy()
@@ -16195,7 +16250,7 @@ fn ic_finish(rt : Runtime, parts : Array[ICPart], as_parts : Bool) -> Value {
     }
     return rt.str(text)
   }
-  let out = rt.new_array([])
+  let out = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   for p in parts {
     let obj = rt.new_object()
     ic_set(rt, obj, "type", p.kind)
@@ -16253,7 +16308,7 @@ fn ic_list(rt : Runtime, c : IC, x : Value, as_parts : Bool) -> Value raise {
   }
   let g = ic_glue(c, ic(c, "type"), ic(c, "style"))
   let parts = (if as_parts {
-    rt.new_array([])
+    rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   } else {
     (c_UNDEFINED)._bmoon_copy()
   })._bmoon_copy()
@@ -16393,7 +16448,7 @@ fn ic_collator(rt : Runtime, o : Value, c : IC, tag : String) -> Unit raise {
 
 ///|
 fn ic_char(ch : UInt) -> String {
-  let a : Array[Byte] = []
+  let a : Array[Byte] = ([] : Array[Byte])
   let _ = @runtime.bytes_push_scalar(a, ch)
   try {
     @runtime.text_from_utf8_slice(a)
@@ -16464,7 +16519,7 @@ fn ic_weights(c : IC, input : String) -> ICWeights {
     if ((cp >= 48U) && (cp <= 57U)) {
       if numeric {
         skip = at
-        while (((skip < @runtime.len(s)) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) >= (48 : Byte))) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) <= (57 : Byte))) {
+        while ((skip < @runtime.len(s)) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) >= (48 : Byte)) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) <= (57 : Byte))) {
           skip += 1UL
         }
         let mut start = pos
@@ -16517,12 +16572,12 @@ fn ic_weights(c : IC, input : String) -> ICWeights {
       accent = 64U
     }
     if (at < @runtime.len(s)) {
-      let next = ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_s_0[(at).to_int()] }) | (32 : Byte))
-      if ((((c.id == 9UL) || (c.id == 10UL)) && (lower == "a")) && (next == (97 : Byte))) {
+      let next = (@runtime.to_u8(@runtime.to_i32((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_s_0[(at).to_int()] })) | @runtime.to_i32(32)))
+      if (((c.id == 9UL) || (c.id == 10UL)) && (lower == "a") && (next == (97 : Byte))) {
         lower = "å"
         skip = (at + 1UL)
       }
-      if (((c.id == 13UL) && (lower == "c")) && (next == (104 : Byte))) {
+      if ((c.id == 13UL) && (lower == "c") && (next == (104 : Byte))) {
         lower = "h"
         skip = (at + 1UL)
         accent = 80U
@@ -18392,7 +18447,7 @@ fn ic_date_options(rt : Runtime, o : Value, c : IC, tag : String, mode : UInt) -
     defaults = false
   }
   for i in 0UL..<10UL {
-    if (((i != 1UL) && !((((mode == 2U) && (i >= 5UL)) || ((mode == 3U) && (i < 5UL))))) && fields.data.contains(c_IC_FIELDS[(i).to_int()])) {
+    if ((i != 1UL) && !((((mode == 2U) && (i >= 5UL)) || ((mode == 3U) && (i < 5UL)))) && fields.data.contains(c_IC_FIELDS[(i).to_int()])) {
       defaults = false
     }
   }
@@ -18458,10 +18513,10 @@ fn ic_date_pattern(c : IC, fields : IC, hc : String, ds : String, ts : String, d
     if (mask > 0UL) {
       date = @runtime.str_split(ic_calendar_patterns(c.id), "|")[(mask).to_int()]
       let m : UInt64 = match month {
-        "long" => 2
-        "short" => 1
-        "narrow" => 3
-        _ => 0
+        "long" => 2UL
+        "short" => 1UL
+        "narrow" => 3UL
+        _ => 0UL
       }
       if (data[((105UL + m)).to_int()] != "") {
         glue = data[((105UL + m)).to_int()]
@@ -18772,14 +18827,14 @@ fn ic_date_range(c : IC, a : Array[ICPart], b : Array[ICPart]) -> Array[ICPart] 
         mut_start += 1UL
       }
     }
-    if ((ic_in("day weekday", diff) && named) && !has_time) {
+    if (ic_in("day weekday", diff) && named && !has_time) {
       if ((diff == "day") && (c.id == 2UL)) {
         sep = "–"
       }
     } else if (!has_time || !ic_in("hour minute second fractionalSecond dayPeriod", diff)) {
       mut_start = 0UL
     }
-    if (!has_time || ((!spec.contains("%s") && !spec.contains("%S")) && ((mut_start > 0UL) || ic_in("hour minute", diff)))) {
+    if (!has_time || (!spec.contains("%s") && !spec.contains("%S") && ((mut_start > 0UL) || ic_in("hour minute", diff)))) {
       while ((shared + mut_start) < @runtime.len(a)) {
         let i = ((@runtime.len(a) - shared) - 1UL)
         if ((a[(i).to_int()].text != b[(i).to_int()].text) || !ic_in("literal year month dayPeriod timeZoneName", a[(i).to_int()].kind)) {
@@ -18878,7 +18933,7 @@ fn ic_temporal_pattern(rt : Runtime, c : IC, k : UInt) -> IC raise {
   let defaults = c.data.contains("_defaults")
   for i in 0UL..<@runtime.len(c_IC_FIELDS) {
     let allowed = match i {
-      0 => ((date && (k != 4U)) && (k != 5U))
+      0 => (date && (k != 4U) && (k != 5U))
       1 | 2 => (date && (k != 5U))
       3 => date
       4 => (date && (k != 4U))
@@ -18895,7 +18950,7 @@ fn ic_temporal_pattern(rt : Runtime, c : IC, k : UInt) -> IC raise {
     }
     ic_put(fields, name, width)
   }
-  if (((@runtime.len(fields.data) == 0UL) && (ds == "")) && (ts == "")) {
+  if ((@runtime.len(fields.data) == 0UL) && (ds == "") && (ts == "")) {
     raise rt.type_error("No date/time fields match the Temporal value")
   }
   ic_date_pattern(result, fields, ic(c, "_hc"), ds, ts, data)
@@ -18958,7 +19013,7 @@ fn ic_render_date(rt : Runtime, c : IC, left : Int64, right : Int64, op : UInt) 
     let interval = c.clone()
     let mut spec = ic(c, "_pattern")
     let time = (spec.contains("%h") || spec.contains("%H"))
-    if (((((different && time) && !spec.contains("%y")) && !spec.contains("%Y")) && !spec.contains("%d")) && !spec.contains("%D")) {
+    if (different && time && !spec.contains("%y") && !spec.contains("%Y") && !spec.contains("%d") && !spec.contains("%D")) {
       let data = @runtime.str_split(ic_skeletons(c.id), "|")
       spec = { let _sb = StringBuilder(); _sb.write_string(Show::to_string(data[29])); _sb.write_string(", "); _sb.write_string(Show::to_string(spec)); _sb.to_string() }
     }
@@ -18981,8 +19036,13 @@ fn ic_render_date(rt : Runtime, c : IC, left : Int64, right : Int64, op : UInt) 
     parts = ic_date_range(interval, parts, end)
   }
   if (((op != 4U) && !range) || (c.id == 0UL)) {
-    for p in parts {
-      p.text = p.text.replace_all(old=" ", new=" ").replace_all(old=" ", new=" ").replace_all(old=" ", new=" ")
+    {
+      let _bmoon_iter = parts
+      for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+        let p = _bmoon_iter[_bmoon_i]
+        p.text = p.text.replace_all(old=" ", new=" ").replace_all(old=" ", new=" ").replace_all(old=" ", new=" ")
+        _bmoon_iter[_bmoon_i] = p
+      }
     }
   }
   ic_finish(rt, parts, ((op == 4U) || (op == 6U)))
@@ -19137,7 +19197,7 @@ fn ic_number_options(rt : Runtime, o : Value, c : IC, plural : Bool, tag : Strin
   if (inc != 1L) {
     high = low
   }
-  if (((priority == "auto") && compact) && ((((a + b) + d) + e) == -4L)) {
+  if ((priority == "auto") && compact && ((((a + b) + d) + e) == -4L)) {
     priority = "morePrecision"
     a = 0L
     b = 0L
@@ -19224,7 +19284,7 @@ fn ic_number_options(rt : Runtime, o : Value, c : IC, plural : Bool, tag : Strin
 
 ///|
 fn ic_decimal(n : Double) -> ICDecimal {
-  let neg = ((n.reinterpret_as_uint64() >> 63) != 0UL)
+  let neg = ((n.reinterpret_as_uint64() >> @runtime.to_i32(63)) != 0UL)
   if n.is_nan() {
     return ICDecimal::{ special: "nan", digits: "0", point: 1, neg: false }
   }
@@ -19257,6 +19317,17 @@ fn ic_input(rt : Runtime, x : Value) -> ICDecimal raise {
     }
     let parts = @runtime.str_split(@runtime.slice_from(s, (pos).to_int()).replace_all(old="E", new="e"), "e")
     let d = parts[0].replace_all(old=".", new="")
+    let _bmoon_sb_d_5 : Array[Byte] = {
+        let mut _bmoon_asc = true
+        let _bmoon_sn = d.length()
+        for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+            if d.code_unit_at(_bmoon_u).to_int() > 0x7f {
+                _bmoon_asc = false
+                break
+            }
+        }
+        if _bmoon_asc { [] } else { @runtime.bytes_of_str(d) }
+    }
     let point = match @runtime.str_find(parts[0], ".") {
       Some(_v) => _v
       None => @runtime.len(parts[0])
@@ -19270,9 +19341,9 @@ fn ic_input(rt : Runtime, x : Value) -> ICDecimal raise {
     } else {
       0L
     }
-    if ((((((@runtime.len(parts) <= 2UL) && (exp >= -500L)) && (exp <= 500L)) && ic_digits(d)) && ((@runtime.len(d) + 1UL) >= @runtime.len(parts[0]))) && (v.is_bigint() || @runtime.f64_is_finite(@js_num.from_text(@runtime.to_byte_array(s))))) {
+    if ((@runtime.len(parts) <= 2UL) && (exp >= -500L) && (exp <= 500L) && ic_digits(d) && ((@runtime.len(d) + 1UL) >= @runtime.len(parts[0])) && (v.is_bigint() || @runtime.f64_is_finite(@js_num.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(s)))))) {
       let mut start : UInt64 = 0UL
-      while ((start < @runtime.len(d)) && (@runtime.str_byte(d, (start).to_int()) == (48 : Byte))) {
+      while ((start < @runtime.len(d)) && ((if _bmoon_sb_d_5.length() == 0 { d.code_unit_at((start).to_int()).to_byte() } else { _bmoon_sb_d_5[(start).to_int()] }) == (48 : Byte))) {
         start += 1UL
       }
       if (start == @runtime.len(d)) {
@@ -19311,7 +19382,7 @@ fn ic_round(c : IC, d : ICDecimal, shift : Int64) -> ICRounded {
   }
   let keep = (point + places)
   let inc = @runtime.num_max(1L, ic_num(c, "roundingIncrement"))
-  let buf : Array[Byte] = []
+  let buf : Array[Byte] = ([] : Array[Byte])
   let mut rem : Int64 = 0L
   for i in 0L..<keep {
     let digit : Byte = if (i < @runtime.to_i64(@runtime.len(d.digits))) {
@@ -19511,7 +19582,7 @@ fn ic_canon(input : String) -> String {
   let alias = ic_subtags(ic_alias(IC_LANG_ALIAS, p[0]))
   let mut tag = alias[0]
   let mut i : UInt64 = 1UL
-  if (((i < @runtime.len(p)) && (@runtime.len(p[(i).to_int()]) == 4UL)) && ic_letters(p[(i).to_int()])) {
+  if ((i < @runtime.len(p)) && (@runtime.len(p[(i).to_int()]) == 4UL) && ic_letters(p[(i).to_int()])) {
     alias[1] = if (p[(i).to_int()] == "qaai") {
       "Zinh"
     } else {
@@ -19849,13 +19920,13 @@ fn ic_alias(list : String, k : String) -> String {
 
 ///|
 fn ic_locale_install(rt : Runtime, p : Value, m : UInt) -> Unit {
-  rt.install(p, m, [Def::{ name: "toString", id: 910U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "maximize", id: 911U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "minimize", id: 912U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "toString", id: 910U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "maximize", id: 911U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "minimize", id: 912U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   for i in 0UL..<@runtime.len(c_IC_KEYS) {
-    rt.install(p, m, [Def::{ name: c_IC_KEYS[(i).to_int()], id: (920U + @runtime.to_u32(i)), kind: Getter, len: 0, safe: false, flags: 5 }])
+    rt.install__bmoon_view(p, m, [Def::{ name: c_IC_KEYS[(i).to_int()], id: (920U + @runtime.to_u32(i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
   }
   for i in 0UL..<@runtime.len(c_IC_INFO) {
     let k = c_IC_INFO[(i).to_int()]
-    rt.install(p, m, [Def::{ name: k, id: (940U + @runtime.to_u32(i)), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: { let _sb = StringBuilder(); _sb.write_string("get"); _sb.write_string(Show::to_string(@runtime.unorm_upper(@runtime.slice(k, (0).to_int(), (1).to_int())))); _sb.write_string(Show::to_string(@runtime.slice_from(k, (1).to_int()))); _sb.to_string() }, id: (940U + @runtime.to_u32(i)), len: 0, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(p, m, [Def::{ name: k, id: (940U + @runtime.to_u32(i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: { let _sb = StringBuilder(); _sb.write_string("get"); _sb.write_string(Show::to_string(@runtime.unorm_upper(@runtime.slice(k, (0).to_int(), (1).to_int())))); _sb.write_string(Show::to_string(@runtime.slice_from(k, (1).to_int()))); _sb.to_string() }, id: (940U + @runtime.to_u32(i)), len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   }
 }
 
@@ -19865,7 +19936,7 @@ fn ic_subtags(base_name : String) -> Array[String] {
   let mut i : UInt64 = 1UL
   let mut script = ""
   let mut country = ""
-  if (((i < @runtime.len(a)) && (@runtime.len(a[(i).to_int()]) == 4UL)) && ic_letters(a[(i).to_int()])) {
+  if ((i < @runtime.len(a)) && (@runtime.len(a[(i).to_int()]) == 4UL) && ic_letters(a[(i).to_int()])) {
     script = a[(i).to_int()]
     i += 1UL
   }
@@ -19901,7 +19972,7 @@ fn ic_make_locale(rt : Runtime, proto : Value, x : Value, o : Value) -> Value ra
     if !v.is_undefined() {
       let s = rt.to_text(v)
       let valid = match i {
-        0 => (((ic_letters(s) && (@runtime.len(s) >= 2UL)) && (@runtime.len(s) != 4UL)) && (@runtime.len(s) <= 8UL))
+        0 => (ic_letters(s) && (@runtime.len(s) >= 2UL) && (@runtime.len(s) != 4UL) && (@runtime.len(s) <= 8UL))
         1 => (ic_letters(s) && (@runtime.len(s) == 4UL))
         _ => ic_region(s)
       }
@@ -19918,7 +19989,7 @@ fn ic_make_locale(rt : Runtime, proto : Value, x : Value, o : Value) -> Value ra
       raise rt.range_error("Invalid variants")
     }
     for v in @runtime.str_split(s, "-") {
-      if ((@runtime.len(v) < 5UL) && !((((@runtime.len(v) == 4UL) && (@runtime.str_byte(v, (0).to_int()) >= (48 : Byte))) && (@runtime.str_byte(v, (0).to_int()) <= (57 : Byte))))) {
+      if ((@runtime.len(v) < 5UL) && !(((@runtime.len(v) == 4UL) && (@runtime.str_byte(v, (0).to_int()) >= (48 : Byte)) && (@runtime.str_byte(v, (0).to_int()) <= (57 : Byte))))) {
         raise rt.range_error("Invalid variant")
       }
     }
@@ -19974,7 +20045,7 @@ fn ic_make_locale(rt : Runtime, proto : Value, x : Value, o : Value) -> Value ra
     raise rt.range_error("Invalid Locale")
   }
   let text = rt.str(tag)
-  rt.new_state_object(proto, (STATE_INTL + 9U), [text])
+  rt.new_state_object__bmoon_view(proto, (STATE_INTL + 9U), [text].mut_view())
 }
 
 ///|
@@ -19997,7 +20068,7 @@ fn ic_locale_call(rt : Runtime, this : Value, op : UInt) -> Value {
     if (key == 9UL) {
       return Value::bool((s == "true"))
     }
-    if (((s == "true") && (key >= 4UL)) && (key <= 10UL)) {
+    if ((s == "true") && (key >= 4UL) && (key <= 10UL)) {
       return (c_EMPTY_STRING)._bmoon_copy()
     }
     if (s == "") {
@@ -20016,7 +20087,7 @@ fn ic_locale_call(rt : Runtime, this : Value, op : UInt) -> Value {
       parts = ic_shrink(parts)
     }
     let text = rt.str(ic_write_tag(parts, @runtime.slice_from(tag, (@runtime.len(name)).to_int())))
-    return rt.new_state_object(rt.proto(109U), (STATE_INTL + 9U), [text])
+    return rt.new_state_object__bmoon_view(rt.proto(109U), (STATE_INTL + 9U), [text].mut_view())
   }
   if ((op == 42U) && (ic_ext(tag, "hc") == "")) {
     return ic_array(rt, @runtime.str_split(ic_hour_cycles(tag, parts), ","))
@@ -20043,7 +20114,7 @@ fn ic_locale_call(rt : Runtime, this : Value, op : UInt) -> Value {
     if ((@runtime.len(info) >= 5UL) && (info[4] != "")) {
       return ic_array(rt, @runtime.str_split(info[4], ","))
     }
-    return rt.new_array([])
+    return rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   }
   if (op == 45U) {
     let result = rt.new_object()
@@ -20074,7 +20145,7 @@ fn ic_locale_call(rt : Runtime, this : Value, op : UInt) -> Value {
       }
     }
     ic_prop(rt, result, "firstDay", Value::uint(first))
-    let weekend = rt.new_array([])
+    let weekend = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     for day in @runtime.str_split(data[6], ",") {
       rt.array_push(weekend, Value::uint(try {
         @runtime.num_parse_u64_bytes(day)
@@ -20092,10 +20163,10 @@ fn ic_locale_call(rt : Runtime, this : Value, op : UInt) -> Value {
     _ => "nu"
   })
   let index : UInt64 = match op {
-    40 => 8
-    41 => 7
-    42 => 3
-    _ => 4
+    40 => 8UL
+    41 => 7UL
+    42 => 3UL
+    _ => 4UL
   }
   let list = if (ext == "") {
     data[(index).to_int()]
@@ -20162,7 +20233,7 @@ fn ic_shrink(max : Array[String]) -> Array[String] {
 ///|
 fn ic_transformed(p : Array[String], start : UInt64, end : UInt64) -> String {
   let mut j = start
-  while ((j < end) && !((((@runtime.len(p[(j).to_int()]) == 2UL) && ic_letters(@runtime.slice(p[(j).to_int()], (0).to_int(), (1).to_int()))) && ic_digits(@runtime.slice_from(p[(j).to_int()], (1).to_int()))))) {
+  while ((j < end) && !(((@runtime.len(p[(j).to_int()]) == 2UL) && ic_letters(@runtime.slice(p[(j).to_int()], (0).to_int(), (1).to_int())) && ic_digits(@runtime.slice_from(p[(j).to_int()], (1).to_int()))))) {
     j += 1UL
   }
   let mut lang = ""
@@ -20321,7 +20392,7 @@ fn ic_show_name(rt : Runtime, c : IC, x : Value) -> Value raise {
   }
   let names = @runtime.str_split(ic_display(c.id), "|")
   let i = ic_index(IC_DISPLAY, { let _sb = StringBuilder(); _sb.write_string(Show::to_string(kind)); _sb.write_string(":"); _sb.write_string(Show::to_string(code)); _sb.to_string() })
-  if (((kind == "language") && code.contains("-")) && ((i >= @runtime.len(names)) || (ic(c, "languageDisplay") == "standard"))) {
+  if ((kind == "language") && code.contains("-") && ((i >= @runtime.len(names)) || (ic(c, "languageDisplay") == "standard"))) {
     let pieces = @runtime.str_split(code, "-")
     let a = ic_index(IC_DISPLAY, { let _sb = StringBuilder(); _sb.write_string("language:"); _sb.write_string(Show::to_string(pieces[0])); _sb.to_string() })
     let b = ic_index(IC_DISPLAY, { let _sb = StringBuilder(); _sb.write_string("region:"); _sb.write_string(Show::to_string(pieces[1])); _sb.to_string() })
@@ -20393,7 +20464,7 @@ fn ic_relative_time(rt : Runtime, c : IC, x : Value, y : Value, parts : Bool) ->
   let row = @runtime.str_split(ic_relative(c.id), "|")
   let base_ix = (((ic_index("long short narrow", ic(c, "style")) * 8UL) + ix) * 7UL)
   let out : Array[ICPart] = []
-  if (((ic(c, "numeric") == "auto") && (n.abs() <= 2.0)) && (n == n.trunc())) {
+  if ((ic(c, "numeric") == "auto") && (n.abs() <= 2.0) && (n == n.trunc())) {
     let auto = row[(((base_ix + 2UL) + @runtime.to_u64((n + 2.0)))).to_int()]
     if (auto != "") {
       ic_add(out, "literal", auto)
@@ -20404,7 +20475,7 @@ fn ic_relative_time(rt : Runtime, c : IC, x : Value, y : Value, parts : Bool) ->
   let decimal = ic_decimal(n.abs())
   let r = ic_round(num, decimal, 0L)
   let cat = ic_category(c, r)
-  let idx = (base_ix + (n.reinterpret_as_uint64() >> 63))
+  let idx = (base_ix + (n.reinterpret_as_uint64() >> @runtime.to_i32(63)))
   let spec = ic_variant(row[(idx).to_int()], cat)
   let i = match @runtime.str_find(spec, "#") {
     Some(_v) => _v
@@ -20413,8 +20484,13 @@ fn ic_relative_time(rt : Runtime, c : IC, x : Value, y : Value, parts : Bool) ->
   ic_add(out, "literal", @runtime.slice(spec, (0).to_int(), (i).to_int()))
   if (i < @runtime.len(spec)) {
     let number = ic_render_number(num, decimal)
-    for p in number {
-      p.unit = unit
+    {
+      let _bmoon_iter = number
+      for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+        let p = _bmoon_iter[_bmoon_i]
+        p.unit = unit
+        _bmoon_iter[_bmoon_i] = p
+      }
     }
     @runtime.array_append_move(out, number)
     ic_add(out, "literal", @runtime.slice_from(spec, ((i + 1UL)).to_int()))
@@ -20438,7 +20514,7 @@ fn ic_duration_options(rt : Runtime, o : Value, c : IC) -> Unit raise {
       "short long narrow numeric"
     }
     let mut w = ic_choose(rt, o, name, allowed, "")
-    let def = if ((((digital && (i >= 4UL)) && (i <= 6UL)) || ((w != "") && !(((i > 6UL) && (w == "numeric"))))) || (numeric && (i <= 6UL))) {
+    let def = if (((digital && (i >= 4UL) && (i <= 6UL)) || ((w != "") && !(((i > 6UL) && (w == "numeric"))))) || (numeric && (i <= 6UL))) {
       "always"
     } else {
       "auto"
@@ -20453,7 +20529,7 @@ fn ic_duration_options(rt : Runtime, o : Value, c : IC) -> Unit raise {
       }
     }
     let display = ic_choose(rt, o, { let _sb = StringBuilder(); _sb.write_string(Show::to_string(name)); _sb.write_string("Display"); _sb.to_string() }, "auto always", def)
-    if ((numeric && !ic_in("numeric 2-digit", w)) || (((i > 6UL) && (w == "numeric")) && (display == "always"))) {
+    if ((numeric && !ic_in("numeric 2-digit", w)) || ((i > 6UL) && (w == "numeric") && (display == "always"))) {
       raise rt.range_error("Invalid duration options")
     }
     if (numeric && (i <= 6UL)) {
@@ -20518,7 +20594,7 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
       raise rt.range_error("Duration out of range")
     }
   }
-  let total = ic_duration_sum(Array::from_fixed_array(values), 3UL)
+  let total = ic_duration_sum((values).mut_view(), 3UL)
   if ((@runtime.len(total) > 25UL) || ((@runtime.len(total) == 25UL) && (@runtime.str_ge(total, "9007199254740992000000000")))) {
     raise rt.range_error("Duration out of range")
   }
@@ -20531,9 +20607,9 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
     let num = ic_plain(c, 0L)
     let mut decimal = ic_decimal(values[(i).to_int()])
     let numeric = ic_in("numeric 2-digit", width)
-    let merge = (((i >= 6UL) && (i < 9UL)) && (ic(c, c_IC_DURATION[((i + 1UL)).to_int()]) == "numeric"))
+    let merge = ((i >= 6UL) && (i < 9UL) && (ic(c, c_IC_DURATION[((i + 1UL)).to_int()]) == "numeric"))
     if merge {
-      let d = ic_duration_sum(Array::from_fixed_array(values), i)
+      let d = ic_duration_sum((values).mut_view(), i)
       let point = (@runtime.to_i64(@runtime.len(d)) - (3L * (9L - @runtime.to_i64(i))))
       decimal = ICDecimal::{ digits: d, point, neg: false, special: "" }
       let digits = ic(c, "fractionalDigits")
@@ -20545,8 +20621,8 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
       })
       ic_put(num, "roundingMode", "trunc")
     }
-    let need_minute = (((i == 5UL) && clock) && (((((values[6] + values[7]) + values[8]) + values[9]) != 0.0) || (ic(c, "secondsDisplay") == "always")))
-    if (((decimal.digits == "0") && (ic(c, { let _sb = StringBuilder(); _sb.write_string(Show::to_string(name)); _sb.write_string("Display"); _sb.to_string() }) == "auto")) && !need_minute) {
+    let need_minute = ((i == 5UL) && clock && (((((values[6] + values[7]) + values[8]) + values[9]) != 0.0) || (ic(c, "secondsDisplay") == "always")))
+    if ((decimal.digits == "0") && (ic(c, { let _sb = StringBuilder(); _sb.write_string(Show::to_string(name)); _sb.write_string("Display"); _sb.to_string() }) == "auto") && !need_minute) {
       if merge {
         break
       }
@@ -20565,10 +20641,15 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
     decimal.neg = neg
     neg = false
     let rendered = ic_render_number(num, decimal)
-    for p in rendered {
-      p.unit = unit
+    {
+      let _bmoon_iter = rendered
+      for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+        let p = _bmoon_iter[_bmoon_i]
+        p.unit = unit
+        _bmoon_iter[_bmoon_i] = p
+      }
     }
-    if ((numeric && clock) && (@runtime.len(groups) > 0UL)) {
+    if (numeric && clock && (@runtime.len(groups) > 0UL)) {
       let last = (@runtime.len(groups) - 1UL)
       ic_add(groups[(last).to_int()], "literal", if ((c.id == 11UL) || (c.id == 9UL)) {
         "."
@@ -20604,13 +20685,13 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
 }
 
 ///|
-fn ic_duration_sum(v : Array[Double], start : UInt64) -> String {
+fn ic_duration_sum(v : MutArrayView[Double], start : UInt64) -> String {
   let mut value = @js_big.from_u64(0UL)
   for i in start..<10UL {
     let radix : UInt64 = match i {
-      4 => 24
-      5 | 6 => 60
-      _ => 1000
+      4 => 24UL
+      5 | 6 => 60UL
+      _ => 1000UL
     }
     let addend = match @js_big.from_f64(v[(i).to_int()]) {
       Some(_v) => _v
@@ -20627,15 +20708,12 @@ fn ic_local_digits(s : String, nu : String) -> String {
     return s
   }
   let zero = try {
-    @runtime.num_parse_u64_bytes(match @runtime.str_split(IC_ZERO, " ").get(@runtime.to_i32(ic_index(IC_NUMBERINGSYSTEM, nu))) {
-      Some(_v) => _v
-      None => "48"
-    })
+    @runtime.num_parse_u64_bytes({ let __bmoon_g_recv = @runtime.str_split(IC_ZERO, " "); let __bmoon_g_idx = @runtime.to_i32(ic_index(IC_NUMBERINGSYSTEM, nu)); if __bmoon_g_idx >= 0 && __bmoon_g_idx < @runtime.len(__bmoon_g_recv).to_int() { __bmoon_g_recv[__bmoon_g_idx] } else { "48" } })
   } catch {
     _ => 48
   }
   let han : FixedArray[UInt] = [0x3007, 0x4e00, 0x4e8c, 0x4e09, 0x56db, 0x4e94, 0x516d, 0x4e03, 0x516b, 0x4e5d]
-  let out : Array[Byte] = []
+  let out : Array[Byte] = ([] : Array[Byte])
   for c in @runtime.str_chars(s) {
     if ((c >= 48U) && (c <= 57U)) {
       let d = (c - 48U)
@@ -20683,7 +20761,7 @@ fn ic_magnitude(c : IC, power : Int64) -> (Int64, String) {
     }
     if (spec != "") {
       let mut i : UInt64 = 0UL
-      while (((i < @runtime.len(spec)) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) >= (48 : Byte))) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) <= (57 : Byte))) {
+      while ((i < @runtime.len(spec)) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) >= (48 : Byte)) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) <= (57 : Byte))) {
         i += 1UL
       }
       return (try {
@@ -20801,10 +20879,7 @@ fn ic_unit_pattern(c : IC, unit : String, width : String, cat : String) -> Strin
   }
   let items = @runtime.str_split(ic_unitdata(c.id), "|")
   let col = ic_index("short long narrow", width)
-  let mut pattern = match items.get(@runtime.to_i32(((ix * 3UL) + col))) {
-    Some(_v) => _v
-    None => ""
-  }
+  let mut pattern = { let __bmoon_g_recv = items; let __bmoon_g_idx = @runtime.to_i32(((ix * 3UL) + col)); if __bmoon_g_idx >= 0 && __bmoon_g_idx < @runtime.len(__bmoon_g_recv).to_int() { __bmoon_g_recv[__bmoon_g_idx] } else { "" } }
   if (pattern == "") {
     pattern = items[((ix * 3UL)).to_int()]
   }
@@ -20818,7 +20893,7 @@ fn ic_affix(inner : Array[ICPart], spec : String, symbol : String, plus : Bool, 
   let mut start : UInt64 = 0UL
   for i in 0UL..<@runtime.len(spec) {
     let ch = @runtime.str_byte(spec, (i).to_int())
-    if ((((ch != (35 : Byte)) && (ch != (64 : Byte))) && (ch != (37 : Byte))) && (ch != (45 : Byte))) {
+    if ((ch != (35 : Byte)) && (ch != (64 : Byte)) && (ch != (37 : Byte)) && (ch != (45 : Byte))) {
       continue
     }
     ic_add(out, "literal", @runtime.slice(spec, (start).to_int(), (i).to_int()))
@@ -20849,7 +20924,7 @@ fn ic_render_number(c : IC, d : ICDecimal) -> Array[ICPart] {
   }
   let mut mag = ic_magnitude(c, (d.point - 1L))
   let mut r = ic_round(c, d, mag.0)
-  if (((@runtime.to_i64(@runtime.len(r.whole)) > (d.point - mag.0)) && (ic_num(c, "minimumIntegerDigits") <= 1L)) && !r.zero) {
+  if ((@runtime.to_i64(@runtime.len(r.whole)) > (d.point - mag.0)) && (ic_num(c, "minimumIntegerDigits") <= 1L) && !r.zero) {
     mag = ic_magnitude(c, d.point)
     r = ic_round(c, d, mag.0)
   }
@@ -20877,7 +20952,7 @@ fn ic_render_number(c : IC, d : ICDecimal) -> Array[ICPart] {
   }
   let sign = ic(c, "signDisplay")
   let zero = (r.zero && (d.special != "infinity"))
-  let minus = ((d.neg && (sign != "never")) && (!zero || ((sign != "exceptZero") && (sign != "negative"))))
+  let minus = (d.neg && (sign != "never") && (!zero || ((sign != "exceptZero") && (sign != "negative"))))
   let plus = (!d.neg && ((sign == "always") || ((sign == "exceptZero") && !zero)))
   let mut idx : UInt64 = if (style == "percent") {
     1UL
@@ -20970,7 +21045,7 @@ fn ic_number_range(c : IC, a : Array[ICPart], b : Array[ICPart]) -> Array[ICPart
   let affix = ((style == "currency") || (style == "percent"))
   let left_sign = ((@runtime.len(a) > 0UL) && ic_in("plusSign minusSign", a[0].kind))
   let right_sign = ((@runtime.len(b) > 0UL) && ic_in("plusSign minusSign", b[0].kind))
-  let same_sign = ((left_sign && right_sign) && (a[0].kind == b[0].kind))
+  let same_sign = (left_sign && right_sign && (a[0].kind == b[0].kind))
   let share = ((!affix || same_sign) || (!left_sign && !right_sign))
   let mut prefix : UInt64 = 0UL
   if (affix && share) {
@@ -20981,24 +21056,24 @@ fn ic_number_range(c : IC, a : Array[ICPart], b : Array[ICPart]) -> Array[ICPart
       }
       prefix += 1UL
     }
-    if (((((prefix == 1UL) && !same_sign) && (a[0].kind == "currency")) && (@runtime.len(a[0].text) <= 3UL)) && (ic(c, "currencyDisplay") != "code")) {
+    if ((prefix == 1UL) && !same_sign && (a[0].kind == "currency") && (@runtime.len(a[0].text) <= 3UL) && (ic(c, "currencyDisplay") != "code")) {
       prefix = 0UL
     }
   }
   let mut shared : UInt64 = 0UL
-  while ((share && ((shared + prefix) < @runtime.len(a))) && ((shared + prefix) < @runtime.len(b))) {
+  while (share && ((shared + prefix) < @runtime.len(a)) && ((shared + prefix) < @runtime.len(b))) {
     let x = (a[(((@runtime.len(a) - 1UL) - shared)).to_int()])._bmoon_copy()
     let y = (b[(((@runtime.len(b) - 1UL) - shared)).to_int()])._bmoon_copy()
     if (((x.kind != y.kind) || (x.text != y.text)) || !ic_in("literal currency unit percentSign", x.kind)) {
       break
     }
-    if (((x.kind == "percentSign") && !same_sign) && ((@runtime.len(a) < 2UL) || (a[((@runtime.len(a) - 2UL)).to_int()].kind != "literal"))) {
+    if ((x.kind == "percentSign") && !same_sign && ((@runtime.len(a) < 2UL) || (a[((@runtime.len(a) - 2UL)).to_int()].kind != "literal"))) {
       break
     }
     shared += 1UL
   }
   let mut sep = p[15]
-  let spaced = (((((notation == "scientific") || (notation == "engineering")) || ((@runtime.len(a) > 0UL) && (a[((@runtime.len(a) - 1UL)).to_int()].kind == "compact"))) || ((prefix == 0UL) && (left_sign || ((@runtime.len(a) > 0UL) && (a[0].kind == "currency"))))) || ((affix && (shared == 0UL)) && (prefix == 0UL)))
+  let spaced = (((((notation == "scientific") || (notation == "engineering")) || ((@runtime.len(a) > 0UL) && (a[((@runtime.len(a) - 1UL)).to_int()].kind == "compact"))) || ((prefix == 0UL) && (left_sign || ((@runtime.len(a) > 0UL) && (a[0].kind == "currency"))))) || (affix && (shared == 0UL) && (prefix == 0UL)))
   if (spaced && !sep.starts_with(" ")) {
     sep = { let _sb = StringBuilder(); _sb.write_string(" "); _sb.write_string(Show::to_string(sep)); _sb.write_string(" "); _sb.to_string() }
   }
@@ -21156,7 +21231,7 @@ fn ic_plural(rt : Runtime, c : IC, x : Value, y : Value, range : Bool) -> Value 
     return rt.str(cat)
   }
   let left = ic_round(c, a, 0L)
-  if (((left.whole == r.whole) && (left.fraction == r.fraction)) && (a.neg == b.neg)) {
+  if ((left.whole == r.whole) && (left.fraction == r.fraction) && (a.neg == b.neg)) {
     return rt.str(cat)
   }
   let pair = { let _sb = StringBuilder(); _sb.write_string(Show::to_string(ic_category(c, left))); _sb.write_string("-"); _sb.write_string(Show::to_string(cat)); _sb.to_string() }
@@ -21171,14 +21246,14 @@ fn ic_plural(rt : Runtime, c : IC, x : Value, y : Value, range : Bool) -> Value 
 
 ///|
 fn ic_segments_install(rt : Runtime, p : Value, m : UInt) -> Unit {
-  rt.install(p, m, [Def::{ name: "segment", id: 603U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "segment", id: 603U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   let segments = rt.new_object()
   rt.set_intrinsic(110U, segments)
-  rt.install(segments, m, [Def::{ name: "containing", id: 610U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@iterator", id: 611U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(segments, m, [Def::{ name: "containing", id: 610U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@iterator", id: 611U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let iter = rt.new_object_with(rt.proto(P_ITERATOR), CLASS_OBJECT, 0U)
   rt.set_intrinsic(111U, iter)
   rt.set_tag(iter, "Segmenter String Iterator")
-  rt.install(iter, m, [Def::{ name: "next", id: 612U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(iter, m, [Def::{ name: "next", id: 612U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -21194,7 +21269,7 @@ fn ic_segment(rt : Runtime, c : IC, x : Value) -> Value raise {
     "sentence" => @runtime.fonts_sentence_breaks(text)
     _ => @runtime.fonts_grapheme_breaks(text)
   }
-  let index = rt.new_array([])
+  let index = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   let mut offset : UInt64 = 0UL
   for i in 1UL..<@runtime.len(boundaries) {
     let part : String = @runtime.slice(text, (boundaries[((i - 1UL)).to_int()]).to_int(), (boundaries[(i).to_int()]).to_int())
@@ -21215,7 +21290,7 @@ fn ic_segment(rt : Runtime, c : IC, x : Value) -> Value raise {
       0UL
     }))))
   }
-  rt.new_state_object(rt.proto(110U), (STATE_INTL + 10U), [input, index, Value::bool((gran == "word"))])
+  rt.new_state_object__bmoon_view(rt.proto(110U), (STATE_INTL + 10U), [input, index, Value::bool((gran == "word"))].mut_view())
 }
 
 ///|
@@ -21264,7 +21339,7 @@ fn ic_segments(rt : Runtime, op : UInt, this : Value, x : Value) -> Value raise 
     raise rt.type_error("Invalid Segments object")
   }
   if (op == 11U) {
-    return rt.new_state_object(rt.proto(111U), (STATE_INTL + 11U), [this, Value::raw(0UL)])
+    return rt.new_state_object__bmoon_view(rt.proto(111U), (STATE_INTL + 11U), [this, Value::raw(0UL)].mut_view())
   }
   let at = rt.to_integer(x)
   if ((at < 0.0) || (at >= @runtime.to_f64(rt.str_len(rt.hidden(this, 1U))))) {
@@ -21316,7 +21391,7 @@ fn ic_fixed_zone(s : String) -> Int64 {
     return 2000
   }
   let b = @runtime.slice_from(s, (1).to_int()).replace_all(old=":", new="")
-  if (((((@runtime.len(s) != 3UL) && (@runtime.len(s) != 5UL)) && !(((@runtime.len(s) == 6UL) && (@runtime.str_byte(s, (3).to_int()) == (58 : Byte))))) || ((@runtime.len(b) != 2UL) && (@runtime.len(b) != 4UL))) || !ic_digits(b)) {
+  if ((((@runtime.len(s) != 3UL) && (@runtime.len(s) != 5UL) && !(((@runtime.len(s) == 6UL) && (@runtime.str_byte(s, (3).to_int()) == (58 : Byte))))) || ((@runtime.len(b) != 2UL) && (@runtime.len(b) != 4UL))) || !ic_digits(b)) {
     return 2000
   }
   let h = try {
@@ -21388,11 +21463,11 @@ fn ic_zone_identifier(rt : Runtime, o : Value) -> String raise {
     } catch {
       _ => 99
     }
-    if (((n > 0L) && (n <= (if (@runtime.str_byte(name, (7).to_int()) == (43 : Byte)) {
+    if ((n > 0L) && (n <= (if (@runtime.str_byte(name, (7).to_int()) == (43 : Byte)) {
       12L
     } else {
       14L
-    }))) && (@runtime.slice_from(name, (8).to_int()) == { let _sb = StringBuilder(); _sb.write_string(Show::to_string(n)); _sb.to_string() })) {
+    })) && (@runtime.slice_from(name, (8).to_int()) == { let _sb = StringBuilder(); _sb.write_string(Show::to_string(n)); _sb.to_string() })) {
       return { let _sb = StringBuilder(); _sb.write_string("Etc/GMT"); _sb.write_string(Show::to_string(@runtime.slice_from(name, (7).to_int()))); _sb.to_string() }
     }
   }
@@ -21432,7 +21507,7 @@ pub fn zone_spellings(name : String) -> Array[String] {
 
 ///|
 pub fn zone_offset(name : String) -> Int64? {
-  if (((!name.starts_with("GMT") && !name.starts_with("UTC")) && !name.starts_with("+")) && !name.starts_with("-")) {
+  if (!name.starts_with("GMT") && !name.starts_with("UTC") && !name.starts_with("+") && !name.starts_with("-")) {
     return Option::None
   }
   let rest = if (name.starts_with("GMT") || name.starts_with("UTC")) {
@@ -21466,10 +21541,7 @@ fn ic_zone_id(name : String) -> Int64 {
   }
   let ix = ic_index(IC_TIMEZONE, name)
   (2000L + (try {
-    @runtime.num_parse_i64_bytes(match @runtime.str_split(IC_ZIDS, " ").get(@runtime.to_i32(ix)) {
-      Some(_v) => _v
-      None => "0"
-    })
+    @runtime.num_parse_i64_bytes({ let __bmoon_g_recv = @runtime.str_split(IC_ZIDS, " "); let __bmoon_g_idx = @runtime.to_i32(ix); if __bmoon_g_idx >= 0 && __bmoon_g_idx < @runtime.len(__bmoon_g_recv).to_int() { __bmoon_g_recv[__bmoon_g_idx] } else { "0" } })
   } catch {
     _ => 0
   }))
@@ -21540,7 +21612,7 @@ fn ic_zone_label(c : IC, zone_type : String, offset : Int64, data : Array[String
     return data[((66UL + k)).to_int()]
   }
   let city = ic_index(IC_CITIES, zone)
-  if (((city < 21UL) && (k != 2UL)) && (k != 3UL)) {
+  if ((city < 21UL) && (k != 2UL) && (k != 3UL)) {
     let labels = @runtime.str_split(ic_zlabels(c.id), "|")
     let idx = ((city * 8UL) + ((if (k >= 4UL) {
       (k - 2UL)
@@ -21576,7 +21648,7 @@ pub fn Runtime::iterate(rt : Runtime, v : Value) -> Iter raise {
   let object = (if (v.is_object() && (f == rt.proto(F_ARRAY_VALUES))) {
     array_iterator(rt, v, 3UL)
   } else {
-    rt.call(f, v, [])
+    rt.call__bmoon_view(f, v, (([] : Array[Value]).mut_view()))
   })._bmoon_copy()
   if !object.is_object() {
     raise rt.type_error("Iterator is not an object")
@@ -21586,7 +21658,7 @@ pub fn Runtime::iterate(rt : Runtime, v : Value) -> Iter raise {
 
 ///|
 fn array_iterator(rt : Runtime, o : Value, mode : UInt64) -> Value {
-  rt.new_state_object(rt.proto(P_ARRAY_ITERATOR), STATE_ARRAY_ITERATOR, [o, Value::int(0), Value::raw(mode)])
+  rt.new_state_object__bmoon_view(rt.proto(P_ARRAY_ITERATOR), STATE_ARRAY_ITERATOR, [o, Value::int(0), Value::raw(mode)].mut_view())
 }
 
 ///|
@@ -21641,7 +21713,7 @@ pub fn Runtime::step(rt : Runtime, it : Iter) -> Value? raise {
       }
     }
   }
-  let o = rt.call(it.next, it.object, [])
+  let o = rt.call__bmoon_view(it.next, it.object, (([] : Array[Value]).mut_view()))
   if !o.is_object() {
     raise rt.type_error("Iterator result is not an object")
   }
@@ -21658,7 +21730,7 @@ pub fn Runtime::close_iter(rt : Runtime, it : Iter) -> Unit raise {
   if f.is_undefined() {
     return
   }
-  let result = rt.call(f, it.object, [])
+  let result = rt.call__bmoon_view(f, it.object, (([] : Array[Value]).mut_view()))
   if !result.is_object() {
     raise rt.type_error("Iterator return must produce an object")
   }
@@ -21674,7 +21746,7 @@ fn append_rest(rt : Runtime, out : Value, it : Iter) -> Unit raise {
       let mut i = index.ix()
       let n = @runtime.num_min(rt.array_len(o.ix()), rt.list_cap(list))
       let count = @runtime.saturating_sub(n, i)
-      let reserve = ((((count >= 8U) && (count < 16_384U)) && (rt.elems(out.ix()) == 0U)) && (rt.array_len(out.ix()) == 0U))
+      let reserve = ((count >= 8U) && (count < 16_384U) && (rt.elems(out.ix()) == 0U) && (rt.array_len(out.ix()) == 0U))
       while (i < n) {
         rt.tick()
         let v = rt.list_get(list, i)
@@ -21705,7 +21777,9 @@ pub fn Runtime::iterate_to_vec(rt : Runtime, v : Value) -> Array[Value] raise {
   try {
     while (rt.step(it) is Option::Some(x)) {
       if (@runtime.len(items) >= @runtime.to_u64(rt.max_stack)) {
-        let _ = (try { Ok(rt.close_iter(it)) } catch { _e => Err(_e) })
+        let _ = (try { Ok(rt.close_iter(it)) } catch {
+          _e => Result::Err(_e)
+        })
         raise rt.range_error("Too many iterator results")
       }
       items.push(x)
@@ -21740,9 +21814,9 @@ pub fn Runtime::iter_result(rt : Runtime, v : Value, done : Bool) -> Value {
 fn install_iterators(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: iterator_dispatch })
   let iterator = rt.proto(P_ITERATOR)
-  rt.install(iterator, m, [Def::{ name: "@@iterator", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(iterator, m, [Def::{ name: "@@iterator", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let array = rt.proto(P_ARRAY)
-  rt.install(array, m, [Def::{ name: "keys", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(array, m, [Def::{ name: "keys", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let values = rt.new_native(m, 3U, "values", 0U)
   rt.set_intrinsic(F_ARRAY_VALUES, values)
   let key = rt.key("values")
@@ -21767,7 +21841,7 @@ fn install_iterators(rt : Runtime) -> Unit {
 fn char_end(rt : Runtime, c : Chars, i : UInt) -> UInt {
   let mut j = (i + 1U)
   let first = rt.unit(c, i)
-  if (((first >= 0xD800U) && (first < 0xDC00U)) && (j < c.len)) {
+  if ((first >= 0xD800U) && (first < 0xDC00U) && (j < c.len)) {
     let second = rt.unit(c, j)
     if ((second >= 0xDC00U) && (second < 0xE000U)) {
       j += 1U
@@ -21819,7 +21893,7 @@ fn iterator_call(rt : Runtime, id : UInt, this : Value) -> Value raise {
       raise rt.type_error("String iterator needs a receiver")
     }
     let s = rt.to_string(this)
-    return rt.new_state_object(rt.proto(P_STRING_ITERATOR), STATE_STRING_ITERATOR, [s, Value::int(0)])
+    return rt.new_state_object__bmoon_view(rt.proto(P_STRING_ITERATOR), STATE_STRING_ITERATOR, [s, Value::int(0)].mut_view())
   }
   (match iterator_next(rt, this, if (id == 4U) {
     STATE_ARRAY_ITERATOR
@@ -21876,7 +21950,7 @@ fn iterator_next(rt : Runtime, this : Value, kind : UInt) -> Value? raise {
     v = rt.get(o, k)
   }
   Option::Some(if (mode == 2UL) {
-    rt.new_array([index, v])
+    rt.new_array__bmoon_view([index, v].mut_view())
   } else {
     (v)._bmoon_copy()
   })
@@ -21884,8 +21958,13 @@ fn iterator_next(rt : Runtime, this : Value, kind : UInt) -> Value? raise {
 
 ///|
 pub fn json_message(b : Array[Byte]) -> String {
+  return json_message__bmoon_view(b.mut_view())
+}
+
+///|
+pub fn json_message__bmoon_view(b : MutArrayView[Byte]) -> String {
   let mut i : UInt64 = 0UL
-  let open : Array[Byte] = []
+  let open : Array[Byte] = ([] : Array[Byte])
   let mut want : Byte = JW_VALUE
   let mut steps : UInt64 = 0UL
   while (steps <= @runtime.len(b)) {
@@ -21928,17 +22007,17 @@ pub fn json_message(b : Array[Byte]) -> String {
         continue
       }
       if (c == (34 : Byte)) {
-        if (json_string_end(@runtime.to_byte_array(b), i) is JsonPiece::Bad(at, why)) {
-          return json_place(@runtime.to_byte_array(b), at, why)
-        } else if (json_string_end(@runtime.to_byte_array(b), i) is JsonPiece::End(at)) {
+        if (json_string_end(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) is JsonPiece::Bad(at, why)) {
+          return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), at, why)
+        } else if (json_string_end(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) is JsonPiece::End(at)) {
           i = at
         }
         want = after
         continue
       }
       if ((c == (45 : Byte)) || ((c >= (48 : Byte)) && (c <= (57 : Byte)))) {
-        match json_number_end(@runtime.to_byte_array(b), i) {
-          JsonPiece::Bad(at, why) => return json_place(@runtime.to_byte_array(b), at, why)
+        match json_number_end(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
+          JsonPiece::Bad(at, why) => return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), at, why)
           JsonPiece::End(at) => { i = at }
         }
         want = after
@@ -21965,15 +22044,15 @@ pub fn json_message(b : Array[Byte]) -> String {
           if _bmoon_asc { [] } else { @runtime.bytes_of_str(word) }
       }
       if word.is_empty() {
-        return json_token_message(@runtime.to_byte_array(b), i)
+        return json_token_message(@runtime.to_byte_view(@runtime.to_byte_view(b)), i)
       }
       let mut at : UInt64 = 0UL
-      while (((at < @runtime.len(word)) && (i < @runtime.len(b))) && (b[(i).to_int()] == (if _bmoon_sb_word_4.length() == 0 { word.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_word_4[(at).to_int()] }))) {
+      while ((at < @runtime.len(word)) && (i < @runtime.len(b)) && (b[(i).to_int()] == (if _bmoon_sb_word_4.length() == 0 { word.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_word_4[(at).to_int()] }))) {
         i += 1UL
         at += 1UL
       }
       if (at < @runtime.len(word)) {
-        return json_token_message(@runtime.to_byte_array(b), i)
+        return json_token_message(@runtime.to_byte_view(@runtime.to_byte_view(b)), i)
       }
       want = after
       continue
@@ -21993,14 +22072,14 @@ pub fn json_message(b : Array[Byte]) -> String {
         continue
       }
       if (c != (34 : Byte)) {
-        return json_place(@runtime.to_byte_array(b), i, if (want == JW_KEY) {
+        return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), i, if (want == JW_KEY) {
           "Expected property name or '}' in"
         } else {
           "Expected double-quoted property name in"
         })
       }
-      match json_string_end(@runtime.to_byte_array(b), i) {
-        JsonPiece::Bad(at, why) => return json_place(@runtime.to_byte_array(b), at, why)
+      match json_string_end(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
+        JsonPiece::Bad(at, why) => return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), at, why)
         JsonPiece::End(at) => { i = at }
       }
       want = JW_COLON
@@ -22008,14 +22087,14 @@ pub fn json_message(b : Array[Byte]) -> String {
     }
     if (want == JW_COLON) {
       if (c != (58 : Byte)) {
-        return json_place(@runtime.to_byte_array(b), i, "Expected ':' after property name in")
+        return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), i, "Expected ':' after property name in")
       }
       i += 1UL
       want = JW_VALUE
       continue
     }
     if (want == JW_END) {
-      return json_place(@runtime.to_byte_array(b), i, "Unexpected non-whitespace character after")
+      return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), i, "Unexpected non-whitespace character after")
     }
     let inner = if open.is_empty() {
       (123 : Byte)
@@ -22048,17 +22127,17 @@ pub fn json_message(b : Array[Byte]) -> String {
       }
       continue
     }
-    return json_place(@runtime.to_byte_array(b), i, if (inner == (123 : Byte)) {
+    return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), i, if (inner == (123 : Byte)) {
       "Expected ',' or '}' after property value in"
     } else {
       "Expected ',' or ']' after array element in"
     })
   }
-  json_token_message(@runtime.to_byte_array(b), @runtime.len(b))
+  json_token_message(@runtime.to_byte_view(@runtime.to_byte_view(b)), @runtime.len(b))
 }
 
 ///|
-fn json_string_end(b : Array[Byte], from : UInt64) -> JsonPiece {
+fn json_string_end(b : MutArrayView[Byte], from : UInt64) -> JsonPiece {
   let mut i = (from + 1UL)
   while (i < @runtime.len(b)) {
     let c = b[(i).to_int()]
@@ -22096,34 +22175,34 @@ fn json_string_end(b : Array[Byte], from : UInt64) -> JsonPiece {
 }
 
 ///|
-fn json_digit(b : Array[Byte], i : UInt64) -> Bool {
-  (((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte))) && (b[(i).to_int()] <= (57 : Byte)))
+fn json_digit(b : MutArrayView[Byte], i : UInt64) -> Bool {
+  ((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte)) && (b[(i).to_int()] <= (57 : Byte)))
 }
 
 ///|
-fn json_number_end(b : Array[Byte], from : UInt64) -> JsonPiece {
+fn json_number_end(b : MutArrayView[Byte], from : UInt64) -> JsonPiece {
   let mut i = from
   if (b[(i).to_int()] == (45 : Byte)) {
     i += 1UL
-    if !json_digit(@runtime.to_byte_array(b), i) {
+    if !json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       return JsonPiece::Bad(i, "No number after minus sign in")
     }
   }
   if (b[(i).to_int()] == (48 : Byte)) {
     i += 1UL
-    if json_digit(@runtime.to_byte_array(b), i) {
+    if json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       return JsonPiece::Bad(i, "Unexpected number in")
     }
   }
-  while json_digit(@runtime.to_byte_array(b), i) {
+  while json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
     i += 1UL
   }
   if ((i < @runtime.len(b)) && (b[(i).to_int()] == (46 : Byte))) {
     i += 1UL
-    if !json_digit(@runtime.to_byte_array(b), i) {
+    if !json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       return JsonPiece::Bad(i, "Unterminated fractional number in")
     }
-    while json_digit(@runtime.to_byte_array(b), i) {
+    while json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       i += 1UL
     }
   }
@@ -22132,10 +22211,10 @@ fn json_number_end(b : Array[Byte], from : UInt64) -> JsonPiece {
     if ((i < @runtime.len(b)) && (b[(i).to_int()] is (43 | 45))) {
       i += 1UL
     }
-    if !json_digit(@runtime.to_byte_array(b), i) {
+    if !json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       return JsonPiece::Bad(i, "Exponent part is missing a number in")
     }
-    while json_digit(@runtime.to_byte_array(b), i) {
+    while json_digit(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       i += 1UL
     }
   }
@@ -22143,12 +22222,12 @@ fn json_number_end(b : Array[Byte], from : UInt64) -> JsonPiece {
 }
 
 ///|
-fn json_place(b : Array[Byte], at : UInt64, why : String) -> String {
+fn json_place(b : MutArrayView[Byte], at : UInt64, why : String) -> String {
   let mut pos : UInt64 = 0UL
   let mut line : UInt64 = 1UL
   let mut start : UInt64 = 0UL
   for i in 0UL..<@runtime.num_min(at, @runtime.len(b)) {
-    if ((b[(i).to_int()] & (0xc0 : Byte)) != (0x80 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) & @runtime.to_i32(0xc0))) != (0x80 : Byte)) {
       pos += if (b[(i).to_int()] >= (0xf0 : Byte)) {
         2UL
       } else {
@@ -22164,7 +22243,7 @@ fn json_place(b : Array[Byte], at : UInt64, why : String) -> String {
 }
 
 ///|
-fn json_token_message(b : Array[Byte], at : UInt64) -> String {
+fn json_token_message(b : MutArrayView[Byte], at : UInt64) -> String {
   if (at >= @runtime.len(b)) {
     return "Unexpected end of JSON input"
   }
@@ -22175,12 +22254,12 @@ fn json_token_message(b : Array[Byte], at : UInt64) -> String {
     }
   }
   let mut stop = (at + 1UL)
-  while ((stop < @runtime.len(b)) && ((b[(stop).to_int()] & (0xc0 : Byte)) == (0x80 : Byte))) {
+  while ((stop < @runtime.len(b)) && ((@runtime.to_u8(@runtime.to_i32(b[(stop).to_int()]) & @runtime.to_i32(0xc0))) == (0x80 : Byte))) {
     stop += 1UL
   }
-  let token = @runtime.text_from_utf8_lossy(@runtime.slice(b, (at).to_int(), (stop).to_int()))
+  let token = @runtime.text_from_utf8_lossy(b.mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32(stop)))
   if (token == "\"") {
-    return json_place(@runtime.to_byte_array(b), at, "Unexpected string in")
+    return json_place(@runtime.to_byte_view(@runtime.to_byte_view(b)), at, "Unexpected string in")
   }
   let mut from = at
   let mut to = at
@@ -22188,19 +22267,19 @@ fn json_token_message(b : Array[Byte], at : UInt64) -> String {
   let mut n : UInt64 = 0UL
   while ((from > 0UL) && ((n < 10UL) || !long)) {
     from -= 1UL
-    if ((b[(from).to_int()] & (0xc0 : Byte)) != (0x80 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(b[(from).to_int()]) & @runtime.to_i32(0xc0))) != (0x80 : Byte)) {
       n += 1UL
     }
   }
   n = 0UL
   while ((to < @runtime.len(b)) && ((n < 10UL) || !long)) {
     to += 1UL
-    while ((to < @runtime.len(b)) && ((b[(to).to_int()] & (0xc0 : Byte)) == (0x80 : Byte))) {
+    while ((to < @runtime.len(b)) && ((@runtime.to_u8(@runtime.to_i32(b[(to).to_int()]) & @runtime.to_i32(0xc0))) == (0x80 : Byte))) {
       to += 1UL
     }
     n += 1UL
   }
-  let around = @runtime.text_from_utf8_lossy(@runtime.slice(b, (from).to_int(), (to).to_int()))
+  let around = @runtime.text_from_utf8_lossy(b.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(to)))
   { let _sb = StringBuilder(); _sb.write_string("Unexpected token '"); _sb.write_string(Show::to_string(token)); _sb.write_string("', "); _sb.write_string(Show::to_string(if (from > 0UL) {
     "..."
   } else {
@@ -22217,7 +22296,7 @@ fn install_json(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: json_dispatch })
   let obj = rt.new_object()
   rt.set_tag(obj, "JSON")
-  rt.install(obj, m, [Def::{ name: "parse", id: 0U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "stringify", id: 1U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "rawJSON", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isRawJSON", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(obj, m, [Def::{ name: "parse", id: 0U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "stringify", id: 1U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "rawJSON", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isRawJSON", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   rt.define_global("JSON", obj)
 }
 
@@ -22247,32 +22326,32 @@ fn json_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
   let text = rt.to_string(arg)
   let b = rt.to_wtf8(text)
   try {
-    @js_json.validate(@runtime.to_byte_array(b))
+    @js_json.validate__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
   } catch {
     @js_json.Bad(..) => {
-      let said = json_message(@runtime.to_byte_array(b))
+      let said = json_message__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
       raise rt.syntax_error(said)
     }
     _ => abort("uncaught error")
   }
   if (id == 2U) {
-    let t = json_token(rt, @runtime.to_byte_array(b), 0UL)
+    let t = json_token(rt, @runtime.to_byte_view(@runtime.to_byte_view(b)), 0UL)
     if (((t.start != 0UL) || (t.end != @runtime.len(b))) || (t.kind is (Object | Array))) {
       raise rt.syntax_error("Expected a JSON primitive")
     }
-    let raw = rt.new_state_object(c_NULL, RAW_JSON, [text])
+    let raw = rt.new_state_object__bmoon_view(c_NULL, RAW_JSON, [text].mut_view())
     let k = rt.key("rawJSON")
     rt.define_flags(raw, k, text, ENUMERABLE)
     let _ = rt.prevent_extensions(raw.ix())
     return (raw)._bmoon_copy()
   }
-  json_parse(rt, @runtime.to_byte_array(b), rt.arg(a, 1U), 0UL)
+  json_parse(rt, @runtime.to_byte_view(@runtime.to_byte_view(b)), rt.arg(a, 1U), 0UL)
 }
 
 ///|
-fn json_token(rt : Runtime, b : Array[Byte], at : UInt64) -> @js_json.Token raise {
+fn json_token(rt : Runtime, b : MutArrayView[Byte], at : UInt64) -> @js_json.Token raise {
   try {
-    @js_json.scan(@runtime.to_byte_array(b), at)
+    @js_json.scan__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)), at)
   } catch {
     @js_json.Bad(..) => raise rt.syntax_error("Invalid JSON")
     _ => abort("uncaught error")
@@ -22280,7 +22359,7 @@ fn json_token(rt : Runtime, b : Array[Byte], at : UInt64) -> @js_json.Token rais
 }
 
 ///|
-fn json_parse(rt : Runtime, b : Array[Byte], reviver : Value, response : UInt64) -> Value raise {
+fn json_parse(rt : Runtime, b : MutArrayView[Byte], reviver : Value, response : UInt64) -> Value raise {
   let revive = rt.is_callable(reviver)
   let sources : Map[JsonPlace, JsonSource] = Map::new()
   let root = rt.new_object()
@@ -22288,10 +22367,10 @@ fn json_parse(rt : Runtime, b : Array[Byte], reviver : Value, response : UInt64)
   let stack : Array[Value] = []
   let mut holder = (root)._bmoon_copy()
   let mut key = (empty)._bmoon_copy()
-  let scratch : Array[UInt16] = []
+  let scratch : Array[UInt16] = ([] : Array[UInt16])
   let mut at : UInt64 = 0UL
   while (at < @runtime.len(b)) {
-    let t = json_token(rt, @runtime.to_byte_array(b), at)
+    let t = json_token(rt, @runtime.to_byte_view(@runtime.to_byte_view(b)), at)
     at = t.end
     let v = (match t.kind {
       @js_json.Kind::Eof => break
@@ -22304,23 +22383,23 @@ fn json_parse(rt : Runtime, b : Array[Byte], reviver : Value, response : UInt64)
         continue
       }
       Object => rt.new_object()
-      Array => rt.new_array([])
+      Array => rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
       Null => c_NULL
       True => c_TRUE
       False => c_FALSE
-      Number => Value::num(@js_num.decimal_value(@runtime.to_byte_array(b), t.start, t.end))
+      Number => Value::num(@js_num.decimal_value__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)), t.start, t.end))
       String => {
         (if !t.escaped {
-          rt.str_wtf8(@runtime.to_byte_array(@runtime.slice(b, ((t.start + 1UL)).to_int(), ((t.end - 1UL)).to_int())))
+          rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32((t.start + 1UL)), end=@runtime.to_i32((t.end - 1UL))))))
         } else {
           scratch.clear()
           try {
-            @js_json.unquote(@runtime.to_byte_array(@runtime.slice(b, (t.start).to_int(), (t.end).to_int())), scratch)
+            @js_json.unquote__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32(t.start), end=@runtime.to_i32(t.end)))), scratch)
           } catch {
             @js_json.Bad(..) => raise rt.syntax_error("Invalid string")
             _ => abort("uncaught error")
           }
-          rt.str_utf16(scratch)
+          rt.str_utf16__bmoon_view((scratch).mut_view())
         })._bmoon_copy()
       }
     })._bmoon_copy()
@@ -22353,7 +22432,7 @@ fn json_parse(rt : Runtime, b : Array[Byte], reviver : Value, response : UInt64)
   if !revive {
     return rt.get(root, empty)
   }
-  json_revive(rt, root, empty, reviver, @runtime.to_byte_array(b), sources)
+  json_revive(rt, root, empty, reviver, @runtime.to_byte_view(@runtime.to_byte_view(b)), sources)
 }
 
 ///|
@@ -22372,7 +22451,7 @@ fn enumerable_names(rt : Runtime, obj : Value) -> Array[Key] raise {
 }
 
 ///|
-fn json_revive(rt : Runtime, obj : Value, key : Key, reviver : Value, b : Array[Byte], sources : Map[JsonPlace, JsonSource]) -> Value raise {
+fn json_revive(rt : Runtime, obj : Value, key : Key, reviver : Value, b : MutArrayView[Byte], sources : Map[JsonPlace, JsonSource]) -> Value raise {
   if (rt.nesting >= MAX_DATA_NESTING) {
     raise rt.range_error("Maximum call stack size exceeded")
   }
@@ -22398,7 +22477,7 @@ fn json_revive(rt : Runtime, obj : Value, key : Key, reviver : Value, b : Array[
         } else {
           (keys[(i).to_int()])._bmoon_copy()
         })._bmoon_copy()
-        let child = json_revive(rt, v, k, reviver, @runtime.to_byte_array(b), sources)
+        let child = json_revive(rt, v, k, reviver, @runtime.to_byte_view(@runtime.to_byte_view(b)), sources)
         if child.is_undefined() {
           let _ = rt.delete(v, k)
         } else {
@@ -22406,12 +22485,12 @@ fn json_revive(rt : Runtime, obj : Value, key : Key, reviver : Value, b : Array[
         }
       }
     } else if ((sources.get(JsonPlace::{ holder: obj.ix(), key: key.bits }) is Option::Some(src)) && rt.same_value(v, src.value)) {
-      let text = rt.str_wtf8(@runtime.to_byte_array(@runtime.slice(b, (src.start).to_int(), (src.end).to_int())))
+      let text = rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32(src.start), end=@runtime.to_i32(src.end)))))
       let k = rt.key("source")
       rt.define(context, k, text)
     }
     let name = rt.key_value(key)
-    rt.call(reviver, obj, [name, v, context])
+    rt.call__bmoon_view(reviver, obj, [name, v, context].mut_view())
   } catch {
     _err => {
       {
@@ -22457,7 +22536,7 @@ fn json_stringify(rt : Runtime, v : Value, replacer : Value, space : Value) -> V
     CLASS_STRING => rt.to_string(space)
     _ => space
   })._bmoon_copy()
-  let mut gap : Array[Byte] = []
+  let mut gap : Array[Byte] = ([] : Array[Byte])
   if pad.is_number() {
     gap = Array::make((@runtime.num_min(10UL, @runtime.to_u64(pad.as_num()))).to_int(), 32)
   }
@@ -22476,7 +22555,7 @@ fn json_stringify(rt : Runtime, v : Value, replacer : Value, space : Value) -> V
   if !(json_write(rt, w, root, empty)) {
     return (c_UNDEFINED)._bmoon_copy()
   }
-  rt.str_wtf8(@runtime.to_byte_array(w.out))
+  rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(w.out)))
 }
 
 ///|
@@ -22496,7 +22575,7 @@ fn quoted_size(rt : Runtime, c : Chars) -> UInt64 {
     let u = rt.unit(c, i)
     n += if ((u < 32U) || ((u >= 0xd800U) && (u <= 0xdfffU))) {
       6UL
-    } else if (((u < 128U) && (u != 34U)) && (u != 92U)) {
+    } else if ((u < 128U) && (u != 34U) && (u != 92U)) {
       1UL
     } else if (u < 2048U) {
       2UL
@@ -22511,9 +22590,9 @@ fn quoted_size(rt : Runtime, c : Chars) -> UInt64 {
 fn json_quote(rt : Runtime, w : JsonWriter, v : Value) -> Unit {
   let c = rt.chars(v)
   if c.wide {
-    @js_json.quote(w.out, rt.units(c))
+    @js_json.quote__bmoon_view(w.out, rt.units(c))
   } else {
-    @js_json.quote_latin1(w.out, @runtime.to_byte_array(rt.narrow(c)))
+    @js_json.quote_latin1__bmoon_view(w.out, @runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c))))
   }
 }
 
@@ -22524,12 +22603,12 @@ fn json_write(rt : Runtime, w : JsonWriter, obj : Value, k : Key) -> Bool raise 
     let method = rt.get_str(v, "toJSON")
     if rt.is_callable(method) {
       let name = rt.key_value(k)
-      v = rt.call(method, v, [name])
+      v = rt.call__bmoon_view(method, v, [name].mut_view())
     }
   }
   if !w.replacer.is_undefined() {
     let name = rt.key_value(k)
-    v = rt.call(w.replacer, obj, [name, v])
+    v = rt.call__bmoon_view(w.replacer, obj, [name, v].mut_view())
   }
   match rt.class_of(v) {
     CLASS_NUMBER => {
@@ -22689,7 +22768,7 @@ fn addressed(u : Unit_, sid : UInt) -> Bool {
   if (((((sid == 0U) || !s.heap) || s.by_name) || s.has_eval) || (s.kind is With)) {
     return false
   }
-  !((((s.kind is FunctionBody) && (s.parent != NIL)) && u.tree.scopes[(s.parent).to_int()].by_name))
+  !(((s.kind is FunctionBody) && (s.parent != NIL) && u.tree.scopes[(s.parent).to_int()].by_name))
 }
 
 ///|
@@ -22868,7 +22947,7 @@ fn new_scope(rt : Runtime, parent : Value, shape : UInt, marker : UInt) -> Value
   let n = rt.shapes[(shape).to_int()].count
   if (n > ENV_INLINE) {
     let list = rt.new_list((n - ENV_INLINE))
-    rt.heap[((o + 1U)).to_int()] = (@runtime.to_u64(list) << 32)
+    rt.heap[((o + 1U)).to_int()] = (@runtime.to_u64(list) << @runtime.to_i32(32))
     for i in 0U..<(n - ENV_INLINE) {
       rt.heap[(((list + 1U) + i)).to_int()] = c_UNDEFINED.bits
     }
@@ -22890,7 +22969,7 @@ fn env_slot(rt : Runtime, env : UInt, slot : UInt) -> UInt {
   if (slot < ENV_INLINE) {
     ((env + ENV_FIRST) + slot)
   } else {
-    (((@runtime.to_u32((rt.heap[((env + 1U)).to_int()] >> 32)) + 1U) + slot) - ENV_INLINE)
+    (((@runtime.to_u32((rt.heap[((env + 1U)).to_int()] >> @runtime.to_i32(32))) + 1U) + slot) - ENV_INLINE)
   }
 }
 
@@ -22906,19 +22985,19 @@ fn scope_out(rt : Runtime, env : Value, levels : UInt) -> UInt {
 ///|
 fn copy_scope(rt : Runtime, env : Value) -> Value raise {
   let shape = rt.shape_of(env.ix())
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) == (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) == (0 : Byte)) {
     let out = rt.new_cell(shape)
     for i in 2U..<@runtime.to_u32(rt.shapes[(shape).to_int()].words) {
       rt.heap[((out + i)).to_int()] = rt.heap[((env.ix() + i)).to_int()]
     }
-    let list = @runtime.to_u32((rt.heap[((env.ix() + 1U)).to_int()] >> 32))
+    let list = @runtime.to_u32((rt.heap[((env.ix() + 1U)).to_int()] >> @runtime.to_i32(32)))
     if (list != 0U) {
       let n = rt.list_cap(list)
       let to = rt.new_list(n)
       for i in 1U..<(n + 1U) {
         rt.heap[((to + i)).to_int()] = rt.heap[((list + i)).to_int()]
       }
-      rt.heap[((out + 1U)).to_int()] = (@runtime.to_u64(to) << 32)
+      rt.heap[((out + 1U)).to_int()] = (@runtime.to_u64(to) << @runtime.to_i32(32))
     }
     return Value::object(out)
   }
@@ -22993,7 +23072,7 @@ fn remember_top(rt : Runtime, unit : UInt, name : UInt, start : Value, obj : Val
       if ((q.flags & ACCESSOR) != 0U) {
         return
       }
-      if ((rt.shapes[(there).to_int()].flags & SF_DICT) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(there).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
         rt.shapes[(there).to_int()].flags = (rt.shapes[(there).to_int()].flags | SF_CACHED)
       }
       hit = NameIC::{ scope, owner: there, slot: q.slot, module: from, writable: false, accessor: false }
@@ -23002,12 +23081,12 @@ fn remember_top(rt : Runtime, unit : UInt, name : UInt, start : Value, obj : Val
     if (((start != rt.realms[(rt.realm).to_int()].lexical) || (obj != rt.global())) || (rt.class_of(obj) != CLASS_GLOBAL)) {
       return
     }
-    if ((rt.shapes[(scope).to_int()].flags & SF_DICT) != (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(scope).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
       rt.shapes[(scope).to_int()].flags = (rt.shapes[(scope).to_int()].flags | SF_CACHED_MISS)
     }
     hit.owner = shape
   }
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
     rt.shapes[(shape).to_int()].flags = (rt.shapes[(shape).to_int()].flags | SF_CACHED)
   }
   if rt.units[(unit).to_int()].bindings.is_empty() {
@@ -23024,7 +23103,7 @@ fn top_slow(rt : Runtime, frame : Frame, op : UInt, dst : UInt, name : UInt, c :
   let strict = rt.funcs[(frame.func).to_int()].strict
   let env = (rt.stack[((frame.base + 1U)).to_int()])._bmoon_copy()
   let key = rt.unit_key(unit, name)
-  if (((op == TOP) && !rt.units[(unit).to_int()].bindings.is_empty()) && rt.units[(unit).to_int()].bindings[(name).to_int()].accessor) {
+  if ((op == TOP) && !rt.units[(unit).to_int()].bindings.is_empty() && rt.units[(unit).to_int()].bindings[(name).to_int()].accessor) {
     let at = top_slot(rt, unit, env, name, c)
     if (at != 0U) {
       let pair = @runtime.to_u32(rt.heap[(at).to_int()])
@@ -23092,7 +23171,7 @@ fn load_names(_h : @runtime.WebHost[@js_parse.Program, ScriptCache], url : Strin
 fn install_lib_array(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: lib_array_dispatch })
   let p = rt.proto(P_ARRAY)
-  rt.install(p, m, [Def::{ name: "flat", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "flatMap", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "flat", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "flatMap", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 2U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let skip = rt.new_object_with(c_NULL, CLASS_OBJECT, 0U)
   for name in ["at", "copyWithin", "entries", "fill", "find", "findIndex", "findLast", "findLastIndex", "flat", "flatMap", "includes", "keys", "toReversed", "toSorted", "toSpliced", "values"] {
     rt.define(skip, rt.key(name), c_TRUE)
@@ -23138,7 +23217,7 @@ fn lib_array_extra(rt : Runtime, id : UInt, a : Args) -> Value raise {
         }
         let v = rt.get(o, rt.key_at(i))
         if !v.is_nullish() {
-          let item = rt.invoke(v, sym_TO_LOCALE_STRING, [locales, options])
+          let item = rt.invoke__bmoon_view(v, sym_TO_LOCALE_STRING, [locales, options].mut_view())
           let text = rt.to_string(item)
           buf.push_value(rt, text)
         }
@@ -23202,7 +23281,7 @@ fn lib_array_extra(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     let mut v = rt.get(current.src, k)
     if ((id == 1U) && frames.is_empty()) {
-      v = rt.call_rooted(x, rt.arg(a, 1U), [v, Value::uint(i), o])
+      v = rt.call_rooted__bmoon_view(x, rt.arg(a, 1U), [v, Value::uint(i), o].mut_view())
     }
     if ((current.depth > 0.0) && rt.is_array(v)) {
       if (@runtime.len(frames) >= 65536UL) {
@@ -23251,7 +23330,7 @@ fn array_species_ctor(rt : Runtime, src : Value) -> Value raise {
 ///|
 fn array_alloc(rt : Runtime, ctor : Value, n : UInt64) -> Value raise {
   if (rt.is_constructor(ctor) && (ctor != rt.proto(F_ARRAY))) {
-    return rt.construct(ctor, [Value::uint(n)])
+    return rt.construct__bmoon_view(ctor, [Value::uint(n)].mut_view())
   }
   if (n > 0xffff_ffffUL) {
     raise rt.range_error("Invalid array length")
@@ -23283,11 +23362,11 @@ fn lib_array_from(rt : Runtime, ctor : Value, src : Value, map : Value, this : V
   let f = rt.get_method(src, sym_AT_ITERATOR)
   if !f.is_undefined() {
     let result = (if rt.is_constructor(ctor) {
-      rt.construct(ctor, [])
+      rt.construct__bmoon_view(ctor, (([] : Array[Value]).mut_view()))
     } else {
-      rt.new_array([])
+      rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     })._bmoon_copy()
-    let object = rt.call(f, src, [])
+    let object = rt.call__bmoon_view(f, src, (([] : Array[Value]).mut_view()))
     let it = direct_iterator(rt, object)
     let mut i : UInt64 = 0UL
     for held in [result, it.object, it.next] {
@@ -23301,7 +23380,7 @@ fn lib_array_from(rt : Runtime, ctor : Value, src : Value, map : Value, this : V
         let x = (if map.is_undefined() {
           v
         } else {
-          rt.call_rooted(map, this, [v, Value::uint(i)])
+          rt.call_rooted__bmoon_view(map, this, [v, Value::uint(i)].mut_view())
         })._bmoon_copy()
         rt.create(result, rt.key_at(i), x)
       } catch {
@@ -23330,7 +23409,7 @@ fn lib_array_from(rt : Runtime, ctor : Value, src : Value, map : Value, this : V
     let x = (if map.is_undefined() {
       (v)._bmoon_copy()
     } else {
-      rt.call_rooted(map, this, [v, Value::uint(i)])
+      rt.call_rooted__bmoon_view(map, this, [v, Value::uint(i)].mut_view())
     })._bmoon_copy()
     rt.create(result, k, x)
   }
@@ -23388,11 +23467,11 @@ fn lib_array_concat(rt : Runtime, o : Value, a : Args) -> Value raise {
 fn install_lib_async(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: lib_async_dispatch })
   let ap = rt.proto(P_ASYNC_ITERATOR)
-  rt.install(ap, m, [Def::{ name: "@@asyncIterator", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@asyncDispose", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ap, m, [Def::{ name: "@@asyncIterator", id: 0U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@asyncDispose", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let p = rt.proto(P_ASYNC_FROM_SYNC)
   rt.change_proto(p.ix(), ap.ix())
-  rt.install(p, m, [Def::{ name: "next", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "throw", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.proto(F_ARRAY), m, [Def::{ name: "fromAsync", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "next", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "throw", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(F_ARRAY), m, [Def::{ name: "fromAsync", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -23466,7 +23545,7 @@ fn lib_async_dispatch(rt : Runtime, id : UInt, base : UInt, argc : UInt) -> Bool
 
 ///|
 pub fn Runtime::async_from_sync(rt : Runtime, it : Iter) -> Iter raise {
-  let o = rt.new_state_object(rt.proto(P_ASYNC_FROM_SYNC), STATE_ASYNC_FROM_SYNC, [it.object, it.next])
+  let o = rt.new_state_object__bmoon_view(rt.proto(P_ASYNC_FROM_SYNC), STATE_ASYNC_FROM_SYNC, [it.object, it.next].mut_view())
   direct_iterator(rt, o)
 }
 
@@ -23476,7 +23555,7 @@ pub fn Runtime::async_iterate(rt : Runtime, items : Value) -> Iter raise {
   if method.is_undefined() {
     return rt.async_from_sync(rt.iterate(items))
   }
-  let obj = rt.call(method, items, [])
+  let obj = rt.call__bmoon_view(method, items, (([] : Array[Value]).mut_view()))
   direct_iterator(rt, obj)
 }
 
@@ -23488,7 +23567,7 @@ fn async_iterator_op(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise
     if ret.is_undefined() {
       return rt.promise_of(c_UNDEFINED)
     }
-    let result = rt.call(ret, this, [])
+    let result = rt.call__bmoon_view(ret, this, (([] : Array[Value]).mut_view()))
     let p = rt.promise_of(result)
     let unwrap = rt.new_native(m, 2U, "", 1U)
     return rt.then(p, unwrap, c_UNDEFINED)
@@ -23514,9 +23593,9 @@ fn async_iterator_op(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise
     }
   }
   let result = (if (a.argc == 0U) {
-    rt.call(f, o, [])
+    rt.call__bmoon_view(f, o, (([] : Array[Value]).mut_view()))
   } else {
-    rt.call(f, o, [value])
+    rt.call__bmoon_view(f, o, [value].mut_view())
   })._bmoon_copy()
   if !result.is_object() {
     raise rt.type_error("Expected iterator result object")
@@ -23535,9 +23614,9 @@ fn async_iterator_op(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise
       raise e
     }
   })._bmoon_copy()
-  let unwrap = rt.new_native_with(m, 6U, "", 1U, [Value::bool(done)])
+  let unwrap = rt.new_native_with__bmoon_view(m, 6U, "", 1U, [Value::bool(done)].mut_view())
   let reject = (if close {
-    rt.new_native_with(m, 7U, "", 1U, [o])
+    rt.new_native_with__bmoon_view(m, 7U, "", 1U, [o].mut_view())
   } else {
     (c_UNDEFINED)._bmoon_copy()
   })._bmoon_copy()
@@ -23565,7 +23644,7 @@ fn from_async_init(rt : Runtime, s : UInt, a : Args) -> Unit raise {
     let n = rt.length_of(obj)
     let mut dest = (c_UNDEFINED)._bmoon_copy()
     if rt.is_constructor(ctor) {
-      dest = rt.construct(ctor, [Value::uint(n)])
+      dest = rt.construct__bmoon_view(ctor, [Value::uint(n)].mut_view())
     } else {
       if (n > 0xffff_ffffUL) {
         raise rt.range_error("Invalid array length")
@@ -23577,11 +23656,11 @@ fn from_async_init(rt : Runtime, s : UInt, a : Args) -> Unit raise {
     rt.list_set(s, 5U, Value::uint(n))
   } else {
     let dest = (if rt.is_constructor(ctor) {
-      rt.construct(ctor, [])
+      rt.construct__bmoon_view(ctor, (([] : Array[Value]).mut_view()))
     } else {
-      rt.new_array([])
+      rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     })._bmoon_copy()
-    let obj = rt.call(method, src, [])
+    let obj = rt.call__bmoon_view(method, src, (([] : Array[Value]).mut_view()))
     let mut it = direct_iterator(rt, obj)
     if sync {
       it = rt.async_from_sync(it)
@@ -23597,11 +23676,11 @@ fn from_async_init(rt : Runtime, s : UInt, a : Args) -> Unit raise {
 fn from_async_await(rt : Runtime, s : UInt, value : Value, id : UInt) -> Unit raise {
   let m = rt.list_get(s, 1U).ix()
   let p = rt.promise_of(value)
-  let yes = rt.new_native_with(m, id, "", 1U, [Value::cell(s)])
+  let yes = rt.new_native_with__bmoon_view(m, id, "", 1U, [Value::cell(s)].mut_view())
   let no = (if (id == 13U) {
     (yes)._bmoon_copy()
   } else {
-    rt.new_native_with(m, 12U, "", 1U, [Value::cell(s)])
+    rt.new_native_with__bmoon_view(m, 12U, "", 1U, [Value::cell(s)].mut_view())
   })._bmoon_copy()
   let _ = rt.then(p, yes, no)
 }
@@ -23616,7 +23695,7 @@ fn from_async_step(rt : Runtime, s : UInt) -> Unit raise {
       rt.list_set(s, 9U, c_TRUE)
       raise rt.type_error("Too many iterator results")
     }
-    let v = rt.call(next, obj, [])
+    let v = rt.call__bmoon_view(next, obj, (([] : Array[Value]).mut_view()))
     from_async_await(rt, s, v, 9U)
   } else if (index < @runtime.to_u64(rt.list_get(s, 5U).as_num())) {
     let k = rt.key_at(index)
@@ -23659,7 +23738,7 @@ fn from_async_continue(rt : Runtime, s : UInt, id : UInt, x : Value) -> Unit rai
   let idx = rt.list_get(s, 6U)
   let mapper = rt.list_get(s, 7U)
   if ((id != 11U) && !mapper.is_undefined()) {
-    let mapped = rt.call(mapper, rt.list_get(s, 8U), [v, idx])
+    let mapped = rt.call__bmoon_view(mapper, rt.list_get(s, 8U), [v, idx].mut_view())
     from_async_await(rt, s, mapped, 11U)
     return
   }
@@ -23683,7 +23762,7 @@ fn from_async_fail(rt : Runtime, s : UInt, reason : Value) -> Unit {
       rt.list_set(s, 10U, reason)
       let result = try {
         Result::Ok({
-          let v = rt.call(method, obj, [])
+          let v = rt.call__bmoon_view(method, obj, (([] : Array[Value]).mut_view()))
           from_async_await(rt, s, v, 13U)
         })
       } catch {
@@ -23719,7 +23798,7 @@ fn install_lib(rt : Runtime) -> Unit {
     _ => c_UNDEFINED
   })._bmoon_copy()
   if obj.is_object() {
-    rt.install(obj, m, [Def::{ name: "groupBy", id: 23U, len: 2U, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(obj, m, [Def::{ name: "groupBy", id: 23U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
   }
 }
 
@@ -23730,20 +23809,20 @@ fn install_collection(rt : Runtime, m : UInt, name : String, offset : UInt) -> U
   let ctor = rt.new_ctor(m, offset, name, 0U, proto)
   rt.define_global(name, ctor)
   rt.set_tag(proto, name)
-  rt.install(proto, m, [Def::{ name: "delete", id: (offset + 1U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "has", id: (offset + 2U), len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(proto, m, [Def::{ name: "delete", id: (offset + 1U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "has", id: (offset + 2U), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   if set {
-    rt.install(proto, m, [Def::{ name: "add", id: (offset + 3U), len: 1U, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(proto, m, [Def::{ name: "add", id: (offset + 3U), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   } else {
-    rt.install(proto, m, [Def::{ name: "set", id: (offset + 3U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "get", id: (offset + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOrInsert", id: (offset + 5U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOrInsertComputed", id: (offset + 6U), len: 2U, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(proto, m, [Def::{ name: "set", id: (offset + 3U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "get", id: (offset + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOrInsert", id: (offset + 5U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOrInsertComputed", id: (offset + 6U), len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
   }
   if (offset >= 64U) {
     return
   }
   if !set {
-    rt.install(ctor, m, [Def::{ name: "groupBy", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(ctor, m, [Def::{ name: "groupBy", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
   }
-  rt.install(ctor, m, [Def::{ name: "@@species", id: 7U, kind: Getter, len: 0, safe: false, flags: 5 }])
-  rt.install(proto, m, [Def::{ name: "clear", id: (offset + 8U), len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "size", id: (offset + 9U), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "forEach", id: (offset + 10U), len: 1U, safe: true, kind: Method, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "@@species", id: 7U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(proto, m, [Def::{ name: "clear", id: (offset + 8U), len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "size", id: (offset + 9U), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "forEach", id: (offset + 10U), len: 1U, safe: true, kind: Method, flags: 5 }].mut_view())
   let entries = rt.new_native(m, (offset + 11U), "entries", 0U)
   let values = rt.new_native(m, (offset + 12U), "values", 0U)
   let keys = (if set {
@@ -23791,14 +23870,14 @@ fn collection_dispatch(rt : Runtime, id : UInt, base : UInt, argc : UInt) -> Boo
 ///|
 fn add_collection_item(rt : Runtime, o : Value, adder : Value, item : Value, set : Bool) -> Unit raise {
   if set {
-    let _ = rt.call(adder, o, [item])
+    let _ = rt.call__bmoon_view(adder, o, [item].mut_view())
   } else {
     if !item.is_object() {
       raise rt.type_error("Map iterator value is not an entry object")
     }
     let k = rt.get(item, Key::index(0U))
     let v = rt.get(item, Key::index(1U))
-    let _ = rt.call(adder, o, [k, v])
+    let _ = rt.call__bmoon_view(adder, o, [k, v].mut_view())
   }
 }
 
@@ -23820,10 +23899,11 @@ fn fill_collection(rt : Runtime, o : Value, input : Value, set : Bool) -> Value 
     try {
       add_collection_item(rt, o, add, x, set)
     } catch {
-      e => {
+      Throw::Throw(..) as e => {
         close_after_throw(rt, it)
         raise e
       }
+      _ => abort("uncaught error")
     }
   }
   (o)._bmoon_copy()
@@ -23844,7 +23924,7 @@ fn collection_next(rt : Runtime, this : Value, kind : UInt) -> Value? raise {
       let k = rt.val(p)
       let v = rt.val((p + 1U))
       return Option::Some(match rt.hidden(this, 4U).bits {
-        11 => rt.new_array([k, v])
+        11 => rt.new_array__bmoon_view([k, v].mut_view())
         12 => v
         _ => k
       })
@@ -23920,7 +24000,7 @@ fn collection_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
       if (at == 0U) {
         break
       }
-      let _ = rt.call_open(x, y, [rt.val((at + 1U)), rt.val(at), this])
+      let _ = rt.call_open__bmoon_view(x, y, [rt.val((at + 1U)), rt.val(at), this].mut_view())
     }
     return (c_UNDEFINED)._bmoon_copy()
   }
@@ -23933,7 +24013,7 @@ fn collection_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     } else {
       P_MAP_ITERATOR
     })
-    return rt.new_state_object(ip, kind, [this, Value::raw(0UL), Value::raw(0UL), Value::raw(@runtime.to_u64(op))])
+    return rt.new_state_object__bmoon_view(ip, kind, [this, Value::raw(0UL), Value::raw(0UL), Value::raw(@runtime.to_u64(op))].mut_view())
   }
   if ((op == 6U) && !rt.is_callable(y)) {
     raise rt.type_error("Callback is not callable")
@@ -23958,7 +24038,7 @@ fn collection_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     (y)._bmoon_copy()
   })._bmoon_copy()
   if (op == 6U) {
-    v = rt.call(y, c_UNDEFINED, [k])
+    v = rt.call__bmoon_view(y, c_UNDEFINED, [k].mut_view())
     p = ordered_find(rt, this, k)
   }
   if (p == 0U) {
@@ -24008,7 +24088,7 @@ fn install_disposable(rt : Runtime) -> Unit {
     let ctor = rt.new_ctor(m, offset, name, 0U, p)
     rt.define_global(name, ctor)
     rt.set_tag(p, name)
-    rt.install(p, m, [Def::{ name: "disposed", id: (offset + 1U), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "use", id: (offset + 2U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "adopt", id: (offset + 3U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defer", id: (offset + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "move", id: (offset + 5U), len: 0, kind: Method, safe: false, flags: 5 }])
+    rt.install__bmoon_view(p, m, [Def::{ name: "disposed", id: (offset + 1U), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "use", id: (offset + 2U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "adopt", id: (offset + 3U), len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defer", id: (offset + 4U), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "move", id: (offset + 5U), len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
     let f = rt.new_native(m, (offset + 6U), if sync {
       "dispose"
     } else {
@@ -24061,12 +24141,12 @@ fn invoke_resource(rt : Runtime, list : UInt) -> Value raise {
     return (c_UNDEFINED)._bmoon_copy()
   }
   if (op == 3U) {
-    return rt.call(f, c_UNDEFINED, [x])
+    return rt.call__bmoon_view(f, c_UNDEFINED, [x].mut_view())
   }
   if (op == 4U) {
-    return rt.call(f, c_UNDEFINED, [])
+    return rt.call__bmoon_view(f, c_UNDEFINED, (([] : Array[Value]).mut_view()))
   }
-  let result = rt.call(f, x, [])
+  let result = rt.call__bmoon_view(f, x, (([] : Array[Value]).mut_view()))
   (if (op == 7U) {
     (c_UNDEFINED)._bmoon_copy()
   } else {
@@ -24109,13 +24189,13 @@ fn dispose_resume(rt : Runtime, m : UInt, p : Value, head : Value, error : Value
       }
       _ => abort("uncaught error")
     })._bmoon_copy()
-    let yes = rt.new_native_with(m, 16U, "", 1U, [p, node, failure])
-    let no = rt.new_native_with(m, 17U, "", 1U, [p, node, failure])
+    let yes = rt.new_native_with__bmoon_view(m, 16U, "", 1U, [p, node, failure].mut_view())
+    let no = rt.new_native_with__bmoon_view(m, 17U, "", 1U, [p, node, failure].mut_view())
     let _ = rt.then(wait, yes, no)
     return
   }
   if (empty_await && !awaited) {
-    rt.enqueue(rt.new_native_with(m, 16U, "", 1U, [p, node, failure]))
+    rt.enqueue(rt.new_native_with__bmoon_view(m, 16U, "", 1U, [p, node, failure].mut_view()))
     return
   }
   if failure.is_empty() {
@@ -24156,7 +24236,7 @@ fn disposable(rt : Runtime, id : UInt, a : Args) -> Value raise {
       raise rt.type_error("Disposable stack requires new")
     }
     let p = rt.proto_from_new_target(proto)
-    return rt.new_state_object(p, state, [c_FALSE, c_UNDEFINED])
+    return rt.new_state_object__bmoon_view(p, state, [c_FALSE, c_UNDEFINED].mut_view())
   }
   if (id == 14U) {
     let p = rt.new_promise()
@@ -24188,7 +24268,7 @@ fn disposable(rt : Runtime, id : UInt, a : Args) -> Value raise {
     rt.set_hidden(o, 1U, c_TRUE)
     rt.set_hidden(o, 2U, c_UNDEFINED)
     if (op == 5U) {
-      return rt.new_state_object(rt.proto(proto), state, [c_FALSE, head])
+      return rt.new_state_object__bmoon_view(rt.proto(proto), state, [c_FALSE, head].mut_view())
     }
     let mut failure = (c_EMPTY)._bmoon_copy()
     while head.is_cell() {
@@ -24267,7 +24347,9 @@ pub fn Runtime::web_error_stacks(rt : Runtime) -> Unit {
   if !d.is_accessor() {
     return
   }
-  let _ = (try { Ok(rt.delete(proto, sym_STACK)) } catch { _e => Err(_e) })
+  let _ = (try { Ok(rt.delete(proto, sym_STACK)) } catch {
+    _e => Result::Err(_e)
+  })
   rt.set_intrinsic(F_STACK_GET, d.get)
   rt.set_intrinsic(F_STACK_SET, d.set)
 }
@@ -24275,8 +24357,8 @@ pub fn Runtime::web_error_stacks(rt : Runtime) -> Unit {
 ///|
 fn install_error_extras(rt : Runtime, m : UInt, f : Value) -> Unit {
   rt.set_intrinsic(F_STACK_ERROR, f)
-  rt.install(rt.proto(P_ERROR), m, [Def::{ name: "stack", id: 102U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "stack", id: 103U, kind: Setter, len: 0, safe: false, flags: 5 }])
-  rt.install(f, m, [Def::{ name: "captureStackTrace", id: 100U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isError", id: 101U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.proto(P_ERROR), m, [Def::{ name: "stack", id: 102U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "stack", id: 103U, kind: DefKind::Setter, len: 0, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(f, m, [Def::{ name: "captureStackTrace", id: 100U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isError", id: 101U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   rt.define_flags(f, rt.key("stackTraceLimit"), Value::int(10), HIDDEN)
 }
 
@@ -24351,7 +24433,7 @@ fn error_builtin(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     if (id == P_AGGREGATE_ERROR) {
       let errors = rt.iterate_to_vec(first)
-      let list = rt.new_array(errors)
+      let list = rt.new_array__bmoon_view((errors).mut_view())
       rt.define_flags(e, sym_ERRORS, list, HIDDEN)
     }
   }
@@ -24399,7 +24481,12 @@ fn stack_position(rt : Runtime, f : Frame, info : Func) -> UInt {
 
 ///|
 pub fn source_url(b : Array[Byte]) -> String {
-  let mark : Array[Byte] = @runtime.to_byte_array("# sourceURL=")
+  return source_url__bmoon_view(b.mut_view())
+}
+
+///|
+pub fn source_url__bmoon_view(b : MutArrayView[Byte]) -> String {
+  let mark : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view("# sourceURL="))
   let from = if (@runtime.len(b) > 2048UL) {
     (@runtime.len(b) - 2048UL)
   } else {
@@ -24426,11 +24513,11 @@ pub fn source_url(b : Array[Byte]) -> String {
       continue
     }
     let mut z = (i + 1UL)
-    while (((z < @runtime.len(b)) && (b[(z).to_int()] != (10 : Byte))) && (b[(z).to_int()] != (13 : Byte))) {
+    while ((z < @runtime.len(b)) && (b[(z).to_int()] != (10 : Byte)) && (b[(z).to_int()] != (13 : Byte))) {
       z += 1UL
     }
     let name = try {
-      @runtime.text_from_utf8_slice(@runtime.slice(b, ((i + 1UL)).to_int(), (z).to_int()))
+      @runtime.text_from_utf8_slice(b.mut_view(start=@runtime.to_i32((i + 1UL)), end=@runtime.to_i32(z)))
     } catch {
       _ => ""
     }
@@ -24476,9 +24563,9 @@ fn callee_text(rt : Runtime, made : Bool) -> String {
   let frame = (rt.frames[((@runtime.len(rt.frames) - 1UL)).to_int()])._bmoon_copy()
   let info = rt.funcs[(frame.func).to_int()]
   let pos = @runtime.to_u64(stack_position(rt, frame, info))
-  let b : Array[Byte] = rt.units[(info.unit).to_int()].tree.text()
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.units[(info.unit).to_int()].tree.text()))
   let mut i = pos
-  if ((((made && ((i + 3UL) < @runtime.len(b))) && (b[(i).to_int()] == (110 : Byte))) && (b[((i + 1UL)).to_int()] == (101 : Byte))) && (b[((i + 2UL)).to_int()] == (119 : Byte))) {
+  if (made && ((i + 3UL) < @runtime.len(b)) && (b[(i).to_int()] == (110 : Byte)) && (b[((i + 1UL)).to_int()] == (101 : Byte)) && (b[((i + 2UL)).to_int()] == (119 : Byte))) {
     i += 3UL
     while ((i < @runtime.len(b)) && (b[(i).to_int()] <= (32 : Byte))) {
       i += 1UL
@@ -24519,7 +24606,7 @@ fn callee_text(rt : Runtime, made : Bool) -> String {
     from = k
   }
   let text = try {
-    @runtime.text_from_utf8_slice(@runtime.slice(b, (from).to_int(), (end).to_int()))
+    @runtime.text_from_utf8_slice(b.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(end)))
   } catch {
     _ => return none
   }
@@ -24542,14 +24629,14 @@ fn name_byte(c : Byte) -> Bool {
 }
 
 ///|
-fn line_starts(bytes : Array[Byte]) -> Array[UInt] {
-  let out : Array[UInt] = [0]
+fn line_starts(bytes : MutArrayView[Byte]) -> Array[UInt] {
+  let out : Array[UInt] = [0U]
   for i in 0UL..<@runtime.len(bytes) {
     let c = bytes[(i).to_int()]
     if ((c == (10 : Byte)) || ((c == (13 : Byte)) && (((i + 1UL) == @runtime.len(bytes)) || (bytes[((i + 1UL)).to_int()] != (10 : Byte))))) {
       out.push((@runtime.to_u32(i) + 1U))
     }
-    if ((((c == (0xe2 : Byte)) && ((i + 2UL) < @runtime.len(bytes))) && (bytes[((i + 1UL)).to_int()] == (0x80 : Byte))) && ((bytes[((i + 2UL)).to_int()] == (0xa8 : Byte)) || (bytes[((i + 2UL)).to_int()] == (0xa9 : Byte)))) {
+    if ((c == (0xe2 : Byte)) && ((i + 2UL) < @runtime.len(bytes)) && (bytes[((i + 1UL)).to_int()] == (0x80 : Byte)) && ((bytes[((i + 2UL)).to_int()] == (0xa8 : Byte)) || (bytes[((i + 2UL)).to_int()] == (0xa9 : Byte)))) {
       out.push((@runtime.to_u32(i) + 3U))
     }
   }
@@ -24575,11 +24662,11 @@ pub fn Runtime::caller_location(rt : Runtime) -> (String, UInt, UInt)? {
 
 ///|
 fn source_error(rt : Runtime, message : String, source : String, name : String, pos : UInt) -> Throw {
-  let bytes : Array[Byte] = @runtime.to_byte_array(source)
+  let bytes : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(source))
   let end = @runtime.num_min(@runtime.len(bytes), @runtime.to_u64(pos))
-  let lines = line_starts(@runtime.to_byte_array(@runtime.slice(bytes, (0).to_int(), (end).to_int())))
+  let lines = line_starts(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32(0), end=@runtime.to_i32(end)))))
   let start = @runtime.to_u64(lines[((@runtime.len(lines) - 1UL)).to_int()])
-  let col = ((1UL + utf16_span(@runtime.to_byte_array(@runtime.slice(bytes, (start).to_int(), (end).to_int())))) + (if (@runtime.len(lines) == 1UL) {
+  let col = ((1UL + utf16_span(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32(start), end=@runtime.to_i32(end)))))) + (if (@runtime.len(lines) == 1UL) {
     @runtime.to_u64(rt.origin_column)
   } else {
     0UL
@@ -24587,7 +24674,7 @@ fn source_error(rt : Runtime, message : String, source : String, name : String, 
   let row = (@runtime.to_u32(@runtime.len(lines)) + rt.origin_row)
   rt.origin_row = 0U
   rt.origin_column = 0U
-  let own = source_url(@runtime.to_byte_array(bytes))
+  let own = source_url__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(bytes)))
   let e = rt.new_error(P_SYNTAX_ERROR, message)
   rt.thrown = (e)._bmoon_copy()
   rt.thrown_at = Option::Some((if (own != "") {
@@ -24629,12 +24716,12 @@ pub fn Runtime::error_place(rt : Runtime, v : Value) -> (String, UInt, UInt)? {
       }
     }
     let col = try {
-      @runtime.num_parse_u32_bytes(@runtime.slice_from(place, ((b + 1)).to_int()))
+      @runtime.num_parse_u32_bytes(@runtime.slice_from(place, ((b + 1UL)).to_int()))
     } catch {
       _ => continue
     }
     let row = try {
-      @runtime.num_parse_u32_bytes(@runtime.slice(place, ((a + 1)).to_int(), (b).to_int()))
+      @runtime.num_parse_u32_bytes(@runtime.slice(place, ((a + 1UL)).to_int(), (b).to_int()))
     } catch {
       _ => continue
     }
@@ -24646,7 +24733,7 @@ pub fn Runtime::error_place(rt : Runtime, v : Value) -> (String, UInt, UInt)? {
 ///|
 fn source_location(u : Unit_, pos : UInt) -> (String, UInt, UInt) {
   if u.lines.is_empty() {
-    u.lines = line_starts(@runtime.to_byte_array(u.tree.text()))
+    u.lines = line_starts(@runtime.to_byte_view(@runtime.to_byte_view(u.tree.text())))
   }
   let mut lo : UInt64 = 0UL
   let mut hi = @runtime.len(u.lines)
@@ -24658,14 +24745,14 @@ fn source_location(u : Unit_, pos : UInt) -> (String, UInt, UInt) {
       hi = mid
     }
   }
-  let bytes = u.tree.text()
+  let bytes : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(u.tree.text()))
   let end = @runtime.num_min(@runtime.len(bytes), @runtime.to_u64(pos))
   let start = @runtime.to_u64(u.lines[(lo).to_int()])
   let mut col = if ((end - start) <= 1024UL) {
-    (1UL + utf16_span(@runtime.to_byte_array(@runtime.slice(bytes, (start).to_int(), (end).to_int()))))
+    (1UL + utf16_span(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32(start), end=@runtime.to_i32(end))))))
   } else {
-    let last = utf16_offset(u.columns, @runtime.to_byte_array(bytes), end)
-    ((1UL + last) - utf16_offset(u.columns, @runtime.to_byte_array(bytes), start))
+    let last = utf16_offset(u.columns, @runtime.to_byte_view(@runtime.to_byte_view(bytes)), end)
+    ((1UL + last) - utf16_offset(u.columns, @runtime.to_byte_view(@runtime.to_byte_view(bytes)), start))
   }
   let file = if ((u.origin != "") && (u.name is ("<eval>" | "<Function>"))) {
     { let _sb = StringBuilder(); _sb.write_string(Show::to_string(u.origin)); _sb.write_string(", <anonymous>"); _sb.to_string() }
@@ -24681,7 +24768,7 @@ fn source_location(u : Unit_, pos : UInt) -> (String, UInt, UInt) {
 }
 
 ///|
-fn utf16_span(bytes : Array[Byte]) -> UInt64 {
+fn utf16_span(bytes : MutArrayView[Byte]) -> UInt64 {
   let mut count : UInt64 = 0UL
   let mut i : UInt64 = 0UL
   let top : @runtime.SimdU8x32 = @runtime.simd_u8x32_splat(0xC0)
@@ -24692,7 +24779,7 @@ fn utf16_span(bytes : Array[Byte]) -> UInt64 {
     count += @runtime.to_u64(((32UL - @runtime.simd_eq((v & top), more).bitmask().popcnt().to_uint64()) + @runtime.simd_eq((v & four), four).bitmask().popcnt().to_uint64()))
     i += 32UL
   }
-  for c in @runtime.slice_from(bytes, (i).to_int()) {
+  for c in bytes.mut_view(start=@runtime.to_i32(i)) {
     if ((c < (128 : Byte)) || (c >= (192 : Byte))) {
       count += if (c >= (240 : Byte)) {
         2UL
@@ -24705,17 +24792,17 @@ fn utf16_span(bytes : Array[Byte]) -> UInt64 {
 }
 
 ///|
-fn utf16_offset(columns : Array[UInt], bytes : Array[Byte], end : UInt64) -> UInt64 {
+fn utf16_offset(columns : Array[UInt], bytes : MutArrayView[Byte], end : UInt64) -> UInt64 {
   let block = (end / 1024UL)
   if columns.is_empty() {
     columns.push(0)
   }
   while (@runtime.len(columns) <= block) {
     let i = (@runtime.len(columns) - 1UL)
-    let span = utf16_span(@runtime.to_byte_array(@runtime.slice(bytes, ((i * 1024UL)).to_int(), (((i + 1UL) * 1024UL)).to_int())))
+    let span = utf16_span(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32((i * 1024UL)), end=@runtime.to_i32(((i + 1UL) * 1024UL))))))
     columns.push((columns[(i).to_int()] + @runtime.to_u32(span)))
   }
-  (@runtime.to_u64(columns[(block).to_int()]) + utf16_span(@runtime.to_byte_array(@runtime.slice(bytes, ((block * 1024UL)).to_int(), (end).to_int()))))
+  (@runtime.to_u64(columns[(block).to_int()]) + utf16_span(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32((block * 1024UL)), end=@runtime.to_i32(end))))))
 }
 
 ///|
@@ -24892,7 +24979,7 @@ fn stack_text(rt : Runtime, e : Value, skip : Value) -> Value {
 ///|
 fn install_lib_fundamentals(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: legacy_dispatch })
-  rt.install(rt.proto(P_OBJECT), m, [Def::{ name: "__defineGetter__", id: 0U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__defineSetter__", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__lookupGetter__", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__lookupSetter__", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.proto(P_OBJECT), m, [Def::{ name: "__defineGetter__", id: 0U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__defineSetter__", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__lookupGetter__", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "__lookupSetter__", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -24990,7 +25077,7 @@ fn class_source(rt : Runtime, info : Func) -> Value {
     }
   }
   let bytes = @runtime.slice(rt.units[(info.unit).to_int()].tree.source, @runtime.to_i32(@runtime.to_u64(start)), @runtime.to_i32(@runtime.to_u64(end)))
-  rt.str_wtf8(@runtime.to_byte_array(bytes))
+  rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(bytes)))
 }
 
 ///|
@@ -25000,16 +25087,16 @@ fn install_helpers(rt : Runtime) -> Unit {
   let ctor = rt.new_ctor(m, 0U, "Iterator", 0U, p)
   rt.set_intrinsic(F_ITERATOR_LIB, ctor)
   rt.define_global("Iterator", ctor)
-  rt.install(ctor, m, [Def::{ name: "from", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 7U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "map", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "take", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "drop", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "flatMap", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toArray", id: 9U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "every", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "constructor", id: 14U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "constructor", id: 15U, kind: Setter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 16U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 17U, kind: Setter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@dispose", id: 18U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "from", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 7U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "map", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "take", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "drop", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "flatMap", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toArray", id: 9U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "every", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "constructor", id: 14U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "constructor", id: 15U, kind: DefKind::Setter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 16U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 17U, kind: DefKind::Setter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@dispose", id: 18U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   install_more_helpers(rt, m, p, ctor)
   let helper = rt.proto(P_ITERATOR_HELPER)
   rt.change_proto(helper.ix(), p.ix())
   rt.set_tag(helper, "Iterator Helper")
-  rt.install(helper, m, [Def::{ name: "next", id: 19U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 20U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(helper, m, [Def::{ name: "next", id: 19U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 20U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let wrap = rt.proto(P_WRAP_ITERATOR)
   rt.change_proto(wrap.ix(), p.ix())
-  rt.install(wrap, m, [Def::{ name: "next", id: 21U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 22U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(wrap, m, [Def::{ name: "next", id: 21U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "return", id: 22U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -25035,7 +25122,7 @@ fn flattenable(rt : Runtime, x : Value, strings : Bool) -> Iter raise {
   let obj = (if method.is_undefined() {
     (x)._bmoon_copy()
   } else {
-    rt.call(method, x, [])
+    rt.call__bmoon_view(method, x, (([] : Array[Value]).mut_view()))
   })._bmoon_copy()
   direct_iterator(rt, obj)
 }
@@ -25072,7 +25159,7 @@ fn iterator_helper(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if (ordinary_instance(rt, rt.proto(F_ITERATOR_LIB), it.object) == c_TRUE) {
       return (it.object)._bmoon_copy()
     }
-    return rt.new_state_object(rt.proto(P_WRAP_ITERATOR), STATE_WRAP_ITERATOR, [it.object, it.next])
+    return rt.new_state_object__bmoon_view(rt.proto(P_WRAP_ITERATOR), STATE_WRAP_ITERATOR, [it.object, it.next].mut_view())
   }
   if (id == 7U) {
     let list = rt.new_list(((2U * a.argc) + 1U))
@@ -25116,7 +25203,7 @@ fn iterator_helper(rt : Runtime, id : UInt, a : Args) -> Value raise {
   if (id == 18U) {
     let f = rt.get_method(this, sym_RETURN)
     if !f.is_undefined() {
-      let _ = rt.call(f, this, [])
+      let _ = rt.call__bmoon_view(f, this, (([] : Array[Value]).mut_view()))
     }
     return (c_UNDEFINED)._bmoon_copy()
   }
@@ -25129,13 +25216,13 @@ fn iterator_helper(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     let obj = rt.hidden(this, 1U)
     if (id == 21U) {
-      return rt.call(rt.hidden(this, 2U), obj, [])
+      return rt.call__bmoon_view(rt.hidden(this, 2U), obj, (([] : Array[Value]).mut_view()))
     }
     let f = rt.get_method(obj, sym_RETURN)
     if f.is_undefined() {
       return rt.iter_result(c_UNDEFINED, true)
     }
-    return rt.call(f, obj, [])
+    return rt.call__bmoon_view(f, obj, (([] : Array[Value]).mut_view()))
   }
   if (id >= 19U) {
     return helper_resume(rt, this, (id == 20U))
@@ -25146,10 +25233,11 @@ fn iterator_helper(rt : Runtime, id : UInt, a : Args) -> Value raise {
   let arg = (try {
     helper_arg(rt, id, x)
   } catch {
-    e => {
+    Throw::Throw(..) as e => {
       close_after_throw(rt, Iter::{ object: (this)._bmoon_copy(), next: (c_UNDEFINED)._bmoon_copy() })
       raise e
     }
+    _ => abort("uncaught error")
   })._bmoon_copy()
   let it = direct_iterator(rt, this)
   if (id <= 6U) {
@@ -25165,7 +25253,7 @@ fn iterator_helper(rt : Runtime, id : UInt, a : Args) -> Value raise {
 ///|
 fn consume_iterator(rt : Runtime, it : Iter, id : UInt, cb : Value, initial : Value) -> Value raise {
   let mut acc = (if (id == 9U) {
-    rt.new_array([])
+    rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   } else {
     (initial)._bmoon_copy()
   })._bmoon_copy()
@@ -25188,9 +25276,9 @@ fn consume_iterator(rt : Runtime, it : Iter, id : UInt, cb : Value, initial : Va
     let v = (try {
       rt.put(item, x)
       (if (id == 8U) {
-        rt.call_rooted(cb, c_UNDEFINED, [acc, x, idx])
+        rt.call_rooted__bmoon_view(cb, c_UNDEFINED, [acc, x, idx].mut_view())
       } else {
-        rt.call_rooted(cb, c_UNDEFINED, [x, idx])
+        rt.call_rooted__bmoon_view(cb, c_UNDEFINED, [x, idx].mut_view())
       })._bmoon_copy()
     } catch {
       e => {
@@ -25224,7 +25312,7 @@ fn consume_iterator(rt : Runtime, it : Iter, id : UInt, cb : Value, initial : Va
 
 ///|
 fn make_helper(rt : Runtime, id : UInt, it : Iter, arg : Value) -> Value {
-  rt.new_state_object(rt.proto(P_ITERATOR_HELPER), STATE_ITERATOR_HELPER, [Value::raw(@runtime.to_u64(id)), it.object, it.next, arg, Value::uint(0UL), c_UNDEFINED, c_UNDEFINED, Value::raw(0UL)])
+  rt.new_state_object__bmoon_view(rt.proto(P_ITERATOR_HELPER), STATE_ITERATOR_HELPER, [Value::raw(@runtime.to_u64(id)), it.object, it.next, arg, Value::uint(0UL), c_UNDEFINED, c_UNDEFINED, Value::raw(0UL)].mut_view())
 }
 
 ///|
@@ -25326,10 +25414,11 @@ fn helper_advance(rt : Runtime, o : Value, it : Iter) -> Value? raise {
     return try {
       zip_next(rt, arg.ix(), (id == HELP_KEYED))
     } catch {
-      e => {
+      Throw::Throw(..) as e => {
         zip_after_throw(rt, arg.ix())
         raise e
       }
+      _ => abort("uncaught error")
     }
   }
   if (id >= HELP_CHUNKS) {
@@ -25344,7 +25433,7 @@ fn helper_advance(rt : Runtime, o : Value, it : Iter) -> Value? raise {
   } else if (id == 5U) {
     let mut n = arg.as_num()
     while (n > 0.0) {
-      let step = rt.call(it.next, it.object, [])
+      let step = rt.call__bmoon_view(it.next, it.object, (([] : Array[Value]).mut_view()))
       if !step.is_object() {
         raise rt.type_error("Iterator result must be an object")
       }
@@ -25382,7 +25471,7 @@ fn helper_advance(rt : Runtime, o : Value, it : Iter) -> Value? raise {
       if (i >= rt.list_get(list, 0U).ix()) {
         return Option::None
       }
-      let obj = rt.call(rt.list_get(list, (2U + (2U * i))), rt.list_get(list, (1U + (2U * i))), [])
+      let obj = rt.call__bmoon_view(rt.list_get(list, (2U + (2U * i))), rt.list_get(list, (1U + (2U * i))), (([] : Array[Value]).mut_view()))
       let record = direct_iterator(rt, obj)
       rt.set_hidden(o, 6U, record.object)
       rt.set_hidden(o, 7U, record.next)
@@ -25400,7 +25489,7 @@ fn helper_advance(rt : Runtime, o : Value, it : Iter) -> Value? raise {
     }
     rt.set_hidden(o, 5U, Value::num((idx.as_num() + 1.0)))
     try {
-      let v = rt.call(arg, c_UNDEFINED, [x, idx])
+      let v = rt.call__bmoon_view(arg, c_UNDEFINED, [x, idx].mut_view())
       if (id == 2U) {
         return Option::Some(v)
       }
@@ -25413,10 +25502,11 @@ fn helper_advance(rt : Runtime, o : Value, it : Iter) -> Value? raise {
         rt.set_hidden(o, 7U, record.next)
       }
     } catch {
-      e => {
+      Throw::Throw(..) as e => {
         close_after_throw(rt, it)
         raise e
       }
+      _ => abort("uncaught error")
     }
   } nobreak { abort("unreachable") }
 }
@@ -25435,8 +25525,8 @@ fn close_after_throw(rt : Runtime, it : Iter) -> Unit {
 
 ///|
 fn install_more_helpers(rt : Runtime, m : UInt, p : Value, ctor : Value) -> Unit {
-  rt.install(p, m, [Def::{ name: "includes", id: HELP_INCLUDES, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: HELP_JOIN, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "chunks", id: HELP_CHUNKS, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "windows", id: HELP_WINDOWS, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(ctor, m, [Def::{ name: "zip", id: HELP_ZIP, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "zipKeyed", id: HELP_KEYED, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "includes", id: HELP_INCLUDES, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: HELP_JOIN, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "chunks", id: HELP_CHUNKS, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "windows", id: HELP_WINDOWS, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "zip", id: HELP_ZIP, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "zipKeyed", id: HELP_KEYED, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -25501,10 +25591,11 @@ fn more_helpers(rt : Runtime, id : UInt, o : Value, x : Value, y : Value) -> Val
   let arg = (try {
     extra_argument(rt, id, x, y)
   } catch {
-    e => {
+    Throw::Throw(..) as e => {
       close_after_throw(rt, Iter::{ object: (o)._bmoon_copy(), next: (c_UNDEFINED)._bmoon_copy() })
       raise e
     }
+    _ => abort("uncaught error")
   })._bmoon_copy()
   let it = direct_iterator(rt, o)
   if (id >= HELP_CHUNKS) {
@@ -25554,7 +25645,7 @@ fn more_helpers(rt : Runtime, id : UInt, o : Value, x : Value, y : Value) -> Val
 
 ///|
 fn step_only(rt : Runtime, it : Iter) -> Bool raise {
-  let v = rt.call(it.next, it.object, [])
+  let v = rt.call__bmoon_view(it.next, it.object, (([] : Array[Value]).mut_view()))
   if !v.is_object() {
     raise rt.type_error("Iterator result must be an object")
   }
@@ -25570,7 +25661,7 @@ fn group_next(rt : Runtime, o : Value, it : Iter, id : UInt, s : UInt) -> Value?
   let n = @runtime.to_u32(rt.list_get(s, 0U).as_num())
   let mut buf = rt.list_get(s, 2U)
   if !buf.is_object() {
-    buf = rt.new_array([])
+    buf = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   }
   let full = (rt.array_len(buf.ix()) == n)
   while true {
@@ -25578,7 +25669,7 @@ fn group_next(rt : Runtime, o : Value, it : Iter, id : UInt, s : UInt) -> Value?
       Option::Some(v) => v
       _ => {
         rt.set_hidden(o, 2U, c_UNDEFINED)
-        if ((!full && (rt.list_get(s, 1U) == c_TRUE)) && (rt.array_len(buf.ix()) > 0U)) {
+        if (!full && (rt.list_get(s, 1U) == c_TRUE) && (rt.array_len(buf.ix()) > 0U)) {
           return Option::Some(buf)
         }
         return Option::None
@@ -25615,10 +25706,10 @@ fn install_proxy(rt : Runtime) -> Unit {
   let ctor = rt.new_ctor(m, 0U, "Proxy", 2U, c_UNDEFINED)
   rt.unlazy(ctor.ix())
   rt.define_global("Proxy", ctor)
-  rt.install(ctor, m, [Def::{ name: "revocable", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "revocable", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
   let r = rt.new_object()
   rt.define_global("Reflect", r)
-  rt.install(r, m, [Def::{ name: "apply", id: 3U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "construct", id: 4U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperty", id: 5U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "deleteProperty", id: 6U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "get", id: 7U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptor", id: 8U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getPrototypeOf", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "has", id: 10U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isExtensible", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "ownKeys", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "preventExtensions", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "set", id: 14U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setPrototypeOf", id: 15U, len: 2U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(r, m, [Def::{ name: "apply", id: 3U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "construct", id: 4U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "defineProperty", id: 5U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "deleteProperty", id: 6U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "get", id: 7U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getOwnPropertyDescriptor", id: 8U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "getPrototypeOf", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "has", id: 10U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isExtensible", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "ownKeys", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "preventExtensions", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "set", id: 14U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setPrototypeOf", id: 15U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
   rt.set_tag(r, "Reflect")
 }
 
@@ -25676,7 +25767,7 @@ fn reflect_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     let o = rt.new_object()
     let m = (rt.hidden(rt.callee(a), 0U).ix() & 4095U)
-    let revoke = rt.new_native_with(m, 2U, "", 0U, [p])
+    let revoke = rt.new_native_with__bmoon_view(m, 2U, "", 0U, [p].mut_view())
     rt.define(o, rt.key("proxy"), p)
     rt.define(o, rt.key("revoke"), revoke)
     return (o)._bmoon_copy()
@@ -25687,7 +25778,7 @@ fn reflect_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
         raise rt.type_error("Invalid arguments to Reflect.apply")
       }
       let args = elements(rt, z)
-      return rt.call(x, y, args)
+      return rt.call__bmoon_view(x, y, (args).mut_view())
     }
     4 => {
       let target = (if (a.argc < 3U) {
@@ -25699,7 +25790,7 @@ fn reflect_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
         raise rt.type_error("Invalid arguments to Reflect.construct")
       }
       let args = elements(rt, y)
-      return apply(rt, x, c_UNDEFINED, args, target, false)
+      return apply(rt, x, c_UNDEFINED, (args).mut_view(), target, false)
     }
     9 => {
       return rt.proto_of(x.ix())
@@ -25709,7 +25800,7 @@ fn reflect_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     12 => {
       let keys = rt.own_keys(x.ix())
-      let arr = rt.new_array([])
+      let arr = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
       for k in keys {
         rt.array_push(arr, rt.key_value(k))
       }
@@ -25747,11 +25838,7 @@ fn reflect_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
           return (c_UNDEFINED)._bmoon_copy()
         }
       }
-      let seen = try {
-        @runtime.web_lazy_global(rt, x.ix(), k, d)
-      } catch {
-        _ => d
-      }
+      let seen = @runtime.web_lazy_global(rt, x.ix(), k, d)
       rt.from_descriptor(seen)
     }
     10 => Value::bool(rt.has(x, k))
@@ -25799,7 +25886,7 @@ fn proxy_lies(rt : Runtime, trap : String, key : Key, said : String, why : Strin
 }
 
 ///|
-fn proxy_call(rt : Runtime, o : Value, this : Value, args : Array[Value], target : Value) -> Value raise {
+fn proxy_call(rt : Runtime, o : Value, this : Value, args : MutArrayView[Value], target : Value) -> Value raise {
   if (!rt.is_callable(o) || (target.is_object() && !rt.is_constructor(o))) {
     raise rt.type_error("Proxy is not callable")
   }
@@ -25815,13 +25902,13 @@ fn proxy_call(rt : Runtime, o : Value, this : Value, args : Array[Value], target
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let arr = rt.new_array(args)
+    let arr = rt.new_array__bmoon_view(args)
     if target.is_undefined() {
-      { let _ret_val = rt.call(p.f, p.h, [p.t, this, arr]); {
+      { let _ret_val = rt.call__bmoon_view(p.f, p.h, [p.t, this, arr].mut_view()); {
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t, arr, target])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t, arr, target].mut_view())
     if !v.is_object() {
       raise rt.type_error("Proxy construct must return an object")
     }
@@ -25867,9 +25954,9 @@ fn proxy_access(rt : Runtime, o : UInt, key : Key, receiver : Value, value : Val
     }
     let k = rt.key_value(key)
     let v = (if get {
-      rt.call(p.f, p.h, [p.t, k, receiver])
+      rt.call__bmoon_view(p.f, p.h, [p.t, k, receiver].mut_view())
     } else {
-      rt.call(p.f, p.h, [p.t, k, value, receiver])
+      rt.call__bmoon_view(p.f, p.h, [p.t, k, value, receiver].mut_view())
     })._bmoon_copy()
     if (!get && !rt.truthy(v)) {
       { let _ret_val = (c_FALSE)._bmoon_copy(); {
@@ -25889,7 +25976,7 @@ fn proxy_access(rt : Runtime, o : UInt, key : Key, receiver : Value, value : Val
     }
     if ((rt.get_own(p.t.ix(), key) is Option::Some(d)) && ((d.flags & CONFIGURABLE) == 0U)) {
       if d.is_accessor() {
-        if ((get && d.get.is_undefined()) && !v.is_undefined()) {
+        if (get && d.get.is_undefined() && !v.is_undefined()) {
           let got = rt.describe(v)
           raise proxy_lies(rt, "get", key, "", { let _sb = StringBuilder(); _sb.write_string(" is a non-configurable accessor property on the proxy target and does not have a getter function, but the trap did not return 'undefined' (got '"); _sb.write_string(Show::to_string(got)); _sb.write_string("')"); _sb.to_string() })
         }
@@ -25952,7 +26039,7 @@ fn proxy_has_delete(rt : Runtime, o : UInt, k : Key, delete : Bool) -> Bool rais
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t, rt.key_value(k)])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t, rt.key_value(k)].mut_view())
     let answer = rt.truthy(v)
     if p.far {
       { let _ret_val = answer; {
@@ -26020,11 +26107,11 @@ fn proxy_proto(rt : Runtime, o : UInt, proto : Value) -> Value raise {
       }; return _ret_val }
     }
     let result = (if get {
-      rt.call(p.f, p.h, [p.t])
+      rt.call__bmoon_view(p.f, p.h, [p.t].mut_view())
     } else {
-      rt.call(p.f, p.h, [p.t, proto])
+      rt.call__bmoon_view(p.f, p.h, [p.t, proto].mut_view())
     })._bmoon_copy()
-    if ((get && !result.is_object()) && !result.is_null()) {
+    if (get && !result.is_object() && !result.is_null()) {
       raise proxy_invariant(rt)
     }
     if (!get && !rt.truthy(result)) {
@@ -26093,7 +26180,7 @@ fn proxy_extensible(rt : Runtime, o : UInt, prevent : Bool) -> Bool raise {
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t].mut_view())
     let answer = rt.truthy(v)
     if (p.far || (prevent && !answer)) {
       { let _ret_val = answer; {
@@ -26135,7 +26222,7 @@ fn proxy_own(rt : Runtime, o : UInt, k : Key) -> Desc? raise {
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t, rt.key_value(k)])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t, rt.key_value(k)].mut_view())
     if (!v.is_object() && !v.is_undefined()) {
       raise proxy_invariant(rt)
     }
@@ -26177,7 +26264,7 @@ fn proxy_own(rt : Runtime, o : UInt, k : Key) -> Desc? raise {
       if !compatible(rt, cur, d) {
         raise proxy_invariant(rt)
       }
-      if (((d.flags & CONFIGURABLE) == 0U) && (((cur.flags & CONFIGURABLE) != 0U) || ((d.is_data() && ((d.flags & WRITABLE) == 0U)) && ((cur.flags & WRITABLE) != 0U)))) {
+      if (((d.flags & CONFIGURABLE) == 0U) && (((cur.flags & CONFIGURABLE) != 0U) || (d.is_data() && ((d.flags & WRITABLE) == 0U) && ((cur.flags & WRITABLE) != 0U)))) {
         raise proxy_invariant(rt)
       }
     } else if (!extend_ || ((d.flags & CONFIGURABLE) == 0U)) {
@@ -26214,7 +26301,7 @@ fn proxy_define(rt : Runtime, o : UInt, k : Key, d : Desc) -> Bool raise {
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t, rt.key_value(k), rt.from_descriptor(d)])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t, rt.key_value(k), rt.from_descriptor(d)].mut_view())
     if !rt.truthy(v) {
       { let _ret_val = false; {
         rt.depth -= 1U
@@ -26276,7 +26363,7 @@ fn proxy_keys(rt : Runtime, o : UInt) -> Array[Key] raise {
         rt.no_gc -= 1U
       }; return _ret_val }
     }
-    let v = rt.call(p.f, p.h, [p.t])
+    let v = rt.call__bmoon_view(p.f, p.h, [p.t].mut_view())
     if !v.is_object() {
       raise proxy_invariant(rt)
     }
@@ -26344,7 +26431,7 @@ fn proxy_visible(rt : Runtime, k : Key) -> Bool {
 
 ///|
 fn install_set_ops(rt : Runtime, m : UInt) -> Unit {
-  rt.install(rt.proto(P_SET), m, [Def::{ name: "union", id: (32U + SET_UNION), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "intersection", id: (32U + SET_INTERSECTION), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "difference", id: (32U + SET_DIFFERENCE), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "symmetricDifference", id: (32U + SET_SYMMETRIC), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSubsetOf", id: (32U + SET_SUB), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSupersetOf", id: (32U + SET_SUPER), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isDisjointFrom", id: (32U + SET_DISJOINT), len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.proto(P_SET), m, [Def::{ name: "union", id: (32U + SET_UNION), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "intersection", id: (32U + SET_INTERSECTION), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "difference", id: (32U + SET_DIFFERENCE), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "symmetricDifference", id: (32U + SET_SYMMETRIC), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSubsetOf", id: (32U + SET_SUB), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSupersetOf", id: (32U + SET_SUPER), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isDisjointFrom", id: (32U + SET_DISJOINT), len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -26386,10 +26473,10 @@ fn set_op(rt : Runtime, op : UInt, o : Value, other : Value) -> Value raise {
   } else {
     ordered_new(rt, rt.proto(P_SET), CLASS_SET)
   })._bmoon_copy()
-  let walk_own = ((op == SET_SUB) || ((((own <= size) && (op != SET_SUPER)) && (op != SET_UNION)) && (op != SET_SYMMETRIC)))
+  let walk_own = ((op == SET_SUB) || ((own <= size) && (op != SET_SUPER) && (op != SET_UNION) && (op != SET_SYMMETRIC)))
   let mut it = Iter::{ object: (c_UNDEFINED)._bmoon_copy(), next: (c_UNDEFINED)._bmoon_copy() }
   if ((op == SET_UNION) || (op == SET_SYMMETRIC)) {
-    let obj = rt.call(keys, other, [])
+    let obj = rt.call__bmoon_view(keys, other, (([] : Array[Value]).mut_view()))
     it = direct_iterator(rt, obj)
   }
   if (((op == SET_UNION) || (op == SET_SYMMETRIC)) || (op == SET_DIFFERENCE)) {
@@ -26416,7 +26503,7 @@ fn set_op(rt : Runtime, op : UInt, o : Value, other : Value) -> Value raise {
         break
       }
       let k = rt.val(p)
-      let result = rt.call(has, other, [k])
+      let result = rt.call__bmoon_view(has, other, [k].mut_view())
       if rt.truthy(result) {
         if (op == SET_DISJOINT) {
           return (c_FALSE)._bmoon_copy()
@@ -26434,7 +26521,7 @@ fn set_op(rt : Runtime, op : UInt, o : Value, other : Value) -> Value raise {
     return (out)._bmoon_copy()
   }
   if it.object.is_undefined() {
-    let obj = rt.call(keys, other, [])
+    let obj = rt.call__bmoon_view(keys, other, (([] : Array[Value]).mut_view()))
     it = direct_iterator(rt, obj)
   }
   while (rt.step(it) is Option::Some(x)) {
@@ -26475,13 +26562,13 @@ fn group_items(rt : Runtime, items : Value, cb : Value, map : Bool) -> Value rai
       if (i >= 9007199254740991UL) {
         raise rt.type_error("Too many items")
       }
-      let key = rt.call(cb, c_UNDEFINED, [x, Value::uint(i)])
+      let key = rt.call__bmoon_view(cb, c_UNDEFINED, [x, Value::uint(i)].mut_view())
       let mut list = (c_UNDEFINED)._bmoon_copy()
       if map {
         let k = collection_key(key)
         let p = ordered_find(rt, out, k)
         if (p == 0U) {
-          list = rt.new_array([])
+          list = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
           ordered_insert(rt, out, k, list)
         } else {
           list = rt.val((p + 1U))
@@ -26490,7 +26577,7 @@ fn group_items(rt : Runtime, items : Value, cb : Value, map : Bool) -> Value rai
         let k = rt.to_key(key)
         list = rt.get(out, k)
         if list.is_undefined() {
-          list = rt.new_array([])
+          list = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
           rt.define(out, k, list)
         }
       }
@@ -26508,7 +26595,7 @@ fn group_items(rt : Runtime, items : Value, cb : Value, map : Bool) -> Value rai
 
 ///|
 fn sort_order(rt : Runtime, f : Value, x : Value, y : Value) -> Double raise {
-  let result = rt.call_rooted(f, c_UNDEFINED, [x, y])
+  let result = rt.call_rooted__bmoon_view(f, c_UNDEFINED, [x, y].mut_view())
   let v = rt.to_number(result)
   if v.is_nan() {
     0.0
@@ -26619,7 +26706,7 @@ fn insert_sorted(rt : Runtime, f : Value, a : Array[Value], low : UInt64, start 
     let mut l = low
     let mut r = i
     while (l < r) {
-      let mid = (l + ((r - l) >> 1))
+      let mid = (l + ((r - l) >> @runtime.to_i32(1)))
       if (sort_order(rt, f, pivot, a[(mid).to_int()]) < 0.0) {
         r = mid
       } else {
@@ -26671,7 +26758,7 @@ fn gallop(rt : Runtime, f : Value, a : Array[Value], key : Value, base : UInt64,
     last = from
   }
   while (last < offset) {
-    let mid = (last + ((offset - last) >> 1))
+    let mid = (last + ((offset - last) >> @runtime.to_i32(1)))
     if beyond(rt, f, a[((base + mid)).to_int()], key, left) {
       last = (mid + 1UL)
     } else {
@@ -26764,14 +26851,14 @@ fn merge_low(rt : Runtime, t : Tim, a : Array[Value], from : UInt64, left : UInt
         losses = 0UL
       }
       dest += 1UL
-      if (((lb > 0UL) && (la > 1UL)) && (@runtime.num_max(wins, losses) >= t.gallop)) {
+      if ((lb > 0UL) && (la > 1UL) && (@runtime.num_max(wins, losses) >= t.gallop)) {
         galloping = true
         again = true
         t.gallop += 1UL
       }
       continue
     }
-    if ((!again && (wins < SORT_MIN_GALLOP)) && (losses < SORT_MIN_GALLOP)) {
+    if (!again && (wins < SORT_MIN_GALLOP) && (losses < SORT_MIN_GALLOP)) {
       t.gallop += 1UL
       galloping = false
       wins = 0UL
@@ -26856,14 +26943,14 @@ fn merge_high(rt : Runtime, t : Tim, a : Array[Value], from : UInt64, left : UIn
         losses += 1UL
         wins = 0UL
       }
-      if (((la > 0UL) && (lb > 1UL)) && (@runtime.num_max(wins, losses) >= t.gallop)) {
+      if ((la > 0UL) && (lb > 1UL) && (@runtime.num_max(wins, losses) >= t.gallop)) {
         galloping = true
         again = true
         t.gallop += 1UL
       }
       continue
     }
-    if ((!again && (wins < SORT_MIN_GALLOP)) && (losses < SORT_MIN_GALLOP)) {
+    if (!again && (wins < SORT_MIN_GALLOP) && (losses < SORT_MIN_GALLOP)) {
       t.gallop += 1UL
       galloping = false
       wins = 0UL
@@ -26946,7 +27033,7 @@ fn shared_this_key(rt : Runtime, frame : Frame) -> Key {
   while ((index != NIL) && (tree.funcs[(index).to_int()].kind is Arrow)) {
     index = tree.funcs[(index).to_int()].parent
   }
-  let evaluated = (((index == 0U) && tree.in_function) && (tree.outer_kind is @js_parse.FuncKind::DerivedConstructor))
+  let evaluated = ((index == 0U) && tree.in_function && (tree.outer_kind is @js_parse.FuncKind::DerivedConstructor))
   if evaluated {
     return rt.key("this")
   }
@@ -26992,9 +27079,9 @@ fn collection_key(x : Value) -> Value {
 
 ///|
 fn lib_mix(x : UInt) -> UInt {
-  let mut v = ((x ^ (x >> 16)) * 0x7feb352dU)
-  v = ((v ^ (v >> 15)) * 0x846ca68bU)
-  (v ^ (v >> 16))
+  let mut v = ((x ^ (x >> @runtime.to_i32(16))) * 0x7feb352dU)
+  v = ((v ^ (v >> @runtime.to_i32(15))) * 0x846ca68bU)
+  (v ^ (v >> @runtime.to_i32(16)))
 }
 
 ///|
@@ -27008,11 +27095,11 @@ fn collection_hash(rt : Runtime, k : Value) -> UInt {
   if k.is_bigint() {
     let mut h : UInt = 1U
     for d in rt.bigint_digits(k) {
-      h = lib_mix(((h ^ @runtime.to_u32(d)) ^ @runtime.to_u32((d >> 32))))
+      h = lib_mix(((h ^ @runtime.to_u32(d)) ^ @runtime.to_u32((d >> @runtime.to_i32(32)))))
     }
     return h
   }
-  lib_mix((k.ix() ^ @runtime.to_u32((k.bits >> 32))))
+  lib_mix((k.ix() ^ @runtime.to_u32((k.bits >> @runtime.to_i32(32)))))
 }
 
 ///|
@@ -27043,7 +27130,7 @@ fn ordered_find(rt : Runtime, o : Value, k : Value) -> UInt {
       return 0
     }
     let x = rt.val((list + p))
-    if (((x.bits == k.bits) || ((k.is_string() && x.is_string()) && rt.str_eq(x, k))) || ((k.is_bigint() && x.is_bigint()) && bigint_eq(rt, x, k))) {
+    if (((x.bits == k.bits) || (k.is_string() && x.is_string() && rt.str_eq(x, k))) || (k.is_bigint() && x.is_bigint() && bigint_eq(rt, x, k))) {
       return (list + p)
     }
     h = ((h + 1U) & (n - 1U))
@@ -27150,7 +27237,7 @@ fn ordered_next(rt : Runtime, o : Value, c : OrderedCursor) -> UInt {
 ///|
 fn install_uri_functions(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: uri_dispatch })
-  rt.install(rt.global(), m, [Def::{ name: "encodeURI", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "encodeURIComponent", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "decodeURI", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "decodeURIComponent", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.global(), m, [Def::{ name: "encodeURI", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "encodeURIComponent", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "decodeURI", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "decodeURIComponent", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -27196,7 +27283,7 @@ fn uri_unescaped(c : UInt) -> Bool {
 fn escape_octet(buf : StrBuf, n : UInt) -> Unit {
   let hex = "0123456789ABCDEF"
   buf.push_unit(37U)
-  buf.push_unit(@runtime.to_u32(@runtime.str_byte(hex, (@runtime.to_u64((n >> 4))).to_int())))
+  buf.push_unit(@runtime.to_u32(@runtime.str_byte(hex, (@runtime.to_u64((n >> @runtime.to_i32(4)))).to_int())))
   buf.push_unit(@runtime.to_u32(@runtime.str_byte(hex, (@runtime.to_u64((n & 15U))).to_int())))
 }
 
@@ -27207,15 +27294,15 @@ fn escape_point(buf : StrBuf, cp : UInt) -> Unit {
     return
   }
   if (cp < 2048U) {
-    escape_octet(buf, (192U | (cp >> 6)))
+    escape_octet(buf, (192U | (cp >> @runtime.to_i32(6))))
   } else {
     if (cp < 65536U) {
-      escape_octet(buf, (224U | (cp >> 12)))
+      escape_octet(buf, (224U | (cp >> @runtime.to_i32(12))))
     } else {
-      escape_octet(buf, (240U | (cp >> 18)))
-      escape_octet(buf, (128U | ((cp >> 12) & 63U)))
+      escape_octet(buf, (240U | (cp >> @runtime.to_i32(18))))
+      escape_octet(buf, (128U | ((cp >> @runtime.to_i32(12)) & 63U)))
     }
-    escape_octet(buf, (128U | ((cp >> 6) & 63U)))
+    escape_octet(buf, (128U | ((cp >> @runtime.to_i32(6)) & 63U)))
   }
   escape_octet(buf, (128U | (cp & 63U)))
 }
@@ -27242,7 +27329,7 @@ fn uri_octet(rt : Runtime, s : Chars, i : UInt) -> UInt raise {
   if ((hi >= 16U) || (lo >= 16U)) {
     raise uri_invalid(rt)
   }
-  ((hi << 4) | lo)
+  ((hi << @runtime.to_i32(4)) | lo)
 }
 
 ///|
@@ -27269,7 +27356,7 @@ fn uri_transform(rt : Runtime, id : UInt, v : Value) -> Value raise {
           if ((low < 0xdc00U) || (low > 0xdfffU)) {
             raise uri_invalid(rt)
           }
-          c = ((65536U + ((c - 0xd800U) << 10)) + (low - 0xdc00U))
+          c = ((65536U + ((c - 0xd800U) << @runtime.to_i32(10))) + (low - 0xdc00U))
           i += 1U
         }
         escape_point(buf, c)
@@ -27304,7 +27391,7 @@ fn uri_transform(rt : Runtime, id : UInt, v : Value) -> Value raise {
           if ((octet < 128U) || (octet > 191U)) {
             raise uri_invalid(rt)
           }
-          cp = ((cp << 6) | (octet & 63U))
+          cp = ((cp << @runtime.to_i32(6)) | (octet & 63U))
         }
         if (((((more == 2U) && (cp < 2048U)) || ((more == 3U) && (cp < 65536U))) || ((cp >= 0xd800U) && (cp <= 0xdfffU))) || (cp > 0x10ffffU)) {
           raise uri_invalid(rt)
@@ -27436,7 +27523,7 @@ fn weak_call(rt : Runtime, op : UInt, set : Bool, o : Value, x : Value, y : Valu
     return (c_UNDEFINED)._bmoon_copy()
   }
   let value = (if (op == 6U) {
-    rt.call(y, c_UNDEFINED, [x])
+    rt.call__bmoon_view(y, c_UNDEFINED, [x].mut_view())
   } else if set {
     (c_TRUE)._bmoon_copy()
   } else {
@@ -27467,12 +27554,12 @@ fn install_weak(rt : Runtime) -> Unit {
   let ctor = rt.new_ctor(m, 0U, "WeakRef", 1U, p)
   rt.define_global("WeakRef", ctor)
   rt.set_tag(p, "WeakRef")
-  rt.install(p, m, [Def::{ name: "deref", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "deref", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   let f = rt.proto(P_FINALIZATION_REGISTRY)
   let reg = rt.new_ctor(m, 2U, "FinalizationRegistry", 1U, f)
   rt.define_global("FinalizationRegistry", reg)
   rt.set_tag(f, "FinalizationRegistry")
-  rt.install(f, m, [Def::{ name: "register", id: 3U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "unregister", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(f, m, [Def::{ name: "register", id: 3U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "unregister", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -27532,7 +27619,7 @@ fn weak_reference(rt : Runtime, id : UInt, a : Args) -> Value raise {
       raise rt.type_error("Expected cleanup callback")
     }
     let proto = rt.proto_from_new_target(P_FINALIZATION_REGISTRY)
-    return rt.new_state_object(proto, STATE_FINALIZATION, [x, c_UNDEFINED])
+    return rt.new_state_object__bmoon_view(proto, STATE_FINALIZATION, [x, c_UNDEFINED].mut_view())
   }
   if (id == 5U) {
     let cleanup = rt.callee(a)
@@ -27540,7 +27627,7 @@ fn weak_reference(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if !registry.is_undefined() {
       let held = rt.hidden(cleanup, 3U)
       let _ = unlink_registration(rt, registry, cleanup, true)
-      let _ = rt.call(rt.hidden(registry, 1U), c_UNDEFINED, [held])
+      let _ = rt.call__bmoon_view(rt.hidden(registry, 1U), c_UNDEFINED, [held].mut_view())
     }
     return (c_UNDEFINED)._bmoon_copy()
   }
@@ -27562,7 +27649,7 @@ fn weak_reference(rt : Runtime, id : UInt, a : Args) -> Value raise {
     make_weak_ref(rt, c_NULL, token)
   })._bmoon_copy()
   let m = (rt.hidden(rt.callee(a), 0U).ix() & 4095U)
-  let cleanup = rt.new_native_with(m, 5U, "", 0U, [this, held, weak, rt.hidden(this, 2U), target])
+  let cleanup = rt.new_native_with__bmoon_view(m, 5U, "", 0U, [this, held, weak, rt.hidden(this, 2U), target].mut_view())
   rt.set_hidden(target, 1U, cleanup)
   rt.set_hidden(this, 2U, cleanup)
   (c_UNDEFINED)._bmoon_copy()
@@ -27579,7 +27666,7 @@ fn unlink_registration(rt : Runtime, reg : Value, key : Value, single : Bool) ->
       break
     }
     let weak = rt.hidden(cur, 4U)
-    if ((single && (cur == key)) || ((!single && weak.is_object()) && (rt.hidden(weak, 0U) == key))) {
+    if ((single && (cur == key)) || (!single && weak.is_object() && (rt.hidden(weak, 0U) == key))) {
       rt.set_hidden(prev, slot, rt.hidden(cur, 5U))
       rt.set_hidden(rt.hidden(cur, 6U), 1U, c_UNDEFINED)
       for i in 2U..<7U {
@@ -27675,11 +27762,12 @@ fn zip_inputs(rt : Runtime, s : Ref[UInt], keyed : Bool, input : Value, padding 
       try {
         zip_push(rt, s, v, c_UNDEFINED)
       } catch {
-        e => {
+        Throw::Throw(..) as e => {
           zip_after_throw(rt, s.val)
           close_after_throw(rt, it)
           raise e
         }
+        _ => abort("uncaught error")
       }
     }
   }
@@ -27744,10 +27832,11 @@ fn make_zip(rt : Runtime, id : UInt, input : Value, opts : Value) -> Value raise
   try {
     { let _ref_1 = Ref(s); let _res = zip_inputs(rt, _ref_1, (id == HELP_KEYED), input, padding); s = _ref_1.val; _res }
   } catch {
-    e => {
+    Throw::Throw(..) as e => {
       zip_after_throw(rt, s)
       raise e
     }
+    _ => abort("uncaught error")
   }
   make_helper(rt, id, Iter::{ object: (c_UNDEFINED)._bmoon_copy(), next: (c_UNDEFINED)._bmoon_copy() }, Value::cell(s))
 }
@@ -27759,7 +27848,7 @@ fn zip_next(rt : Runtime, s : UInt, keyed : Bool) -> Value? raise {
   let result = (if keyed {
     rt.new_object_with(c_NULL, CLASS_OBJECT, 0U)
   } else {
-    rt.new_array([])
+    rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   })._bmoon_copy()
   let mut check_done = false
   let mut any = false
@@ -27829,7 +27918,7 @@ fn install_math(rt : Runtime) -> Unit {
     let k = rt.key(names[(i).to_int()])
     rt.define_flags(obj, k, Value::num(vals[(i).to_int()]), 0U)
   }
-  rt.install(obj, m, [Def::{ name: "abs", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "acos", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "acosh", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asin", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asinh", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atan", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atanh", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cbrt", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "ceil", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "clz32", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cos", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cosh", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exp", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "expm1", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "f16round", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "floor", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fround", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log1p", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log2", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log10", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "round", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sign", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sin", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sinh", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sqrt", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "tan", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "tanh", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trunc", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atan2", id: 29U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "imul", id: 30U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pow", id: 31U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "hypot", id: 32U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "max", id: 33U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "min", id: 34U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "random", id: 35U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sumPrecise", id: 36U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(obj, m, [Def::{ name: "abs", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "acos", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "acosh", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asin", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "asinh", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atan", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atanh", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cbrt", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "ceil", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "clz32", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cos", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "cosh", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exp", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "expm1", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "f16round", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "floor", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fround", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log1p", id: 18U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log2", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "log10", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "round", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sign", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sin", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sinh", id: 24U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sqrt", id: 25U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "tan", id: 26U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "tanh", id: 27U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trunc", id: 28U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "atan2", id: 29U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "imul", id: 30U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pow", id: 31U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "hypot", id: 32U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "max", id: 33U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "min", id: 34U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "random", id: 35U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sumPrecise", id: 36U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -27870,18 +27959,18 @@ fn math_call(rt : Runtime, id : UInt, a : Args) -> Double raise {
     } else {
       rt.random
     }
-    n = (n ^ (n << 13))
-    n = (n ^ (n >> 7))
-    n = (n ^ (n << 17))
+    n = (n ^ (n << @runtime.to_i32(13)))
+    n = (n ^ (n >> @runtime.to_i32(7)))
+    n = (n ^ (n << @runtime.to_i32(17)))
     rt.random = n
-    return (@runtime.to_f64((n >> 11)) / 9007199254740992.0)
+    return (@runtime.to_f64((n >> @runtime.to_i32(11))) / 9007199254740992.0)
   }
   if (id == 32U) {
     let values = Array::new(capacity=(@runtime.to_u64(a.argc)).to_int())
     for i in 0U..<a.argc {
       values.push(rt.to_number(rt.arg(a, i)))
     }
-    return @js_num.hypot(values)
+    return @js_num.hypot__bmoon_view((values).mut_view())
   }
   if ((id == 33U) || (id == 34U)) {
     let max = (id == 33U)
@@ -27896,7 +27985,7 @@ fn math_call(rt : Runtime, id : UInt, a : Args) -> Double raise {
         (n > v)
       } else {
         (n < v)
-      })) || (((n == 0.0) && (v == 0.0)) && ((n.reinterpret_as_uint64() == 0UL) == max))) {
+      })) || ((n == 0.0) && (v == 0.0) && ((n.reinterpret_as_uint64() == 0UL) == max))) {
         v = n
       }
     }
@@ -27945,7 +28034,9 @@ fn precise_sum(rt : Runtime, items : Value) -> Double raise {
   let it = rt.iterate(items)
   while (rt.step(it) is Option::Some(v)) {
     if !v.is_number() {
-      let _ = (try { Ok(rt.close_iter(it)) } catch { _e => Err(_e) })
+      let _ = (try { Ok(rt.close_iter(it)) } catch {
+        _e => Result::Err(_e)
+      })
       raise rt.type_error("Expected a number")
     }
     sum.add(v.as_num())
@@ -28006,22 +28097,26 @@ fn resolve_url(rt : Runtime, from : String, name : String) -> String? {
     }
     return Option::Some(s)
   }
-  if ((!name.starts_with("/") && !name.starts_with("./")) && !name.starts_with("../")) {
-    let u = match (try { Ok(@runtime.url_parse(name)) } catch { _e => Err(_e) }) {
+  if (!name.starts_with("/") && !name.starts_with("./") && !name.starts_with("../")) {
+    let u = match (try { Ok(@runtime.url_parse(name)) } catch {
+      _e => Result::Err(_e)
+    }) {
       Result::Ok(u) => u
       _ => {
         return Option::None
       }
     }
-    return Option::Some(@runtime.blood_clone(u.text))
+    return Option::Some(u.text)
   }
-  let u = match (try { Ok(@runtime.url_resolve(from, name)) } catch { _e => Err(_e) }) {
+  let u = match (try { Ok(@runtime.url_resolve(from, name)) } catch {
+    _e => Result::Err(_e)
+  }) {
     Result::Ok(u) => u
     _ => {
       return Option::None
     }
   }
-  Option::Some(@runtime.blood_clone(u.text))
+  Option::Some(u.text)
 }
 
 ///|
@@ -28032,7 +28127,7 @@ fn module_source(rt : Runtime, url : String, json : Bool) -> String raise {
   if (rt.module_loader is Option::Some(hook)) {
     let load = hook.load
     if (load(rt.host, url, json) is Option::Some(src)) {
-      return @runtime.blood_clone(src)
+      return src
     }
   }
   raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string("Failed to fetch dynamically imported module: "); _sb.write_string(Show::to_string(url)); _sb.to_string() })
@@ -28041,10 +28136,10 @@ fn module_source(rt : Runtime, url : String, json : Bool) -> String raise {
 ///|
 fn parse_module(rt : Runtime, src : String, url : String, json : Bool) -> UInt raise {
   let tree = try {
-    @js_parse.parse(@runtime.to_byte_array(if json {
-      ""
+    @js_parse.parse__bmoon_view(@runtime.to_byte_view(if json {
+      @runtime.to_byte_view("")
     } else {
-      src
+      @runtime.to_byte_view(src)
     }), Module, @js_parse.Options::_bmoon_default())
   } catch {
     @js_parse.SyntaxError(message=message, pos=pos) => raise source_error(rt, message, src, url, pos)
@@ -28069,7 +28164,7 @@ fn record_module(rt : Runtime, tree : @js_parse.Program, url : String, json : Bo
   let meta = rt.new_object_with(c_NULL, CLASS_OBJECT, 0U)
   let location = rt.str(url)
   rt.define(meta, sym_URL, location)
-  let resolver = rt.new_native_with(rt.modules.dispatcher, 5U, "resolve", 1U, [Value::raw(@runtime.to_u64(unit))])
+  let resolver = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 5U, "resolve", 1U, [Value::raw(@runtime.to_u64(unit))].mut_view())
   let resolve = rt.key("resolve")
   rt.define(meta, resolve, resolver)
   let promise = rt.new_promise()
@@ -28088,12 +28183,12 @@ fn record_module(rt : Runtime, tree : @js_parse.Program, url : String, json : Bo
   }
   if json {
     try {
-      @js_json.validate(@runtime.to_byte_array(src))
+      @js_json.validate__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(src)))
     } catch {
       @js_json.Bad(at=at) => raise rt.syntax_error({ let _sb = StringBuilder(); _sb.write_string("Invalid JSON module at byte "); _sb.write_string(Show::to_string(at)); _sb.to_string() })
       _ => abort("uncaught error")
     }
-    let value = json_parse(rt, @runtime.to_byte_array(src), c_UNDEFINED, 0UL)
+    let value = json_parse(rt, @runtime.to_byte_view(@runtime.to_byte_view(src)), c_UNDEFINED, 0UL)
     rt.define_flags(env, sym_DEFAULT, value, 0U)
   }
   id
@@ -28132,7 +28227,7 @@ fn fetch_graph(rt : Runtime, url : String, json : Bool, entry : String?, inline 
   } else if (!json && rt.modules.parsed.contains(address)) {
     match @runtime.map_shift_remove(rt.modules.parsed, address) {
       Option::Some(tree) => {
-        let reusable = ((!inline && eligible(rt.host, @runtime.len(tree.text()))) && !url.starts_with("data:"))
+        let reusable = (!inline && eligible(rt.host, @runtime.len(tree.text())) && !url.starts_with("data:"))
         let result = record_module(rt, tree, url, false, "")
         if reusable {
           rt.units[(rt.modules.entries[(result).to_int()].unit).to_int()].reusable = true
@@ -28177,18 +28272,18 @@ fn fetch_graph(rt : Runtime, url : String, json : Bool, entry : String?, inline 
         raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string("Cannot resolve "); _sb.write_string(Show::to_string(name)); _sb.to_string() })
       }
     }
-    let attrs = rt.units[(unit).to_int()].tree.list(req.attributes)
-    if ((@runtime.len(attrs) == 2UL) && (rt.units[(unit).to_int()].tree.str(attrs[0]) == @runtime.to_byte_array("type"))) {
-      let kind = rt.units[(unit).to_int()].tree.str(attrs[1])
-      if ((kind == @runtime.to_byte_array("text")) || (kind == @runtime.to_byte_array("bytes"))) {
-        let binary = (kind == @runtime.to_byte_array("bytes"))
+    let attrs : MutArrayView[UInt] = (rt.units[(unit).to_int()].tree.list(req.attributes)).mut_view()
+    if ((@runtime.len(attrs) == 2UL) && @runtime.bytes_eq(rt.units[(unit).to_int()].tree.str(attrs[0]), "type")) {
+      let kind : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.units[(unit).to_int()].tree.str(attrs[1])))
+      if (@runtime.bytes_eq(kind, "text") || @runtime.bytes_eq(kind, "bytes")) {
+        let binary = @runtime.bytes_eq(kind, "bytes")
         let dep = data_module(rt, child, binary)
         rt.modules.entries[(id).to_int()].deps.push(dep)
         continue
       }
     }
     let as_json = !attrs.is_empty()
-    if (as_json && (((@runtime.len(attrs) != 2UL) || !(rt.units[(unit).to_int()].tree.str(attrs[0]) == @runtime.to_byte_array("type"))) || !(rt.units[(unit).to_int()].tree.str(attrs[1]) == @runtime.to_byte_array("json")))) {
+    if (as_json && (((@runtime.len(attrs) != 2UL) || !@runtime.bytes_eq(rt.units[(unit).to_int()].tree.str(attrs[0]), "type")) || !@runtime.bytes_eq(rt.units[(unit).to_int()].tree.str(attrs[1]), "json"))) {
       raise rt.syntax_error("Unsupported import attributes")
     }
     let dep = fetch_graph(rt, child, as_json, Option::None, false, (depth + 1U))
@@ -28470,7 +28565,7 @@ fn instantiate(rt : Runtime, id : UInt) -> Unit raise {
   }
   for i in 0UL..<@runtime.len(rt.units[(u).to_int()].tree.exports) {
     let e = rt.units[(u).to_int()].tree.exports[(i).to_int()]
-    if (((e.module != NIL) && !e.whole) && !rt.modules.entries[(id).to_int()].exports.contains(rt.units[(u).to_int()].keys[(e.name).to_int()].bits)) {
+    if ((e.module != NIL) && !e.whole && !rt.modules.entries[(id).to_int()].exports.contains(rt.units[(u).to_int()].keys[(e.name).to_int()].bits)) {
       raise rt.syntax_error("Unresolved re-export")
     }
   }
@@ -28493,7 +28588,7 @@ fn instantiate(rt : Runtime, id : UInt) -> Unit raise {
       let from = @runtime.text_from_utf8_lossy(rt.units[(u).to_int()].tree.str(rt.units[(u).to_int()].tree.requests[(imp.module).to_int()].specifier))
       raise rt.syntax_error({ let _sb = StringBuilder(); _sb.write_string("The requested module '"); _sb.write_string(Show::to_string(from)); _sb.write_string("' does not provide an export named '"); _sb.write_string(Show::to_string(text)); _sb.write_string("'"); _sb.to_string() })
     }
-    let getter = rt.new_native_with(rt.modules.dispatcher, 0U, "", 0U, [ns, Value::{ bits: key.bits }])
+    let getter = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 0U, "", 0U, [ns, Value::{ bits: key.bits }].mut_view())
     let _ = rt.ordinary_define(env.ix(), local_, Desc::accessor(getter, c_UNDEFINED, 0U))
   }
 }
@@ -28580,7 +28675,7 @@ fn execute_module(rt : Runtime, id : UInt) -> Unit {
   if !rt.modules.entries[(id).to_int()].json {
     let f = closure(rt, rt.units[(unit).to_int()].first, rt.modules.entries[(id).to_int()].env)
     let result = (try {
-      rt.call_open(f, c_UNDEFINED, [])
+      rt.call_open__bmoon_view(f, c_UNDEFINED, (([] : Array[Value]).mut_view()))
     } catch {
       Throw::Throw(v=v) => {
         rt.reject(p, v)
@@ -28657,7 +28752,7 @@ fn visit_module(rt : Runtime, id : UInt, stack : Array[UInt], depth : UInt) -> U
     let state = rt.hidden(q, 0U).bits
     if (state == 2UL) {
       let reason = rt.hidden(q, 1U)
-      let handled = rt.new_native_with(rt.modules.dispatcher, 4U, "", 1U, [c_UNDEFINED])
+      let handled = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 4U, "", 1U, [c_UNDEFINED].mut_view())
       let _ = rt.then(q, c_UNDEFINED, handled)
       rt.reject(p, reason)
       break
@@ -28665,8 +28760,8 @@ fn visit_module(rt : Runtime, id : UInt, stack : Array[UInt], depth : UInt) -> U
     if (state == 0UL) {
       rt.modules.entries[(id).to_int()].pending += 1U
       let key = Value::raw(@runtime.to_u64(id))
-      let yes = rt.new_native_with(rt.modules.dispatcher, 1U, "", 0U, [key])
-      let no = rt.new_native_with(rt.modules.dispatcher, 2U, "", 1U, [key])
+      let yes = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 1U, "", 0U, [key].mut_view())
+      let no = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 2U, "", 1U, [key].mut_view())
       let _ = rt.then(q, yes, no)
     }
   }
@@ -28766,13 +28861,13 @@ fn schedule_import(rt : Runtime, unit : UInt, x : Value, options : Value, phase 
     rt.modules.dispatcher = m
   }
   let address = rt.str(url)
-  let job = rt.new_native_with(rt.modules.dispatcher, 3U, "", 0U, [p, address, Value::bool(json), Value::raw(@runtime.to_u64((phase | data)))])
+  let job = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 3U, "", 0U, [p, address, Value::bool(json), Value::raw(@runtime.to_u64((phase | data)))].mut_view())
   rt.enqueue(job)
 }
 
 ///|
 fn import_job(rt : Runtime, p : Value, url : String, json : Bool, phase : UInt) -> Unit raise {
-  if ((!rt.modules.ids.contains(module_key(rt.realm, url, json)) && (rt.module_loader is Option::Some(hook))) && (hook.request is Option::Some(request))) {
+  if (!rt.modules.ids.contains(module_key(rt.realm, url, json)) && (rt.module_loader is Option::Some(hook)) && (hook.request is Option::Some(request))) {
     let token = request(rt.host, url, json)
     if (token == NIL) {
       raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string("Failed to fetch dynamically imported module: "); _sb.write_string(Show::to_string(url)); _sb.to_string() })
@@ -28833,8 +28928,8 @@ fn fulfill_import(rt : Runtime, p : Value, url : String, json : Bool, phase : UI
       rt.resolve(p, ns)
       return
     }
-    let ok = rt.new_native_with(rt.modules.dispatcher, 6U, "", 0U, [p, ns, Value::raw(@runtime.len(deps))])
-    let err = rt.new_native_with(rt.modules.dispatcher, 7U, "", 1U, [p])
+    let ok = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 6U, "", 0U, [p, ns, Value::raw(@runtime.len(deps))].mut_view())
+    let err = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 7U, "", 1U, [p].mut_view())
     for dep in deps {
       let evaluation = evaluate_graph(rt, dep)
       let _ = rt.then(evaluation, ok, err)
@@ -28843,7 +28938,7 @@ fn fulfill_import(rt : Runtime, p : Value, url : String, json : Bool, phase : UI
   }
   let evaluation = evaluate_graph(rt, id)
   let ns = (rt.modules.entries[(id).to_int()].ns)._bmoon_copy()
-  let provide_ns = rt.new_native_with(rt.modules.dispatcher, 4U, "", 0U, [ns])
+  let provide_ns = rt.new_native_with__bmoon_view(rt.modules.dispatcher, 4U, "", 0U, [ns].mut_view())
   react(rt, evaluation, provide_ns, c_UNDEFINED, p)
 }
 
@@ -28971,13 +29066,15 @@ fn fixture_module(_h : @runtime.WebHost[@js_parse.Program, ScriptCache], from : 
   if (name == "pkg") {
     return Option::Some("https://example.org/a.js")
   }
-  let url = match (try { Ok(@runtime.url_resolve(from, name)) } catch { _e => Err(_e) }) {
+  let url = match (try { Ok(@runtime.url_resolve(from, name)) } catch {
+    _e => Result::Err(_e)
+  }) {
     Result::Ok(url) => url
     _ => {
       return Option::None
     }
   }
-  Option::Some(@runtime.blood_clone(url.text))
+  Option::Some(url.text)
 }
 
 ///|
@@ -29049,9 +29146,9 @@ pub fn install_jsnum(rt : Runtime) -> Unit {
   rt.set_intrinsic(P_NUMBER, p)
   let ctor = rt.new_ctor(m, 0U, "Number", 1U, p)
   rt.define_global("Number", ctor)
-  rt.install(p, m, [Def::{ name: "valueOf", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toFixed", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toPrecision", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toExponential", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 6U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(ctor, m, [Def::{ name: "isNaN", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFinite", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isInteger", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSafeInteger", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(rt.global(), m, [Def::{ name: "isNaN", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFinite", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "valueOf", id: 1U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toString", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toFixed", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toPrecision", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toExponential", id: 5U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 6U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "isNaN", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFinite", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isInteger", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isSafeInteger", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.global(), m, [Def::{ name: "isNaN", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isFinite", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   for i in 0U..<2U {
     let name = if (i == 0U) {
       "parseInt"
@@ -29162,16 +29259,16 @@ fn numeric_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if c.wide {
       let b = numeric_bytes(rt, s)
       return Value::num(if (id == 13U) {
-        @js_num.parse_int(@runtime.to_byte_array(b), radix)
+        @js_num.parse_int__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)), radix)
       } else {
-        @js_num.parse_float(@runtime.to_byte_array(b))
+        @js_num.parse_float__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
       })
     }
-    let b = rt.narrow(c)
+    let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c)))
     return Value::num(if (id == 13U) {
-      @js_num.parse_int(@runtime.to_byte_array(b), radix)
+      @js_num.parse_int__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)), radix)
     } else {
-      @js_num.parse_float(@runtime.to_byte_array(b))
+      @js_num.parse_float__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
     })
   }
   if (id >= 7U) {
@@ -29229,9 +29326,9 @@ fn numeric_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
 }
 
 ///|
-fn num_method(rt : Runtime, receiver : Value, name : String, args : Array[Value]) -> Value raise {
+fn num_method(rt : Runtime, receiver : Value, name : String, args : MutArrayView[Value]) -> Value raise {
   let k = rt.key(name)
-  rt.invoke(receiver, k, args)
+  rt.invoke__bmoon_view(receiver, k, args)
 }
 
 ///|
@@ -29357,7 +29454,7 @@ fn ordinary_get_own(rt : Runtime, o : UInt, key : Key) -> Desc? {
         return Option::Some(Desc::data(v, elem_flags(rt, o)))
       }
     }
-    if ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_INDEXES) == (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) == (0 : Byte)) {
       return Option::None
     }
   }
@@ -29481,7 +29578,7 @@ pub fn Runtime::get_prop(rt : Runtime, o : UInt, key : Key, receiver : Value) ->
         if d.get.is_undefined() {
           return (c_UNDEFINED)._bmoon_copy()
         }
-        return rt.call(d.get, receiver, [])
+        return rt.call__bmoon_view(d.get, receiver, (([] : Array[Value]).mut_view()))
       }
     } else {
       if key.is_index() {
@@ -29505,7 +29602,7 @@ pub fn Runtime::get_prop(rt : Runtime, o : UInt, key : Key, receiver : Value) ->
           return (v)._bmoon_copy()
         }
         let g = rt.val((v.ix() + 1U))
-        if ((((key == sym_CALLER) || (key == sym_ARGUMENTS)) && (g == rt.proto(F_THROW_TYPE_ERROR))) && (at == rt.proto(P_FUNCTION).ix())) {
+        if (((key == sym_CALLER) || (key == sym_ARGUMENTS)) && (g == rt.proto(F_THROW_TYPE_ERROR)) && (at == rt.proto(P_FUNCTION).ix())) {
           if (key == sym_CALLER) {
             if (sloppy_caller(rt, receiver) is Option::Some(caller)) {
               return (caller)._bmoon_copy()
@@ -29517,7 +29614,7 @@ pub fn Runtime::get_prop(rt : Runtime, o : UInt, key : Key, receiver : Value) ->
         if g.is_undefined() {
           return (c_UNDEFINED)._bmoon_copy()
         }
-        return rt.call(g, receiver, [])
+        return rt.call__bmoon_view(g, receiver, (([] : Array[Value]).mut_view()))
       }
     }
     at = rt.shapes[(rt.shape_of(at)).to_int()].proto
@@ -29547,7 +29644,7 @@ pub fn Runtime::has_prop(rt : Runtime, o : UInt, key : Key) -> Bool raise {
     if ((class == CLASS_TYPED_ARRAY) && (typed_index(rt, key) is Option::Some(i))) {
       return (i < typed_length(rt, Value::object(at)))
     }
-    if ((!key.is_index() && !is_exotic(class)) && ((rt.heap[(at).to_int()] & HF_LAZY) == 0UL)) {
+    if (!key.is_index() && !is_exotic(class) && ((rt.heap[(at).to_int()] & HF_LAZY) == 0UL)) {
       let shape = rt.shape_of(at)
       if (rt.find_prop(shape, key) != NIL) {
         return true
@@ -29568,7 +29665,7 @@ pub fn Runtime::has_prop(rt : Runtime, o : UInt, key : Key) -> Bool raise {
 
 ///|
 pub fn Runtime::set_prop(rt : Runtime, o : UInt, key : Key, v : Value, receiver : Value) -> Bool raise {
-  if (((receiver == Value::object(o)) && (rt.kind_of(o) == CLASS_HOST_EXOTIC)) && rt.exotic(EXOTIC_SET, o, key, v)) {
+  if ((receiver == Value::object(o)) && (rt.kind_of(o) == CLASS_HOST_EXOTIC) && rt.exotic(EXOTIC_SET, o, key, v)) {
     return (rt.ret != c_FALSE)
   }
   let mut at = o
@@ -29617,7 +29714,7 @@ pub fn Runtime::set_prop(rt : Runtime, o : UInt, key : Key, v : Value, receiver 
           if s.is_undefined() {
             return false
           }
-          let _ = rt.call(s, receiver, [v])
+          let _ = rt.call__bmoon_view(s, receiver, [v].mut_view())
           return true
         }
         if ((p.flags & WRITABLE) == 0U) {
@@ -29644,13 +29741,13 @@ fn set_found(rt : Runtime, d : Desc, key : Key, v : Value, receiver : Value, at 
     if d.set.is_undefined() {
       return false
     }
-    let _ = rt.call(d.set, receiver, [v])
+    let _ = rt.call__bmoon_view(d.set, receiver, [v].mut_view())
     return true
   }
   if ((d.flags & WRITABLE) == 0U) {
     return false
   }
-  if ((receiver.is_object() && (receiver.ix() == at)) && (rt.kind_of(at) != CLASS_HOST_EXOTIC)) {
+  if (receiver.is_object() && (receiver.ix() == at) && (rt.kind_of(at) != CLASS_HOST_EXOTIC)) {
     return rt.define_own(at, key, Desc::{ value: (v)._bmoon_copy(), get: (c_UNDEFINED)._bmoon_copy(), set: (c_UNDEFINED)._bmoon_copy(), flags: HAS_VALUE })
   }
   put_on_receiver(rt, key, v, receiver)
@@ -29663,17 +29760,17 @@ fn put_on_receiver(rt : Runtime, key : Key, v : Value, receiver : Value) -> Bool
   }
   let r = receiver.ix()
   let class = rt.kind_of(r)
-  if ((!is_exotic(class) && ((rt.heap[(r).to_int()] & HF_LAZY) == 0UL)) && !key.is_index()) {
+  if (!is_exotic(class) && ((rt.heap[(r).to_int()] & HF_LAZY) == 0UL) && !key.is_index()) {
     let shape = rt.shape_of(r)
     if (rt.find_prop(shape, key) == NIL) {
-      if ((rt.shapes[(shape).to_int()].flags & SF_NO_EXTEND) != (0 : Byte)) {
+      if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_NO_EXTEND))) != (0 : Byte)) {
         return false
       }
       rt.add_prop(r, key, PLAIN, v)
       return true
     }
   }
-  if (((class == CLASS_ARRAY) && key.is_index()) && ((rt.heap[(r).to_int()] & HF_NO_EXTEND) == 0UL)) {
+  if ((class == CLASS_ARRAY) && key.is_index() && ((rt.heap[(r).to_int()] & HF_NO_EXTEND) == 0UL)) {
     if (ordinary_get_own(rt, r, key) is None) {
       return array_add(rt, r, key.ix(), v)
     }
@@ -29709,7 +29806,7 @@ pub fn Runtime::push_elem(rt : Runtime, o : UInt, i : UInt, v : Value) -> Unit {
 fn add_elem(rt : Runtime, o : UInt, i : UInt, v : Value, flags : UInt) -> Unit {
   let list = rt.elems(o)
   let cap = rt.list_cap(list)
-  if (((flags == PLAIN) && (i < cap)) && ((rt.heap[(o).to_int()] & (HF_FROZEN_ELEMS | HF_SEALED_ELEMS)) == 0UL)) {
+  if ((flags == PLAIN) && (i < cap) && ((rt.heap[(o).to_int()] & (HF_FROZEN_ELEMS | HF_SEALED_ELEMS)) == 0UL)) {
     rt.list_set(list, i, v)
     if ((rt.heap[(o).to_int()] & HF_PROTO) != 0UL) {
       rt.index_protos = true
@@ -29726,13 +29823,13 @@ fn add_elem_slow(rt : Runtime, o : UInt, i : UInt, v : Value, flags : UInt) -> U
   if ((rt.heap[(o).to_int()] & HF_PROTO) != 0UL) {
     rt.index_protos = true
   }
-  let dense = (((flags == PLAIN) && ((rt.heap[(o).to_int()] & (HF_FROZEN_ELEMS | HF_SEALED_ELEMS)) == 0UL)) && ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_INDEXES) == (0 : Byte)))
+  let dense = ((flags == PLAIN) && ((rt.heap[(o).to_int()] & (HF_FROZEN_ELEMS | HF_SEALED_ELEMS)) == 0UL) && ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) == (0 : Byte)))
   let near = if (rt.kind_of(o) == CLASS_ARRAY) {
     (cap + 1024U)
   } else {
     @runtime.num_min(((cap * 2U) + 32U), 1024U)
   }
-  if ((dense && (i < 0x0800_0000U)) && ((i <= near) || (((i / 8U) < cap) && (filled(rt, list) > (i / 8U))))) {
+  if (dense && (i < 0x0800_0000U) && ((i <= near) || (((i / 8U) < cap) && (filled(rt, list) > (i / 8U))))) {
     let to = rt.grow_list(list, @runtime.num_max((i + 1U), if (i < 4U) {
       4U
     } else {
@@ -29969,7 +30066,7 @@ fn define_argument(rt : Runtime, o : UInt, key : Key, d : Desc) -> Bool raise {
     return ordinary_define(rt, o, key, d)
   }
   let e = (d)._bmoon_copy()
-  if (((d.is_data() && ((d.flags & HAS_VALUE) == 0U)) && ((d.flags & HAS_WRITABLE) != 0U)) && ((d.flags & WRITABLE) == 0U)) {
+  if (d.is_data() && ((d.flags & HAS_VALUE) == 0U) && ((d.flags & HAS_WRITABLE) != 0U) && ((d.flags & WRITABLE) == 0U)) {
     e.value = rt.val(slot)
     e.flags = (e.flags | HAS_VALUE)
   }
@@ -30062,12 +30159,12 @@ fn truncate_array(rt : Runtime, o : UInt, n : UInt) -> Bool {
         }
       }
     }
-    if ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_INDEXES) != (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) != (0 : Byte)) {
       let doomed : Array[UInt] = []
       let shape = rt.shape_of(o)
       for i in 0U..<rt.shapes[(shape).to_int()].count {
         let k = Key::{ bits: rt.prop_at(shape, i).key }
-        if (((k.bits != 0UL) && k.is_index()) && (k.ix() >= n)) {
+        if ((k.bits != 0UL) && k.is_index() && (k.ix() >= n)) {
           doomed.push(k.ix())
         }
       }
@@ -30218,7 +30315,7 @@ pub fn Runtime::own_keys(rt : Runtime, o : UInt) -> Array[Key] raise {
   }
   let shape = rt.shape_of(o)
   let count = rt.shapes[(shape).to_int()].count
-  if ((rt.shapes[(shape).to_int()].flags & SF_INDEXES) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) != (0 : Byte)) {
     let start = @runtime.len(out)
     for i in 0U..<count {
       let k = Key::{ bits: rt.prop_at(shape, i).key }
@@ -30368,8 +30465,8 @@ pub fn Runtime::lock_elems(rt : Runtime, o : UInt, freeze : Bool) -> Unit {
 
 ///|
 fn binary(rt : Runtime, op : UInt, a : Value, b : Value) -> Value raise {
-  if ((a.is_number() && b.is_number()) && (op < 20U)) {
-    if ((a.is_int() && b.is_int()) && (op < 2U)) {
+  if (a.is_number() && b.is_number() && (op < 20U)) {
+    if (a.is_int() && b.is_int() && (op < 2U)) {
       let x = @runtime.to_i64(a.as_int())
       let y = @runtime.to_i64(b.as_int())
       let n = if (op == 0U) {
@@ -30435,7 +30532,7 @@ fn binary_slow(rt : Runtime, op : UInt, a : Value, b : Value) -> Value raise {
       return ordinary_instance(rt, b, a)
     }
     if !f.is_undefined() {
-      let v = rt.call(f, b, [a])
+      let v = rt.call__bmoon_view(f, b, [a].mut_view())
       return Value::bool(rt.truthy(v))
     }
     if !rt.is_callable(b) {
@@ -30463,7 +30560,7 @@ fn binary_slow(rt : Runtime, op : UInt, a : Value, b : Value) -> Value raise {
     let r = rt.to_string(y)
     return rt.concat(l, r)
   }
-  if (((op >= 16U) && x.is_string()) && y.is_string()) {
+  if ((op >= 16U) && x.is_string() && y.is_string()) {
     return order_result(op, rt.str_cmp(x, y))
   }
   if (x.is_bigint() || y.is_bigint()) {
@@ -30552,7 +30649,7 @@ fn big_op(rt : Runtime, op : UInt, x : Value, y : Value) -> Value raise {
     })._bmoon_copy()
     let cmp = if b.is_string() {
       let t = rt.to_utf8(b)
-      let n = match @js_big.from_text(@runtime.to_byte_array(t)) {
+      let n = match @js_big.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(t))) {
         Option::Some(n) => n
         _ => {
           return (c_FALSE)._bmoon_copy()
@@ -30609,13 +30706,18 @@ fn big_op(rt : Runtime, op : UInt, x : Value, y : Value) -> Value raise {
 
 ///|
 pub fn Runtime::peek(rt : Runtime, o : UInt, index : UInt?, name : Array[Byte]) -> Peek {
+  return Runtime::peek__bmoon_view(rt, o, index, name.mut_view())
+}
+
+///|
+pub fn Runtime::peek__bmoon_view(rt : Runtime, o : UInt, index : UInt?, name : MutArrayView[Byte]) -> Peek {
   if (rt.worlds || rt.terminated) {
     return Peek::Ask
   }
   let key = (if (index is Option::Some(i)) {
     Key::index(i)
   } else {
-    let k = match rt.find_key(@runtime.to_byte_array(name)) {
+    let k = match rt.find_key__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(name))) {
       Option::Some(k) => k
       _ => {
         return Peek::Ask
@@ -30665,14 +30767,14 @@ pub fn Runtime::peek(rt : Runtime, o : UInt, index : UInt?, name : Array[Byte]) 
 ///|
 fn peeked(rt : Runtime, v : Value) -> Peek {
   if v.is_object() {
-    return Object(v.ix())
+    return Peek::Object(v.ix())
   }
   if v.is_string() {
     let h = rt.heap[(v.ix()).to_int()]
     if ((h & (HF_ROPE | HF_WIDE)) != 0UL) {
       return Peek::Ask
     }
-    return Text(rt.narrow(Chars::{ off: @runtime.to_u32(rt.heap[((v.ix() + 1U)).to_int()]), len: @runtime.to_u32(h), wide: false }).copy())
+    return Peek::Text(@runtime.to_byte_array(rt.narrow(Chars::{ off: @runtime.to_u32(rt.heap[((v.ix() + 1U)).to_int()]), len: @runtime.to_u32(h), wide: false })))
   }
   if ((v.is_symbol() || v.is_bigint()) || v.is_empty()) {
     return Peek::Ask
@@ -30766,7 +30868,7 @@ fn settle(rt : Runtime, p : Value, v : Value, rejected : Bool) -> Unit {
     1UL
   }))
   rt.set_hidden(p, 1U, v)
-  if ((rejected && (rt.hidden(p, 4U) != c_TRUE)) && !@runtime.web_muted_script(rt)) {
+  if (rejected && (rt.hidden(p, 4U) != c_TRUE) && !@runtime.web_muted_script(rt)) {
     rt.unhandled.push((p)._bmoon_copy())
   }
   let mut r = rt.hidden(p, 2U)
@@ -30779,11 +30881,11 @@ fn settle(rt : Runtime, p : Value, v : Value, rejected : Bool) -> Unit {
       1U
     })
     let cause = rt.host.cause
-    if ((rt.host.observe && (rt.list_cap(at) >= 8U)) && (rt.list_get(at, 4U).ix() == rt.host.observation)) {
+    if (rt.host.observe && (rt.list_cap(at) >= 8U) && (rt.list_get(at, 4U).ix() == rt.host.observation)) {
       cause.epoch = rt.host.observation
       cause.action = rt.list_get(at, 5U).ix()
       if (cause.response == 0) {
-        cause.response = (rt.list_get(at, 6U).bits | (rt.list_get(at, 7U).bits << 32))
+        cause.response = (rt.list_get(at, 6U).bits | (rt.list_get(at, 7U).bits << @runtime.to_i32(32)))
       }
     }
     enqueue_reaction(rt, child, handler, v, rejected, cause)
@@ -30815,7 +30917,9 @@ pub fn Runtime::mark_promise_handled(rt : Runtime, p : Value) -> Unit {
     }
     for i in 0UL..<@runtime.len(rt.unhandled) {
       if (rt.unhandled[(i).to_int()] == p) {
-        let _ = (try { Ok(rt.unhandled.remove((i).to_int())) } catch { _e => Err(_e) })
+        let _ = (try { Ok(rt.unhandled.remove((i).to_int())) } catch {
+          _e => Result::Err(_e)
+        })
         break
       }
     }
@@ -30859,7 +30963,7 @@ fn react(rt : Runtime, p : Value, ok : Value, err : Value, child : Value) -> Uni
       rt.list_set(r, 4U, Value::raw(@runtime.to_u64(cause.epoch)))
       rt.list_set(r, 5U, Value::raw(@runtime.to_u64(cause.action)))
       rt.list_set(r, 6U, Value::raw((cause.response & 0xFFFF_FFFFUL)))
-      rt.list_set(r, 7U, Value::raw((cause.response >> 32)))
+      rt.list_set(r, 7U, Value::raw((cause.response >> @runtime.to_i32(32))))
     }
     rt.list_set(r, 0U, child)
     rt.list_set(r, 1U, ok)
@@ -30900,7 +31004,10 @@ pub fn Runtime::run_jobs(rt : Runtime) -> Unit raise {
     rt.realm = j.realm
     let previous = rt.host.cause
     rt.host.cause = rt.host.live_cause(j.cause)
-    let result = (try { Ok(run_job(rt, j)) } catch { _e => Err(_e) })
+    let result = (try { Ok(run_job(rt, j)) } catch {
+      Throw::Throw(..) as _e => Result::Err(_e)
+      _ => abort("uncaught error")
+    })
     rt.host.cause = previous
     rt.realm = old
     rt.jobs[(i).to_int()] = Job::{ kind: (0 : Byte), a: (c_UNDEFINED)._bmoon_copy(), b: (c_UNDEFINED)._bmoon_copy(), c: (c_UNDEFINED)._bmoon_copy(), d: (c_UNDEFINED)._bmoon_copy(), realm: 0U, cause: @runtime.WebCause::{ epoch: 0U, action: 0U, response: 0UL } }
@@ -30925,7 +31032,7 @@ pub fn Runtime::run_jobs(rt : Runtime) -> Unit raise {
 ///|
 fn run_job(rt : Runtime, j : Job) -> Unit raise {
   if (j.kind == JOB_CALL) {
-    let _ = rt.call_open(j.a, c_UNDEFINED, [])
+    let _ = rt.call_open__bmoon_view(j.a, c_UNDEFINED, (([] : Array[Value]).mut_view()))
     return
   }
   if (j.kind == JOB_ASSIMILATE) {
@@ -30942,7 +31049,7 @@ fn run_job(rt : Runtime, j : Job) -> Unit raise {
     if rt.is_callable(j.b) {
       rejected = false
       v = (try {
-        rt.call_open(j.b, c_UNDEFINED, [j.c])
+        rt.call_open__bmoon_view(j.b, c_UNDEFINED, [j.c].mut_view())
       } catch {
         Throw::Throw(v=v) => {
           rejected = true
@@ -30956,7 +31063,7 @@ fn run_job(rt : Runtime, j : Job) -> Unit raise {
     } else {
       2U
     })
-    let _ = rt.call(fn_, c_UNDEFINED, [v])
+    let _ = rt.call__bmoon_view(fn_, c_UNDEFINED, [v].mut_view())
     return
   }
   if !rt.is_callable(j.b) {
@@ -30968,7 +31075,7 @@ fn run_job(rt : Runtime, j : Job) -> Unit raise {
     return
   }
   let result = (try {
-    rt.call_open(j.b, c_UNDEFINED, [j.c])
+    rt.call_open__bmoon_view(j.b, c_UNDEFINED, [j.c].mut_view())
   } catch {
     Throw::Throw(v=v) => {
       rt.reject(j.a, v)
@@ -30984,10 +31091,10 @@ fn run_executor(rt : Runtime, p : Value, executor : Value, receiver : Value) -> 
   let gate = rt.new_list(1U)
   rt.list_set(gate, 0U, p)
   let m = rt.promise_mod
-  let yes = rt.new_native_with(m, 1U, "", 1U, [Value::cell(gate)])
-  let no = rt.new_native_with(m, 2U, "", 1U, [Value::cell(gate)])
+  let yes = rt.new_native_with__bmoon_view(m, 1U, "", 1U, [Value::cell(gate)].mut_view())
+  let no = rt.new_native_with__bmoon_view(m, 2U, "", 1U, [Value::cell(gate)].mut_view())
   let _ = (try {
-    rt.call(executor, receiver, [yes, no])
+    rt.call__bmoon_view(executor, receiver, [yes, no].mut_view())
   } catch {
     Throw::Throw(v=v) => {
       if (rt.list_get(gate, 0U) == p) {
@@ -31044,7 +31151,7 @@ fn promise_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
       react(rt, this, arg, err, cap)
       rt.hidden(cap, 1U)
     }
-    4 => rt.invoke(this, sym_THEN, [c_UNDEFINED, arg])
+    4 => rt.invoke__bmoon_view(this, sym_THEN, [c_UNDEFINED, arg].mut_view())
     5 => promise_resolve(rt, this, arg)
     6 | 7 | 8 | 9 | 10 | 11 | 12 | 22 | 23 => promise_static(rt, this, id, a)
     13 => this
@@ -31062,10 +31169,10 @@ fn promise_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
       let f = rt.callee(a)
       let cb = rt.hidden(f, 2U)
       let ctor = rt.hidden(f, 3U)
-      let value = rt.call(cb, c_UNDEFINED, [])
+      let value = rt.call__bmoon_view(cb, c_UNDEFINED, (([] : Array[Value]).mut_view()))
       let p = promise_resolve(rt, ctor, value)
-      let done = rt.new_native_with(rt.promise_mod, (id + 2U), "", 0U, [arg])
-      rt.invoke(p, sym_THEN, [done])
+      let done = rt.new_native_with__bmoon_view(rt.promise_mod, (id + 2U), "", 0U, [arg].mut_view())
+      rt.invoke__bmoon_view(p, sym_THEN, [done].mut_view())
     }
     18 => rt.hidden(rt.callee(a), 2U)
     19 => {
@@ -31104,9 +31211,9 @@ fn install_promise(rt : Runtime) -> Unit {
   rt.set_intrinsic(F_PROMISE_RESOLVE, resolve)
   rt.define_flags(p, sym_THEN, then, HIDDEN)
   rt.define_flags(ctor, sym_RESOLVE, resolve, HIDDEN)
-  rt.install(p, m, [Def::{ name: "catch", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "finally", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(ctor, m, [Def::{ name: "reject", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "all", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "race", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "any", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "allSettled", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "withResolvers", id: 11U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "allKeyed", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "allSettledKeyed", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "try", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", id: 13U, kind: Getter, len: 0, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "catch", id: 4U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "finally", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "reject", id: 6U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "all", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "race", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "any", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "allSettled", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "withResolvers", id: 11U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "allKeyed", id: 22U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "allSettledKeyed", id: 23U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "try", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", id: 13U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -31133,9 +31240,9 @@ fn new_capability(rt : Runtime, ctor : Value) -> Value raise {
   if !rt.is_constructor(ctor) {
     raise rt.type_error("Not a constructor")
   }
-  let cap = rt.new_state_object(c_NULL, STATE_CAPABILITY, [c_UNDEFINED, c_UNDEFINED, c_UNDEFINED])
-  let executor = rt.new_native_with(rt.promise_mod, 15U, "", 2U, [cap])
-  let p = rt.construct(ctor, [executor])
+  let cap = rt.new_state_object__bmoon_view(c_NULL, STATE_CAPABILITY, [c_UNDEFINED, c_UNDEFINED, c_UNDEFINED].mut_view())
+  let executor = rt.new_native_with__bmoon_view(rt.promise_mod, 15U, "", 2U, [cap].mut_view())
+  let p = rt.construct__bmoon_view(ctor, [executor].mut_view())
   if (!rt.is_callable(rt.hidden(cap, 2U)) || !rt.is_callable(rt.hidden(cap, 3U))) {
     raise rt.type_error("Promise executor did not provide resolving functions")
   }
@@ -31156,7 +31263,7 @@ fn promise_resolve(rt : Runtime, c : Value, v : Value) -> Value raise {
   }
   let cap = new_capability(rt, c)
   let resolve = rt.hidden(cap, 2U)
-  let _ = rt.call(resolve, c_UNDEFINED, [v])
+  let _ = rt.call__bmoon_view(resolve, c_UNDEFINED, [v].mut_view())
   rt.hidden(cap, 1U)
 }
 
@@ -31167,12 +31274,12 @@ fn promise_finally(rt : Runtime, this : Value, cb : Value) -> Value raise {
   }
   let ctor = promise_species(rt, this)
   if !rt.is_callable(cb) {
-    return rt.invoke(this, sym_THEN, [cb, cb])
+    return rt.invoke__bmoon_view(this, sym_THEN, [cb, cb].mut_view())
   }
   let m = rt.promise_mod
-  let yes = rt.new_native_with(m, 16U, "", 1U, [cb, ctor])
-  let no = rt.new_native_with(m, 17U, "", 1U, [cb, ctor])
-  rt.invoke(this, sym_THEN, [yes, no])
+  let yes = rt.new_native_with__bmoon_view(m, 16U, "", 1U, [cb, ctor].mut_view())
+  let no = rt.new_native_with__bmoon_view(m, 17U, "", 1U, [cb, ctor].mut_view())
+  rt.invoke__bmoon_view(this, sym_THEN, [yes, no].mut_view())
 }
 
 ///|
@@ -31187,12 +31294,12 @@ fn promise_static(rt : Runtime, c : Value, id : UInt, a : Args) -> Value raise {
       args.push(rt.arg(a, i))
     }
     let v = (try {
-      rt.call(x, c_UNDEFINED, args)
+      rt.call__bmoon_view(x, c_UNDEFINED, (args).mut_view())
     } catch {
       Throw::Throw(v=v) => {
         let cap = new_capability(rt, c)
         let no = rt.hidden(cap, 3U)
-        let _ = rt.call(no, c_UNDEFINED, [v])
+        let _ = rt.call__bmoon_view(no, c_UNDEFINED, [v].mut_view())
         return rt.hidden(cap, 1U)
       }
       _ => abort("uncaught error")
@@ -31211,13 +31318,13 @@ fn promise_static(rt : Runtime, c : Value, id : UInt, a : Args) -> Value raise {
     return (o)._bmoon_copy()
   }
   if (id == 6U) {
-    let _ = rt.call(no, c_UNDEFINED, [x])
+    let _ = rt.call__bmoon_view(no, c_UNDEFINED, [x].mut_view())
   } else {
     try {
       combine(rt, c, id, cap, x)
     } catch {
       Throw::Throw(v=v) => {
-        let _ = rt.call(no, c_UNDEFINED, [v])
+        let _ = rt.call__bmoon_view(no, c_UNDEFINED, [v].mut_view())
       }
       _ => abort("uncaught error")
     }
@@ -31236,7 +31343,7 @@ fn combine(rt : Runtime, ctor : Value, id : UInt, cap : Value, src : Value) -> U
   let values = (if keyed {
     rt.new_object_with(c_NULL, CLASS_OBJECT, 0U)
   } else {
-    rt.new_array([])
+    rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   })._bmoon_copy()
   rt.list_set(shared, 0U, cap)
   rt.list_set(shared, 1U, values)
@@ -31274,7 +31381,9 @@ fn combine(rt : Runtime, ctor : Value, id : UInt, cap : Value, src : Value) -> U
         combine_one(rt, shared, resolve, ctor, x, Key::index(index))
       } catch {
         Throw::Throw(v=v) => {
-          let _ = (try { Ok(rt.close_iter(it)) } catch { _e => Err(_e) })
+          let _ = (try { Ok(rt.close_iter(it)) } catch {
+            _e => Result::Err(_e)
+          })
           raise Throw::Throw(v=v)
         }
         _ => abort("uncaught error")
@@ -31290,7 +31399,7 @@ fn combine(rt : Runtime, ctor : Value, id : UInt, cap : Value, src : Value) -> U
 fn combine_one(rt : Runtime, shared : UInt, resolve : Value, ctor : Value, x : Value, key : Key) -> Unit raise {
   let cap = rt.list_get(shared, 0U)
   let id = rt.list_get(shared, 3U).ix()
-  let p = rt.call(resolve, ctor, [x])
+  let p = rt.call__bmoon_view(resolve, ctor, [x].mut_view())
   let mut ok = rt.hidden(cap, 2U)
   let mut err = rt.hidden(cap, 3U)
   if (id != 8U) {
@@ -31301,14 +31410,14 @@ fn combine_one(rt : Runtime, shared : UInt, resolve : Value, ctor : Value, x : V
     let state = [Value::cell(gate), Value::{ bits: key.bits }]
     let m = rt.promise_mod
     if (id != 9U) {
-      ok = rt.new_native_with(m, 20U, "", 1U, state)
+      ok = rt.new_native_with__bmoon_view(m, 20U, "", 1U, (state).mut_view())
     }
     if (id != 7U) {
-      err = rt.new_native_with(m, 21U, "", 1U, state)
+      err = rt.new_native_with__bmoon_view(m, 21U, "", 1U, (state).mut_view())
     }
     rt.list_set(shared, 2U, Value::raw((rt.list_get(shared, 2U).bits + 1UL)))
   }
-  let _ = rt.invoke(p, sym_THEN, [ok, err])
+  let _ = rt.invoke__bmoon_view(p, sym_THEN, [ok, err].mut_view())
 }
 
 ///|
@@ -31356,10 +31465,10 @@ fn element_done(rt : Runtime, shared : UInt) -> Value raise {
     let e = rt.new_error(P_AGGREGATE_ERROR, "All promises were rejected")
     rt.define_flags(e, sym_ERRORS, values, HIDDEN)
     let reject = rt.hidden(cap, 3U)
-    return rt.call(reject, c_UNDEFINED, [e])
+    return rt.call__bmoon_view(reject, c_UNDEFINED, [e].mut_view())
   }
   let resolve = rt.hidden(cap, 2U)
-  rt.call(resolve, c_UNDEFINED, [values])
+  rt.call__bmoon_view(resolve, c_UNDEFINED, [values].mut_view())
 }
 
 ///|
@@ -31371,9 +31480,9 @@ pub fn Runtime::promise_observed(rt : Runtime, promise : Value) -> Bool {
 fn quick_number(rt : Runtime, f : Value) -> Byte {
   let raw = rt.heap[((f.ix() + 2U)).to_int()]
   let m = (raw & 4095UL)
-  let id = ((raw >> 12) & 65535UL)
+  let id = ((raw >> @runtime.to_i32(12)) & 65535UL)
   if ((m < 32UL) && (id < 128UL)) {
-    rt.quick[(((m << 7) | id)).to_int()]
+    rt.quick[(((m << @runtime.to_i32(7)) | id)).to_int()]
   } else {
     (0 : Byte)
   }
@@ -31427,7 +31536,9 @@ fn find_quick(rt : Runtime) -> Unit {
   } else {
     (c_NULL)._bmoon_copy()
   })._bmoon_copy()
-  if (typed.is_object() && ((try { Ok(rt.get_own(typed.ix(), sym_LENGTH)) } catch { _e => Err(_e) }) is Result::Ok(Option::Some(d)))) {
+  if (typed.is_object() && ((try { Ok(rt.get_own(typed.ix(), sym_LENGTH)) } catch {
+    _e => Result::Err(_e)
+  }) is Result::Ok(Option::Some(d)))) {
     note_quick(rt, d.get, Q_TYPED_LENGTH)
   }
 }
@@ -31439,9 +31550,9 @@ fn note_quick(rt : Runtime, f : Value, q : Byte) -> Unit {
   }
   let raw = rt.heap[((f.ix() + 2U)).to_int()]
   let m = (raw & 4095UL)
-  let id = ((raw >> 12) & 65535UL)
+  let id = ((raw >> @runtime.to_i32(12)) & 65535UL)
   if ((m < 32UL) && (id < 128UL)) {
-    rt.quick[(((m << 7) | id)).to_int()] = q
+    rt.quick[(((m << @runtime.to_i32(7)) | id)).to_int()] = q
   }
 }
 
@@ -31627,7 +31738,7 @@ pub fn Runtime::close(rt : Runtime) -> Unit {
 
 ///|
 fn uninitialized(host : @runtime.WebHost[@js_parse.Program, ScriptCache]) -> Runtime {
-  Runtime::{ private_slots: Map::new(), regexp_cache: RegExpCache::new(), host: host, ret: (c_UNDEFINED)._bmoon_copy(), exc: (c_EMPTY)._bmoon_copy(), new_target: (c_UNDEFINED)._bmoon_copy(), desc: Desc::data(c_UNDEFINED, 0U), keys: [], stack: [], top: 0U, base: 0U, pc: 0U, frames: [], code: [], consts: [], funcs: [], units: [], scope_infos: [], epoch: 1U, depth: 0U, max_depth: 200U, max_stack: 1048576U, fuel: 0, deadline_ns: 0UL, terminated: false, mods: [], realm: 0U, intrinsics: Array::makei((@runtime.to_u64(INTRINSICS)).to_int(), fn(_) { (c_UNDEFINED)._bmoon_copy() }), realms: [], heap: [(@runtime.to_u64(KIND_LIST) << 32), 0UL], bump: 2U, bump_end: 2U, free_lists: Array::make((33).to_int(), 0), runs: [], latin: [], wide: [], buffers: [], free_buffers: [], buffer_bytes: 0UL, atoms: Array::make((512).to_int(), 0), atom_count: 0UL, shapes: [], tables: [], transitions: Array::makei((128).to_int(), fn(_) { (Transition::{ from: 0U, to: 0U, key: 0UL, flags: 0U })._bmoon_copy() }), transition_count: 0UL, index_protos: false, scratch: [], no_gc: 0U, gc_due: false, debt: 0UL, gc_at: 4194304UL, gc_min: 4194304UL, live_bytes: 0UL, heap_limit: 268435456UL, out_of_memory: false, gc_count: 0UL, gc_ns: 0UL, marks: [], weak: [], kept: Set::new(), live_chars: [], live_wide: [], roots: [], serial: (@runtime.to_u32((@runtime.perf_now_ns() / 1024UL)) | 1U), free_roots: [], jobs: [], next_job: 0UL, unhandled: [], exotic_mod: ExoticMod::{ f: no_exotic }, symbol_registry: [], random: 0UL, wasm: Store::{ realms: [], modules: [], instances: [], mem: [], tables: [], globals: [], tags: [], functions: Map::new() }, peer_heaps: [], call_positions: [], sites: [], handlers: [], coverage_hits: [], sync_hook: Option::None, module_loader: Option::None, modules: ModuleMap::{ waiting: Map::new(), entries: [], ids: Map::new(), referrers: Map::new(), by_unit: Map::new(), source_objects: Map::new(), binary: Map::new(), sources: Map::new(), parsed: Map::new(), dispatcher: NIL }, absent: 0, recursion_guard: false, native_limit: 92, nesting: 0, origin_row: 0, origin_column: 0, core_mods: 0, quick: [], mod_next: 0xFFFF_FFFF, worlds: false, entry: Entry::{ level: 0, young: 0, from: 0, to: 0, latin: 0, wide: 0, handed: 0, clock: 0 }, young: [], handed: 0, sifted_from: 0, sifted_to: 0, open: false, weighed: 0, unweighed: 0, gc_size: 0, over: false, trimmed_pressure: false, asked: false, read_heap: 0, read_rss: 0, gc_stress: false, full_due: false, metadata_bytes: 0, shed_at: SYNTAX_KEPT, promise_mod: 0, response_cells: Map::new(), response_epoch: 0, class_mod: 0, count_jobs: false, job_then: 0, job_assimilate: 0, job_call: 0, joining: [], made: c_UNDEFINED, thrown: c_UNDEFINED, thrown_at: Option::None, made_at: 0, date_zone: @js_date.Zone::utc() }
+  Runtime::{ private_slots: Map::new(), regexp_cache: RegExpCache::new(), host: host, ret: (c_UNDEFINED)._bmoon_copy(), exc: (c_EMPTY)._bmoon_copy(), new_target: (c_UNDEFINED)._bmoon_copy(), desc: Desc::data(c_UNDEFINED, 0U), keys: [], stack: [], top: 0U, base: 0U, pc: 0U, frames: [], code: [], consts: [], funcs: [], units: [], scope_infos: [], epoch: 1U, depth: 0U, max_depth: 200U, max_stack: 1048576U, fuel: 0, deadline_ns: 0UL, terminated: false, mods: [], realm: 0U, intrinsics: Array::makei((@runtime.to_u64(INTRINSICS)).to_int(), fn(_) { (c_UNDEFINED)._bmoon_copy() }), realms: [], heap: [(@runtime.to_u64(KIND_LIST) << @runtime.to_i32(32)), 0UL], bump: 2U, bump_end: 2U, free_lists: Array::make((33).to_int(), 0), runs: [], latin: ([] : Array[Byte]), wide: ([] : Array[UInt16]), buffers: [], free_buffers: [], buffer_bytes: 0UL, atoms: Array::make((512).to_int(), 0), atom_count: 0UL, shapes: [], tables: [], transitions: Array::makei((128).to_int(), fn(_) { (Transition::{ from: 0U, to: 0U, key: 0UL, flags: 0U })._bmoon_copy() }), transition_count: 0UL, index_protos: false, scratch: [], no_gc: 0U, gc_due: false, debt: 0UL, gc_at: 4194304UL, gc_min: 4194304UL, live_bytes: 0UL, heap_limit: 268435456UL, out_of_memory: false, gc_count: 0UL, gc_ns: 0UL, marks: [], weak: [], kept: Set::new(), live_chars: [], live_wide: [], roots: [], serial: (@runtime.to_u32((@runtime.perf_now_ns() / 1024UL)) | 1U), free_roots: [], jobs: [], next_job: 0UL, unhandled: [], exotic_mod: ExoticMod::{ f: no_exotic }, symbol_registry: [], random: 0UL, wasm: Store::{ realms: [], modules: [], instances: [], mem: [], tables: [], globals: [], tags: [], functions: Map::new() }, peer_heaps: [], call_positions: [], sites: [], handlers: [], coverage_hits: [], sync_hook: Option::None, module_loader: Option::None, modules: ModuleMap::{ waiting: Map::new(), entries: [], ids: Map::new(), referrers: Map::new(), by_unit: Map::new(), source_objects: Map::new(), binary: Map::new(), sources: Map::new(), parsed: Map::new(), dispatcher: NIL }, absent: 0, recursion_guard: false, native_limit: 92, nesting: 0, origin_row: 0, origin_column: 0, core_mods: 0, quick: [], mod_next: 0xFFFF_FFFF, worlds: false, entry: Entry::{ level: 0, young: 0, from: 0, to: 0, latin: 0, wide: 0, handed: 0, clock: 0 }, young: [], handed: 0, sifted_from: 0, sifted_to: 0, open: false, weighed: 0, unweighed: 0, gc_size: 0, over: false, trimmed_pressure: false, asked: false, read_heap: 0, read_rss: 0, gc_stress: false, full_due: false, metadata_bytes: 0, shed_at: SYNTAX_KEPT, promise_mod: 0, response_cells: Map::new(), response_epoch: 0, class_mod: 0, count_jobs: false, job_then: 0, job_assimilate: 0, job_call: 0, joining: [], made: c_UNDEFINED, thrown: c_UNDEFINED, thrown_at: Option::None, made_at: 0, date_zone: @js_date.Zone::utc() }
 }
 
 ///|
@@ -31637,7 +31748,7 @@ pub fn Runtime::with_host(host : @runtime.WebHost[@js_parse.Program, ScriptCache
   rt.tables.push(PropTable::{ props: [], index: [], live: 0U, marked: false })
   init_atoms(rt)
   init_intrinsics(rt)
-  let nothing = rt.new_state_object(c_NULL, 0U, [c_UNDEFINED])
+  let nothing = rt.new_state_object__bmoon_view(c_NULL, 0U, [c_UNDEFINED].mut_view())
   rt.consts.push((nothing)._bmoon_copy())
   rt.absent = (nothing.ix() + 3U)
   find_quick(rt)
@@ -31826,9 +31937,9 @@ fn rx_string(rt : Runtime, id : UInt, o : Value, x : Value, y : Value) -> Value 
     let method = rt.get_method(x, key)
     if !method.is_nullish() {
       if (id < 23U) {
-        return rt.call(method, x, [o])
+        return rt.call__bmoon_view(method, x, [o].mut_view())
       }
-      return rt.call(method, x, [o, y])
+      return rt.call__bmoon_view(method, x, [o, y].mut_view())
     }
   }
   let text = rt.to_string(o)
@@ -31839,7 +31950,7 @@ fn rx_string(rt : Runtime, id : UInt, o : Value, x : Value, y : Value) -> Value 
       (c_UNDEFINED)._bmoon_copy()
     })._bmoon_copy()
     let re = rt.new_regexp(x, flags)
-    return rt.invoke(re, key, [text])
+    return rt.invoke__bmoon_view(re, key, [text].mut_view())
   }
   if (id == 24U) {
     return rx_plain_split(rt, text, x, y)
@@ -31885,10 +31996,10 @@ fn rx_symbol(rt : Runtime, id : UInt, o : Value, text : Value, arg : Value) -> V
   let global = rx_has(rt, flags, 103U)
   let unicode = rx_unicode(rt, flags)
   if (id == 11U) {
-    let matcher = rt.construct(ctor, [o, flags])
+    let matcher = rt.construct__bmoon_view(ctor, [o, flags].mut_view())
     let index = rt.to_length(rt.get(o, sym_LAST_INDEX))
     rt.set(matcher, sym_LAST_INDEX, Value::uint(index))
-    return rt.new_state_object(rt.proto(P_REGEXP_STRING_ITERATOR), STATE_REGEXP_ITERATOR, [matcher, text, Value::bool(global), Value::bool(unicode), c_FALSE])
+    return rt.new_state_object__bmoon_view(rt.proto(P_REGEXP_STRING_ITERATOR), STATE_REGEXP_ITERATOR, [matcher, text, Value::bool(global), Value::bool(unicode), c_FALSE].mut_view())
   }
   if (id == 14U) {
     let f = (if rx_has(rt, flags, 121U) {
@@ -31896,7 +32007,7 @@ fn rx_symbol(rt : Runtime, id : UInt, o : Value, text : Value, arg : Value) -> V
     } else {
       rt.concat(flags, rt.str_unit(121U))
     })._bmoon_copy()
-    let splitter = rt.construct(ctor, [o, f])
+    let splitter = rt.construct__bmoon_view(ctor, [o, f].mut_view())
     let limit = rx_limit(rt, arg)
     return rx_split(rt, splitter, text, unicode, limit, (ctor == rt.proto(F_REGEXP)))
   }
@@ -31928,12 +32039,12 @@ fn rx_symbol(rt : Runtime, id : UInt, o : Value, text : Value, arg : Value) -> V
     }
   }
   if (id == 13U) {
-    return rx_replace(rt, text, results, replacement)
+    return rx_replace(rt, text, (results).mut_view(), replacement)
   }
   (if results.is_empty() {
     (c_NULL)._bmoon_copy()
   } else {
-    rt.new_array(results)
+    rt.new_array__bmoon_view((results).mut_view())
   })._bmoon_copy()
 }
 
@@ -31971,7 +32082,7 @@ fn rx_advance(rt : Runtime, c : Chars, i : UInt64, unicode : Bool) -> UInt64 {
   if (unicode && ((i + 1UL) < @runtime.to_u64(c.len))) {
     let a = rt.unit(c, @runtime.to_u32(i))
     let b = rt.unit(c, (@runtime.to_u32(i) + 1U))
-    if ((((a >= 0xD800U) && (a < 0xDC00U)) && (b >= 0xDC00U)) && (b < 0xE000U)) {
+    if ((a >= 0xD800U) && (a < 0xDC00U) && (b >= 0xDC00U) && (b < 0xE000U)) {
       return (i + 2UL)
     }
   }
@@ -32025,7 +32136,7 @@ fn rx_limit(rt : Runtime, v : Value) -> UInt raise {
 fn rx_split_slot(rt : Runtime, o : Value) -> UInt64 {
   let proto = rt.proto(P_REGEXP).ix()
   let own = (rt.shapes[(rt.shape_of(o.ix())).to_int()])._bmoon_copy()
-  if (((own.count == 1U) && (own.proto == proto)) && (ordinary_get_own(rt, proto, sym_EXEC) is Option::Some(d))) {
+  if ((own.count == 1U) && (own.proto == proto) && (ordinary_get_own(rt, proto, sym_EXEC) is Option::Some(d))) {
     if (((d.flags & ACCESSOR) == 0U) && (d.value == rt.proto(F_RX_EXEC))) {
       return rx_cached_slot(rt, o)
     }
@@ -32037,15 +32148,15 @@ fn rx_split_slot(rt : Runtime, o : Value) -> UInt64 {
 fn rx_split(rt : Runtime, o : Value, text : Value, unicode : Bool, limit : UInt, intrinsic : Bool) -> Value raise {
   let items : Array[Value] = []
   if (limit == 0U) {
-    return rt.new_array([])
+    return rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   }
   let c = rt.chars(text)
   if (c.len == 0U) {
     let m = rx_exec(rt, o, text)
     return (if m.is_null() {
-      rt.new_array([text])
+      rt.new_array__bmoon_view([text].mut_view())
     } else {
-      rt.new_array([])
+      rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     })._bmoon_copy()
   }
   let slot = if (intrinsic && !((unicode && c.wide))) {
@@ -32063,9 +32174,9 @@ fn rx_split(rt : Runtime, o : Value, text : Value, unicode : Bool, limit : UInt,
       let from = @runtime.to_u64(q)
       let to = @runtime.num_min(@runtime.to_u64(c.len), ((from + 256UL) - (steps & 255UL)))
       let next = if c.wide {
-        r.skip_misses(rt.units(c), from, to)
+        r.skip_misses__bmoon_view(rt.units(c), from, to)
       } else {
-        r.skip_misses(rt.narrow(c), from, to)
+        r.skip_misses__bmoon_view(rt.narrow(c), from, to)
       }
       steps += (next - from)
       q = @runtime.to_u32(next)
@@ -32082,7 +32193,7 @@ fn rx_split(rt : Runtime, o : Value, text : Value, unicode : Bool, limit : UInt,
       if (end != p) {
         items.push(rt.substring(text, p, q))
         if (@runtime.len(items) >= @runtime.to_u64(limit)) {
-          return rt.new_array(items)
+          return rt.new_array__bmoon_view((items).mut_view())
         }
         p = end
         let n = rt.length_of(m)
@@ -32091,7 +32202,7 @@ fn rx_split(rt : Runtime, o : Value, text : Value, unicode : Bool, limit : UInt,
           rx_poll(rt, @runtime.len(items))
           items.push(rt.get(m, rt.key_at(i)))
           if (@runtime.len(items) >= @runtime.to_u64(limit)) {
-            return rt.new_array(items)
+            return rt.new_array__bmoon_view((items).mut_view())
           }
           i += 1UL
         }
@@ -32102,7 +32213,7 @@ fn rx_split(rt : Runtime, o : Value, text : Value, unicode : Bool, limit : UInt,
     q = @runtime.to_u32(rx_advance(rt, c, @runtime.to_u64(q), unicode))
   }
   items.push(rt.substring(text, p, c.len))
-  rt.new_array(items)
+  rt.new_array__bmoon_view((items).mut_view())
 }
 
 ///|
@@ -32130,7 +32241,7 @@ fn rx_positions(rt : Runtime, text : Chars, needle : Chars, limit : UInt) -> Arr
       return out
     }
   }
-  let prefix : Array[UInt] = [0]
+  let prefix : Array[UInt] = [0U]
   let mut k : UInt = 0U
   for i in 1U..<needle.len {
     let u = rt.unit(needle, i)
@@ -32168,10 +32279,10 @@ fn rx_plain_split(rt : Runtime, text : Value, sep : Value, arg : Value) -> Value
   let limit = rx_limit(rt, arg)
   let s = rt.to_string(sep)
   if (limit == 0U) {
-    return rt.new_array([])
+    return rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   }
   if sep.is_undefined() {
-    return rt.new_array([text])
+    return rt.new_array__bmoon_view([text].mut_view())
   }
   let c = rt.chars(text)
   let needle = rt.chars(s)
@@ -32192,7 +32303,7 @@ fn rx_plain_split(rt : Runtime, text : Value, sep : Value, arg : Value) -> Value
       items.push(rt.substring(text, from, c.len))
     }
   }
-  rt.new_array(items)
+  rt.new_array__bmoon_view((items).mut_view())
 }
 
 ///|
@@ -32207,29 +32318,29 @@ pub fn install_regexp(rt : Runtime) -> Unit {
   let ctor = rt.new_ctor(m, 0U, "RegExp", 2U, proto)
   rt.set_intrinsic(F_REGEXP, ctor)
   rt.define_global("RegExp", ctor)
-  rt.install(proto, m, Array::from_fixed_array(c_RX_PROTO))
+  rt.install__bmoon_view(proto, m, (c_RX_PROTO).mut_view())
   let exec = (try {
     rt.get(proto, sym_EXEC)
   } catch {
     _ => c_UNDEFINED
   })._bmoon_copy()
   rt.set_intrinsic(F_RX_EXEC, exec)
-  rt.install(ctor, m, [Def::{ name: "escape", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", kind: Getter, id: 8U, len: 0, safe: false, flags: 5 }])
-  rt.install(rt.proto(P_STRING), m, Array::from_fixed_array(c_RX_STR))
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "escape", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "@@species", kind: DefKind::Getter, id: 8U, len: 0, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(rt.proto(P_STRING), m, (c_RX_STR).mut_view())
   let iter = rt.proto(P_REGEXP_STRING_ITERATOR)
-  rt.install(iter, m, [Def::{ name: "next", id: 15U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(iter, m, [Def::{ name: "next", id: 15U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
   rt.set_tag(iter, "RegExp String Iterator")
   for i in 0UL..<@runtime.len(c_RX_FLAG_NAMES) {
-    rt.install(proto, m, [Def::{ name: c_RX_FLAG_NAMES[(i).to_int()], id: (30U + @runtime.to_u32(i)), kind: Getter, len: 0, safe: false, flags: 5 }])
+    rt.install__bmoon_view(proto, m, [Def::{ name: c_RX_FLAG_NAMES[(i).to_int()], id: (30U + @runtime.to_u32(i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
   }
   let statics = rt.new_object_with(c_NULL, CLASS_OBJECT, 14U)
   rt.set_intrinsic(REGEXP_STATICS, statics)
   for i in 0UL..<@runtime.len(c_RX_LEGACY) {
     let k = @runtime.to_u32((i % 14UL))
     rt.set_hidden(statics, k, c_EMPTY_STRING)
-    rt.install(ctor, m, [Def::{ name: c_RX_LEGACY[(i).to_int()], id: (40U + k), kind: Getter, len: 0, safe: false, flags: 5 }])
+    rt.install__bmoon_view(ctor, m, [Def::{ name: c_RX_LEGACY[(i).to_int()], id: (40U + k), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
     if (k == 0U) {
-      rt.install(ctor, m, [Def::{ name: c_RX_LEGACY[(i).to_int()], id: 54U, kind: Setter, len: 0, safe: false, flags: 5 }])
+      rt.install__bmoon_view(ctor, m, [Def::{ name: c_RX_LEGACY[(i).to_int()], id: 54U, kind: DefKind::Setter, len: 0, safe: false, flags: 5 }].mut_view())
     }
   }
 }
@@ -32271,7 +32382,7 @@ fn plain_flags(rt : Runtime, o : Value) -> Value? {
       return Option::None
     }
     let f = Value::{ bits: rt.heap[((@runtime.to_u32(rt.heap[(rt.slot_at(proto, shape, p.slot)).to_int()]) + 1U)).to_int()] }
-    if ((rt.class_of(f) != CLASS_NATIVE) || ((rt.heap[((f.ix() + 2U)).to_int()] & 0xFFF_FFFFUL) != (m | ((30UL + i) << 12)))) {
+    if ((rt.class_of(f) != CLASS_NATIVE) || ((rt.heap[((f.ix() + 2U)).to_int()] & 0xFFF_FFFFUL) != (m | ((30UL + i) << @runtime.to_i32(12))))) {
       return Option::None
     }
   }
@@ -32414,7 +32525,7 @@ pub fn Runtime::is_regexp(rt : Runtime, v : Value) -> Bool raise {
 fn rx_ctor(rt : Runtime, p : Value, f : Value) -> Value raise {
   let target = (rt.new_target)._bmoon_copy()
   let is_re = rt.is_regexp(p)
-  if (((target.is_undefined() && is_re) && f.is_undefined()) && (rt.get(p, sym_CONSTRUCTOR) == rt.proto(F_REGEXP))) {
+  if (target.is_undefined() && is_re && f.is_undefined() && (rt.get(p, sym_CONSTRUCTOR) == rt.proto(F_REGEXP))) {
     return (p)._bmoon_copy()
   }
   let mut pattern = (p)._bmoon_copy()
@@ -32477,14 +32588,14 @@ fn rx_init(rt : Runtime, o : Value, p : Value, f : Value) -> Value raise {
 }
 
 ///|
-fn same_pattern(rt : Runtime, c : Chars, pattern : Array[UInt16]) -> Bool {
+fn same_pattern(rt : Runtime, c : Chars, pattern : MutArrayView[UInt16]) -> Bool {
   if (@runtime.len(pattern) != @runtime.to_u64(c.len)) {
     return false
   }
   if c.wide {
     return (pattern == rt.units(c))
   }
-  let bytes = rt.narrow(c)
+  let bytes : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c)))
   for i in 0UL..<@runtime.len(bytes) {
     if (@runtime.to_u16(bytes[(i).to_int()]) != pattern[(i).to_int()]) {
       return false
@@ -32506,7 +32617,7 @@ fn rx_compile(rt : Runtime, o : Value, p : Value, f : Value) -> UInt64 raise {
   let hash = pattern_hash(rt, c, flags)
   if ((rt.regexp_cache.places.get(hash) is Option::Some(place)) && (@runtime.to_u64(place) < @runtime.len(rt.regexp_cache.programs))) {
     let entry : RxEntry = rt.regexp_cache.programs[(place).to_int()]
-    if ((entry.flags == flags) && same_pattern(rt, c, entry.pattern)) {
+    if ((entry.flags == flags) && same_pattern(rt, c, (entry.pattern).mut_view())) {
       let seal = rx_seal(entry.ticket, place)
       rt.set_hidden(o, 0U, p)
       rt.set_hidden(o, 1U, f)
@@ -32519,7 +32630,7 @@ fn rx_compile(rt : Runtime, o : Value, p : Value, f : Value) -> UInt64 raise {
     units.push(@runtime.to_u16(rt.unit(c, i)))
   }
   let program = try {
-    @js_regexp.compile(units, flags)
+    @js_regexp.compile__bmoon_view((units).mut_view(), flags)
   } catch {
     @js_regexp.Error_(message=message, ..) => {
       raise rt.syntax_error({ let _sb = StringBuilder(); _sb.write_string("Invalid regular expression: "); _sb.write_string(Show::to_string(message)); _sb.to_string() })
@@ -32558,7 +32669,7 @@ fn rx_compile(rt : Runtime, o : Value, p : Value, f : Value) -> UInt64 raise {
 
 ///|
 fn rx_seal(ticket : UInt64, place : UInt) -> Value {
-  Value::raw(((ticket << 10) | @runtime.to_u64(place)))
+  Value::raw(((ticket << @runtime.to_i32(10)) | @runtime.to_u64(place)))
 }
 
 ///|
@@ -32570,9 +32681,9 @@ fn pattern_hash(rt : Runtime, c : Chars, flags : String) -> UInt64 {
   let n = @runtime.num_min(c.len, 24U)
   for i in 0U..<n {
     h = ((h ^ @runtime.to_u64(rt.unit(c, i))) * 0x9E37_79B9_7F4A_7C15UL)
-    h = (((h ^ (h >> 29)) ^ @runtime.to_u64(rt.unit(c, ((c.len - 1U) - i)))) * 0xC2B2_AE3D_27D4_EB4FUL)
+    h = (((h ^ (h >> @runtime.to_i32(29))) ^ @runtime.to_u64(rt.unit(c, ((c.len - 1U) - i)))) * 0xC2B2_AE3D_27D4_EB4FUL)
   }
-  (h ^ (h >> 32))
+  (h ^ (h >> @runtime.to_i32(32)))
 }
 
 ///|
@@ -32584,7 +32695,7 @@ fn rx_exec(rt : Runtime, o : Value, text : Value) -> Value raise {
 fn rx_dispatch_exec(rt : Runtime, o : Value, text : Value, testing : Bool) -> Value raise {
   let exec = rt.get(o, sym_EXEC)
   if ((!testing || (exec != rt.proto(F_RX_EXEC))) && rt.is_callable(exec)) {
-    let result = rt.call(exec, o, [text])
+    let result = rt.call__bmoon_view(exec, o, [text].mut_view())
     if (!result.is_object() && !result.is_null()) {
       raise rt.type_error("RegExp exec must return an object or null")
     }
@@ -32630,9 +32741,9 @@ fn rx_builtin_exec(rt : Runtime, o : Value, text : Value, testing : Bool) -> Val
       0UL
     }
     let result = if c.wide {
-      r.exec(rt.units(c), start, caps, scratch, @js_regexp.STEPS)
+      r.exec__bmoon_view(rt.units(c), start, caps, scratch, @js_regexp.STEPS)
     } else {
-      r.exec(rt.narrow(c), start, caps, scratch, @js_regexp.STEPS)
+      r.exec__bmoon_view(rt.narrow(c), start, caps, scratch, @js_regexp.STEPS)
     }
     if (result == @js_regexp.Outcome::Budget) {
       rt.terminated = true
@@ -32655,14 +32766,14 @@ fn rx_builtin_exec(rt : Runtime, o : Value, text : Value, testing : Bool) -> Val
     }
     let owner = rt.hidden(o, 3U)
     if testing {
-      rx_statics(rt, r, text, caps, owner, [])
+      rx_statics(rt, r, text, (caps).mut_view(), owner, (([] : Array[Value]).mut_view()))
       { let _ret_val = (c_TRUE)._bmoon_copy(); {
         rt.regexp_cache.programs = programs
         rt.regexp_cache.caps = caps
         rt.regexp_cache.scratch = scratch
       }; return _ret_val }
     }
-    rx_result(rt, r, text, caps, owner)
+    rx_result(rt, r, text, (caps).mut_view(), owner)
   } catch {
     _err => {
       {
@@ -32685,7 +32796,7 @@ fn rx_builtin_exec(rt : Runtime, o : Value, text : Value, testing : Bool) -> Val
 }
 
 ///|
-fn rx_result(rt : Runtime, r : @js_regexp.Regex, text : Value, caps : Array[Int64], owner : Value) -> Value {
+fn rx_result(rt : Runtime, r : @js_regexp.Regex, text : Value, caps : MutArrayView[Int64], owner : Value) -> Value {
   let from = @runtime.to_u32(caps[0])
   let items : Array[Value] = []
   let pairs : Array[Value] = []
@@ -32702,25 +32813,25 @@ fn rx_result(rt : Runtime, r : @js_regexp.Regex, text : Value, caps : Array[Int6
       pairs.push((if (a < 0L) {
         (c_UNDEFINED)._bmoon_copy()
       } else {
-        rt.new_array([Value::uint(@runtime.to_u64(a)), Value::uint(@runtime.to_u64(b))])
+        rt.new_array__bmoon_view([Value::uint(@runtime.to_u64(a)), Value::uint(@runtime.to_u64(b))].mut_view())
       })._bmoon_copy())
     }
   }
-  rx_statics(rt, r, text, caps, owner, items)
-  let a = rt.new_array(items)
+  rx_statics(rt, r, text, caps, owner, (items).mut_view())
+  let a = rt.new_array__bmoon_view((items).mut_view())
   rt.define(a, sym_INDEX, Value::uint(@runtime.to_u64(from)))
   rt.define(a, sym_INPUT, text)
-  rt.define(a, sym_GROUPS, rx_groups(rt, r, items))
+  rt.define(a, sym_GROUPS, rx_groups(rt, r, (items).mut_view()))
   if r.flags.indices {
-    let d = rt.new_array(pairs)
-    rt.define(d, sym_GROUPS, rx_groups(rt, r, pairs))
+    let d = rt.new_array__bmoon_view((pairs).mut_view())
+    rt.define(d, sym_GROUPS, rx_groups(rt, r, (pairs).mut_view()))
     rt.define(a, sym_INDICES, d)
   }
   (a)._bmoon_copy()
 }
 
 ///|
-fn rx_groups(rt : Runtime, r : @js_regexp.Regex, items : Array[Value]) -> Value {
+fn rx_groups(rt : Runtime, r : @js_regexp.Regex, items : MutArrayView[Value]) -> Value {
   if r.group_names.is_empty() {
     return (c_UNDEFINED)._bmoon_copy()
   }
@@ -32787,7 +32898,7 @@ fn rx_escape(rt : Runtime, x : Value) -> Value raise {
         13 => b.push_ascii("\\r")
         0x1680 | 0x2028 | 0x2029 | 0x202F | 0x205F | 0x3000 | 0xFEFF => rx_hex(b, c, 4U)
         _ => {
-          if (((((c >= 0xD800U) && (c < 0xDC00U)) && (i < text.len)) && (rt.unit(text, i) >= 0xDC00U)) && (rt.unit(text, i) < 0xE000U)) {
+          if ((c >= 0xD800U) && (c < 0xDC00U) && (i < text.len) && (rt.unit(text, i) >= 0xDC00U) && (rt.unit(text, i) < 0xE000U)) {
             b.push_unit(c)
             b.push_unit(rt.unit(text, i))
             i += 1U
@@ -32850,7 +32961,7 @@ fn rx_source(rt : Runtime, x : Value) -> Value raise {
 }
 
 ///|
-fn rx_statics(rt : Runtime, r : @js_regexp.Regex, text : Value, caps : Array[Int64], owner : Value, items : Array[Value]) -> Unit {
+fn rx_statics(rt : Runtime, r : @js_regexp.Regex, text : Value, caps : MutArrayView[Int64], owner : Value, items : MutArrayView[Value]) -> Unit {
   let statics = rt.proto(REGEXP_STATICS)
   let from = @runtime.to_u32(caps[0])
   let to = @runtime.to_u32(caps[1])
@@ -32928,7 +33039,7 @@ fn rx_plain_replace(rt : Runtime, text : Value, needle : Value, arg : Value, all
   let mut from : UInt = 0U
   for pos in positions {
     b.push_chars(rt, input, from, pos)
-    rx_substitute(rt, b, replacement, text, pos, [needle], c_UNDEFINED)
+    rx_substitute(rt, b, replacement, text, pos, [needle].mut_view(), c_UNDEFINED)
     from = (pos + pattern.len)
   }
   b.push_chars(rt, input, from, input.len)
@@ -32936,7 +33047,7 @@ fn rx_plain_replace(rt : Runtime, text : Value, needle : Value, arg : Value, all
 }
 
 ///|
-fn rx_replace(rt : Runtime, text : Value, results : Array[Value], replacement : Value) -> Value raise {
+fn rx_replace(rt : Runtime, text : Value, results : MutArrayView[Value], replacement : Value) -> Value raise {
   if results.is_empty() {
     return (text)._bmoon_copy()
   }
@@ -32967,10 +33078,10 @@ fn rx_replace(rt : Runtime, text : Value, results : Array[Value], replacement : 
     let groups = rt.get(m, sym_GROUPS)
     if (pos < from) {
       let discard = StrBuf::new()
-      rx_substitute(rt, discard, replacement, text, pos, captures, groups)
+      rx_substitute(rt, discard, replacement, text, pos, (captures).mut_view(), groups)
     } else {
       b.push_chars(rt, input, from, pos)
-      rx_substitute(rt, b, replacement, text, pos, captures, groups)
+      rx_substitute(rt, b, replacement, text, pos, (captures).mut_view(), groups)
       from = (pos + rt.str_len(matched))
     }
   }
@@ -32989,15 +33100,15 @@ fn rx_finish(rt : Runtime, b : StrBuf) -> Value raise {
 }
 
 ///|
-fn rx_substitute(rt : Runtime, b : StrBuf, replacement : Value, text : Value, pos : UInt, captures : Array[Value], named : Value) -> Unit raise {
+fn rx_substitute(rt : Runtime, b : StrBuf, replacement : Value, text : Value, pos : UInt, captures : MutArrayView[Value], named : Value) -> Unit raise {
   if rt.is_callable(replacement) {
-    let args = captures.map(fn(_x) { _x._bmoon_copy() })
+    let args = captures.to_owned()
     args.push(Value::uint(@runtime.to_u64(pos)))
     args.push((text)._bmoon_copy())
     if !named.is_undefined() {
       args.push((named)._bmoon_copy())
     }
-    let result = rt.call(replacement, c_UNDEFINED, args)
+    let result = rt.call__bmoon_view(replacement, c_UNDEFINED, (args).mut_view())
     let s = rt.to_string(result)
     b.push_value(rt, s)
     if (b.len() > @runtime.to_u64(MAX_STRING)) {
@@ -33040,7 +33151,7 @@ fn rx_substitute(rt : Runtime, b : StrBuf, replacement : Value, text : Value, po
       let mut k = (d - 48U)
       if ((i + 1U) < sub.len) {
         let e = rt.unit(sub, (i + 1U))
-        if (((e >= 48U) && (e <= 57U)) && (@runtime.to_u64(((k * 10U) + (e - 48U))) < @runtime.len(captures))) {
+        if ((e >= 48U) && (e <= 57U) && (@runtime.to_u64(((k * 10U) + (e - 48U))) < @runtime.len(captures))) {
           let two = ((k * 10U) + (e - 48U))
           if (two != 0U) {
             k = two
@@ -33055,7 +33166,7 @@ fn rx_substitute(rt : Runtime, b : StrBuf, replacement : Value, text : Value, po
       if !captures[(k).to_int()].is_undefined() {
         b.push_value(rt, captures[(k).to_int()])
       }
-    } else if (((d == 60U) && !no_close) && !groups.is_undefined()) {
+    } else if ((d == 60U) && !no_close && !groups.is_undefined()) {
       let mut j = (i + 1U)
       while ((j < sub.len) && (rt.unit(sub, j) != 62U)) {
         j += 1U
@@ -33120,7 +33231,7 @@ pub fn Runtime::rejection_summary(rt : Runtime, v : Value) -> String {
   } else {
     "[object Object]"
   }
-  if ((!dom_exception && msg.is_string()) && (rt.str_len(msg) != 0U)) {
+  if (!dom_exception && msg.is_string() && (rt.str_len(msg) != 0U)) {
     out = out + ": "
     out = out + brief(rt, msg, 512U)
   }
@@ -33242,6 +33353,11 @@ pub fn Runtime::new_object_with(rt : Runtime, proto : Value, class : Byte, hidde
 
 ///|
 pub fn Runtime::new_array(rt : Runtime, items : Array[Value]) -> Value {
+  return Runtime::new_array__bmoon_view(rt, items.mut_view())
+}
+
+///|
+pub fn Runtime::new_array__bmoon_view(rt : Runtime, items : MutArrayView[Value]) -> Value {
   let v = rt.new_array_sized(@runtime.to_u32(@runtime.len(items)))
   if (@runtime.len(items) > 0UL) {
     let mut list = rt.elems(v.ix())
@@ -33281,7 +33397,7 @@ pub fn Runtime::array_push(rt : Runtime, o : Value, v : Value) -> Unit {
 
 ///|
 pub fn Runtime::is_dense(rt : Runtime, v : Value) -> Bool {
-  ((v.is_object() && (rt.kind_of(v.ix()) == CLASS_ARRAY)) && (rt.array_len(v.ix()) <= rt.list_cap(rt.elems(v.ix()))))
+  (v.is_object() && (rt.kind_of(v.ix()) == CLASS_ARRAY) && (rt.array_len(v.ix()) <= rt.list_cap(rt.elems(v.ix()))))
 }
 
 ///|
@@ -33305,6 +33421,11 @@ pub fn Runtime::set_hidden(rt : Runtime, o : Value, i : UInt, v : Value) -> Unit
 
 ///|
 pub fn Runtime::new_state_object(rt : Runtime, proto : Value, kind : UInt, state : Array[Value]) -> Value {
+  return Runtime::new_state_object__bmoon_view(rt, proto, kind, state.mut_view())
+}
+
+///|
+pub fn Runtime::new_state_object__bmoon_view(rt : Runtime, proto : Value, kind : UInt, state : MutArrayView[Value]) -> Value {
   let o = rt.new_object_with(proto, CLASS_STATE, (@runtime.to_u32(@runtime.len(state)) + 1U))
   rt.set_hidden(o, 0U, Value::raw(@runtime.to_u64(kind)))
   for i in 0UL..<@runtime.len(state) {
@@ -33434,12 +33555,17 @@ pub fn Runtime::get_method(rt : Runtime, v : Value, key : Key) -> Value raise {
 
 ///|
 pub fn Runtime::invoke(rt : Runtime, v : Value, key : Key, args : Array[Value]) -> Value raise {
+  return Runtime::invoke__bmoon_view(rt, v, key, args.mut_view())
+}
+
+///|
+pub fn Runtime::invoke__bmoon_view(rt : Runtime, v : Value, key : Key, args : MutArrayView[Value]) -> Value raise {
   let f = rt.get(v, key)
   if !rt.is_callable(f) {
     let t = rt.key_text(key)
     raise rt.type_error({ let _sb = StringBuilder(); _sb.write_string(Show::to_string(t)); _sb.write_string(" is not a function"); _sb.to_string() })
   }
-  rt.call(f, v, args)
+  rt.call__bmoon_view(f, v, args)
 }
 
 ///|
@@ -33450,7 +33576,7 @@ pub fn Runtime::define(rt : Runtime, o : Value, key : Key, x : Value) -> Unit {
 ///|
 pub fn Runtime::define_flags(rt : Runtime, o : Value, key : Key, x : Value, flags : UInt) -> Unit {
   let _ = rt.ordinary_define(o.ix(), key, Desc::data(x, flags))
-  if ((key.is_index() && (rt.kind_of(o.ix()) == CLASS_ARRAY)) && (key.ix() >= rt.array_len(o.ix()))) {
+  if (key.is_index() && (rt.kind_of(o.ix()) == CLASS_ARRAY) && (key.ix() >= rt.array_len(o.ix()))) {
     rt.set_array_len(o.ix(), (key.ix() + 1U))
   }
 }
@@ -33480,10 +33606,10 @@ pub fn Runtime::add_mod(rt : Runtime, m : NativeMod) -> UInt {
 }
 
 ///|
-fn native_cell(rt : Runtime, m : UInt, id : UInt, len : UInt, flags : UInt, name : Value, state : Array[Value]) -> Value {
+fn native_cell(rt : Runtime, m : UInt, id : UInt, len : UInt, flags : UInt, name : Value, state : MutArrayView[Value]) -> Value {
   let shape = rt.root_shape(rt.proto(P_FUNCTION).ix(), CLASS_NATIVE, (2U + @runtime.to_u32(@runtime.len(state))), 0U)
   let o = rt.new_cell(shape)
-  let raw = ((((@runtime.to_u64(m) | (@runtime.to_u64(id) << 12)) | (@runtime.to_u64(@runtime.num_min(len, 255U)) << 28)) | (@runtime.to_u64(flags) << 36)) | (@runtime.to_u64(rt.realm) << 40))
+  let raw = ((((@runtime.to_u64(m) | (@runtime.to_u64(id) << @runtime.to_i32(12))) | (@runtime.to_u64(@runtime.num_min(len, 255U)) << @runtime.to_i32(28))) | (@runtime.to_u64(flags) << @runtime.to_i32(36))) | (@runtime.to_u64(rt.realm) << @runtime.to_i32(40)))
   rt.set_val((o + 2U), Value::raw(raw))
   rt.set_val((o + 3U), name)
   for i in 0UL..<@runtime.len(state) {
@@ -33496,17 +33622,22 @@ fn native_cell(rt : Runtime, m : UInt, id : UInt, len : UInt, flags : UInt, name
 ///|
 pub fn Runtime::new_native(rt : Runtime, m : UInt, id : UInt, name : String, len : UInt) -> Value {
   let n = rt.str(name)
-  native_cell(rt, m, id, len, 0U, n, [])
+  native_cell(rt, m, id, len, 0U, n, (([] : Array[Value]).mut_view()))
 }
 
 ///|
 pub fn Runtime::node_getter(rt : Runtime, m : UInt, id : UInt, name : String, op : UInt) -> Value {
   let n = rt.str(name)
-  native_cell(rt, m, id, 0U, NATIVE_NODE_GETTER, n, [Value::raw(@runtime.to_u64(op))])
+  native_cell(rt, m, id, 0U, NATIVE_NODE_GETTER, n, [Value::raw(@runtime.to_u64(op))].mut_view())
 }
 
 ///|
 pub fn Runtime::new_native_with(rt : Runtime, m : UInt, id : UInt, name : String, len : UInt, state : Array[Value]) -> Value {
+  return Runtime::new_native_with__bmoon_view(rt, m, id, name, len, state.mut_view())
+}
+
+///|
+pub fn Runtime::new_native_with__bmoon_view(rt : Runtime, m : UInt, id : UInt, name : String, len : UInt, state : MutArrayView[Value]) -> Value {
   let n = rt.str(name)
   native_cell(rt, m, id, len, 0U, n, state)
 }
@@ -33514,7 +33645,7 @@ pub fn Runtime::new_native_with(rt : Runtime, m : UInt, id : UInt, name : String
 ///|
 pub fn Runtime::new_ctor(rt : Runtime, m : UInt, id : UInt, name : String, len : UInt, proto : Value) -> Value {
   let n = rt.str(name)
-  let f = native_cell(rt, m, id, len, NATIVE_CTOR, n, [])
+  let f = native_cell(rt, m, id, len, NATIVE_CTOR, n, (([] : Array[Value]).mut_view()))
   if proto.is_object() {
     rt.unlazy(f.ix())
     rt.define_flags(f, sym_PROTOTYPE, proto, 0U)
@@ -33525,6 +33656,11 @@ pub fn Runtime::new_ctor(rt : Runtime, m : UInt, id : UInt, name : String, len :
 
 ///|
 pub fn Runtime::install(rt : Runtime, o : Value, m : UInt, defs : Array[Def]) -> Unit {
+  Runtime::install__bmoon_view(rt, o, m, defs.mut_view())
+}
+
+///|
+pub fn Runtime::install__bmoon_view(rt : Runtime, o : Value, m : UInt, defs : MutArrayView[Def]) -> Unit {
   for d in defs {
     let mut key = sym_LENGTH
     let mut name = (c_EMPTY_STRING)._bmoon_copy()
@@ -33541,12 +33677,12 @@ pub fn Runtime::install(rt : Runtime, o : Value, m : UInt, defs : Array[Def]) ->
     } else {
       0U
     }
-    if (d.kind is Method) {
-      let f = native_cell(rt, m, d.id, d.len, flags, name, [])
+    if (d.kind is DefKind::Method) {
+      let f = native_cell(rt, m, d.id, d.len, flags, name, (([] : Array[Value]).mut_view()))
       rt.define_flags(o, key, f, d.flags)
       continue
     }
-    let getter = (d.kind is Getter)
+    let getter = (d.kind is DefKind::Getter)
     let full = rt.to_utf8(name)
     name = rt.str(if getter {
       { let _sb = StringBuilder(); _sb.write_string("get "); _sb.write_string(Show::to_string(full)); _sb.to_string() }
@@ -33557,7 +33693,7 @@ pub fn Runtime::install(rt : Runtime, o : Value, m : UInt, defs : Array[Def]) ->
       0U
     } else {
       1U
-    }, flags, name, [])
+    }, flags, name, (([] : Array[Value]).mut_view()))
     let e = (if getter {
       Desc::{ value: (c_UNDEFINED)._bmoon_copy(), get: (f)._bmoon_copy(), set: (c_UNDEFINED)._bmoon_copy(), flags: ((((CONFIGURABLE | (d.flags & ENUMERABLE)) | HAS_GET) | HAS_ENUMERABLE) | HAS_CONFIGURABLE) }
     } else {
@@ -33597,7 +33733,7 @@ pub fn Runtime::unlazy(rt : Runtime, o : UInt) -> Unit {
   }
   if (rt.kind_of(o) == CLASS_NATIVE) {
     let raw = rt.val((o + 2U)).bits
-    rt.add_prop(o, sym_LENGTH, CONFIGURABLE, Value::int(@runtime.to_i32(((raw >> 28) & 0xFFUL))))
+    rt.add_prop(o, sym_LENGTH, CONFIGURABLE, Value::int(@runtime.to_i32(((raw >> @runtime.to_i32(28)) & 0xFFUL))))
     rt.add_prop(o, sym_NAME, CONFIGURABLE, rt.val((o + 3U)))
     return
   }
@@ -33696,12 +33832,12 @@ fn echo_dispatch(rt : Runtime, id : UInt, base : UInt, argc : UInt) -> Bool {
     let yes = rt.arg(a, 0U)
     let no = rt.arg(a, 1U)
     let _ = (try {
-      rt.call(yes, c_UNDEFINED, [c_TRUE])
+      rt.call__bmoon_view(yes, c_UNDEFINED, [c_TRUE].mut_view())
     } catch {
       _ => c_UNDEFINED
     })._bmoon_copy()
     let _ = (try {
-      rt.call(no, c_UNDEFINED, [c_FALSE])
+      rt.call__bmoon_view(no, c_UNDEFINED, [c_FALSE].mut_view())
     } catch {
       _ => c_UNDEFINED
     })._bmoon_copy()
@@ -33714,7 +33850,7 @@ fn echo_dispatch(rt : Runtime, id : UInt, base : UInt, argc : UInt) -> Bool {
 fn install_point(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: point_mod })
   let proto = rt.new_object()
-  rt.install(proto, m, Array::from_fixed_array(c_POINT))
+  rt.install__bmoon_view(proto, m, (c_POINT).mut_view())
   rt.set_tag(proto, "Point")
   let ctor = rt.new_ctor(m, 0U, "Point", 1U, proto)
   rt.define_global("Point", ctor)
@@ -33759,10 +33895,10 @@ fn point(rt : Runtime, id : UInt, a : Args) -> Value raise {
   if (id == 1U) {
     return (x)._bmoon_copy()
   }
-  let value = rt.call(arg, receiver, [x])
+  let value = rt.call__bmoon_view(arg, receiver, [x].mut_view())
   let s = rt.to_string(value)
   let it = rt.iterate(s)
-  let letters = rt.new_array([])
+  let letters = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   while (rt.step(it) is Option::Some(c)) {
     rt.array_push(letters, c)
   }
@@ -33785,16 +33921,16 @@ fn scalar_copy(b : Builder, prefix : UInt) -> UInt {
   let mut size : UInt = 0U
   let mut name = NIL
   let mut calls = false
-  let words : FixedArray[UInt] = FixedArray::make((128).to_int(), 0)
-  let map : FixedArray[Byte] = FixedArray::make((128).to_int(), 255)
+  let words : FixedArray[UInt] = FixedArray::make((128).to_int(), 0U)
+  let map : FixedArray[Byte] = FixedArray::make((128).to_int(), (255 : Byte))
   while (@runtime.to_u64(i) < @runtime.len(b.code)) {
     map[(i).to_int()] = @runtime.to_u8(size)
     let ins = b.code[(i).to_int()]
     i += 1U
     let op = (ins & 127U)
-    let mut a = ((ins >> 8) & 255U)
-    let mut y = ((ins >> 16) & 255U)
-    let mut z = (ins >> 24)
+    let mut a = ((ins >> @runtime.to_i32(8)) & 255U)
+    let mut y = ((ins >> @runtime.to_i32(16)) & 255U)
+    let mut z = (ins >> @runtime.to_i32(24))
     if ((ins & 128U) != 0U) {
       if (@runtime.to_u64((i + 3U)) > @runtime.len(b.code)) {
         return NIL
@@ -33806,7 +33942,7 @@ fn scalar_copy(b : Builder, prefix : UInt) -> UInt {
     }
     let mut k = op
     if (op == JFCMP) {
-      k = (Q_CMP + (ins >> 24))
+      k = (Q_CMP + (ins >> @runtime.to_i32(24)))
     }
     if !scalar_reg(a, b.high) {
       return NIL
@@ -33836,7 +33972,7 @@ fn scalar_copy(b : Builder, prefix : UInt) -> UInt {
       }
       calls = true
     } else if (op == LOAD) {
-      y = (y | (z << 8))
+      y = (y | (z << @runtime.to_i32(8)))
       z = 0U
       if ((y < b.const_base) || (@runtime.to_u64((y - b.const_base)) >= @runtime.len(b.values))) {
         return NIL
@@ -33864,7 +34000,7 @@ fn scalar_copy(b : Builder, prefix : UInt) -> UInt {
     } else if (op != RET) {
       return NIL
     }
-    words[(size).to_int()] = (((k | (a << 8)) | (y << 16)) | (z << 24))
+    words[(size).to_int()] = (((k | (a << @runtime.to_i32(8))) | (y << @runtime.to_i32(16))) | (z << @runtime.to_i32(24)))
     size += 1U
   }
   if (!calls || (name == NIL)) {
@@ -33874,11 +34010,11 @@ fn scalar_copy(b : Builder, prefix : UInt) -> UInt {
     let w = words[(j).to_int()]
     let op = (w & 255U)
     if ((op == JMP) || ((op >= (Q_CMP + 12U)) && (op <= (Q_CMP + 19U)))) {
-      let dest = map[(((w >> 16) & 255U)).to_int()]
+      let dest = map[(((w >> @runtime.to_i32(16)) & 255U)).to_int()]
       if (dest == (255 : Byte)) {
         return NIL
       }
-      words[(j).to_int()] = ((w & 0xFF00_FFFFU) | (@runtime.to_u32(dest) << 16))
+      words[(j).to_int()] = ((w & 0xFF00_FFFFU) | (@runtime.to_u32(dest) << @runtime.to_i32(16)))
     }
   }
   for j in 0U..<size {
@@ -33909,7 +34045,7 @@ fn scalar_call(rt : Runtime, f : Value, number : UInt, args : UInt, argc : UInt)
   if (limit < info.regs) {
     return (c_EMPTY)._bmoon_copy()
   }
-  let result = { let _ref_5 = Ref(rt.fuel); let _res = scalar_run(@runtime.slice(rt.code, (info.scalar).to_int(), (info.end).to_int()), @runtime.slice(rt.stack, (args).to_int(), ((args + argc)).to_int()), info.regs, limit, rt.deadline_ns, _ref_5); rt.fuel = _ref_5.val; _res }
+  let result = { let _ref_5 = Ref(rt.fuel); let _res = scalar_run(rt.code.mut_view(start=@runtime.to_i32(info.scalar), end=@runtime.to_i32(info.end)), rt.stack.mut_view(start=@runtime.to_i32(args), end=@runtime.to_i32((args + argc))), info.regs, limit, rt.deadline_ns, _ref_5); rt.fuel = _ref_5.val; _res }
   if result.is_empty() {
     rt.funcs[(number).to_int()].scalar = 0U
     rt.poll(false)
@@ -33918,8 +34054,8 @@ fn scalar_call(rt : Runtime, f : Value, number : UInt, args : UInt, argc : UInt)
 }
 
 ///|
-fn scalar_run(code : Array[UInt], args : Array[Value], stride : UInt, limit : UInt, deadline : UInt64, fuel : Ref[Int]) -> Value {
-  let slots : FixedArray[Int64] = FixedArray::make((1024).to_int(), 0)
+fn scalar_run(code : MutArrayView[UInt], args : MutArrayView[Value], stride : UInt, limit : UInt, deadline : UInt64, fuel : Ref[Int]) -> Value {
+  let slots : FixedArray[Int64] = FixedArray::make((1024).to_int(), 0L)
   for i in 0UL..<@runtime.len(args) {
     slots[((5UL + i)).to_int()] = @runtime.to_i64(args[(i).to_int()].as_int())
   }
@@ -33929,9 +34065,9 @@ fn scalar_run(code : Array[UInt], args : Array[Value], stride : UInt, limit : UI
     let ins = code[(pc).to_int()]
     pc += 1U
     let op = (ins & 255U)
-    let a = (base + ((ins >> 8) & 255U))
-    let b = ((ins >> 16) & 255U)
-    let c = (ins >> 24)
+    let a = (base + ((ins >> @runtime.to_i32(8)) & 255U))
+    let b = ((ins >> @runtime.to_i32(16)) & 255U)
+    let c = (ins >> @runtime.to_i32(24))
     if ((op >= BIN) && (op <= (BIN + 11U))) {
       let x = slots[((base + b)).to_int()]
       let y = if (c >= 128U) {
@@ -34036,7 +34172,7 @@ fn scalar_run(code : Array[UInt], args : Array[Value], stride : UInt, limit : UI
           }
           pc = @runtime.to_u32(slots[((base + 1U)).to_int()])
           base -= stride
-          let dest = ((code[((pc - 1U)).to_int()] >> 8) & 255U)
+          let dest = ((code[((pc - 1U)).to_int()] >> @runtime.to_i32(8)) & 255U)
           slots[((base + dest)).to_int()] = v
         }
         _ => {
@@ -34059,12 +34195,12 @@ fn tree_bytes(t : @js_parse.Program) -> UInt64 {
 }
 
 ///|
-fn matching_tree(c : ScriptCache, source : Array[Byte], module : Bool) -> UInt64? {
+fn matching_tree(c : ScriptCache, source : MutArrayView[Byte], module : Bool) -> UInt64? {
   for i in 0UL..<@runtime.len(c.trees) {
     if (c.trees[(i).to_int()].is_module != module) {
       continue
     }
-    let bytes = c.trees[(i).to_int()].text()
+    let bytes : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(c.trees[(i).to_int()].text()))
     if ((@runtime.len(bytes) == @runtime.len(source)) && (bytes == source)) {
       return Option::Some(i)
     }
@@ -34085,7 +34221,7 @@ fn keep_tree(c : ScriptCache, t : @js_parse.Program) -> Unit {
   if !t.is_whole() {
     return
   }
-  if ((size > c_TREE_LIMIT) || (matching_tree(c, @runtime.to_byte_array(t.text()), t.is_module) is Some(_))) {
+  if ((size > c_TREE_LIMIT) || (matching_tree(c, @runtime.to_byte_view(@runtime.to_byte_view(t.text())), t.is_module) is Some(_))) {
     return
   }
   while ((@runtime.len(c.trees) >= 96UL) || ((c.bytes + size) > c_TREE_LIMIT)) {
@@ -34118,7 +34254,7 @@ pub fn Runtime::close_reusing(rt : Runtime, c : ScriptCache) -> Unit {
 
 ///|
 fn eligible(h : @runtime.WebHost[@js_parse.Program, ScriptCache], size : UInt64) -> Bool {
-  (((h.script_cache.enabled && h.o.scripts) && (size >= 4096UL)) && (size <= ((2UL * 1024UL) * 1024UL)))
+  (h.script_cache.enabled && h.o.scripts && (size >= 4096UL) && (size <= ((2UL * 1024UL) * 1024UL)))
 }
 
 ///|
@@ -34128,15 +34264,17 @@ pub fn parse_web(h : @runtime.WebHost[@js_parse.Program, ScriptCache], source : 
   } else {
     0UL
   }
-  if ((external && eligible(h, @runtime.len(source))) && (matching_tree(h.script_cache, @runtime.to_byte_array(source), module) is Option::Some(i))) {
-    if ((try { Ok(take_tree(h.script_cache, i)) } catch { _e => Err(_e) }) is Result::Ok(cached)) {
+  if (external && eligible(h, @runtime.len(source)) && (matching_tree(h.script_cache, @runtime.to_byte_view(@runtime.to_byte_view(source)), module) is Option::Some(i))) {
+    if ((try { Ok(take_tree(h.script_cache, i)) } catch {
+      _e => Result::Err(_e)
+    }) is Result::Ok(cached)) {
       if h.o.timings {
         h.clock.add("js reuse", ((@runtime.perf_now_ns() - started) / 1000UL))
       }
       return cached
     }
   }
-  let tree = @js_parse.parse(@runtime.to_byte_array(source), if module {
+  let tree = @js_parse.parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(source)), if module {
     Module
   } else {
     Script
@@ -34155,7 +34293,7 @@ fn install_shadow(rt : Runtime) -> Unit {
   rt.set_tag(p, "ShadowRealm")
   let f = rt.new_ctor(m, 0U, "ShadowRealm", 0U, p)
   rt.define_global("ShadowRealm", f)
-  rt.install(p, m, [Def::{ name: "evaluate", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "importValue", id: 2U, len: 2U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "evaluate", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "importValue", id: 2U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -34195,7 +34333,7 @@ fn shadow_wrap(rt : Runtime, m : UInt, x : Value) -> Value raise {
       Value::int(0)
     })._bmoon_copy()
     let name = rt.get(x, sym_NAME)
-    let w = rt.new_native_with(m, 3U, "", 0U, [x, Value::raw(@runtime.to_u64(realm))])
+    let w = rt.new_native_with__bmoon_view(m, 3U, "", 0U, [x, Value::raw(@runtime.to_u64(realm))].mut_view())
     rt.unlazy(w.ix())
     rt.define_flags(w, sym_LENGTH, length, CONFIGURABLE)
     rt.define_flags(w, sym_NAME, if name.is_string() {
@@ -34223,7 +34361,7 @@ fn shadow_apply(rt : Runtime, m : UInt, a : Args) -> Value raise {
       args.push(shadow_wrap(rt, m, rt.arg(a, i)))
     }
     let receiver = shadow_wrap(rt, m, rt.this(a))
-    rt.call(target, receiver, args)
+    rt.call__bmoon_view(target, receiver, (args).mut_view())
   } catch {
     _err => {
       {
@@ -34250,7 +34388,7 @@ fn shadow_call(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise {
     }
     let p = rt.proto_from_new_target(SHADOW_PROTO)
     let realm = rt.new_realm()
-    return rt.new_state_object(p, SHADOW_STATE, [Value::raw(@runtime.to_u64(realm))])
+    return rt.new_state_object__bmoon_view(p, SHADOW_STATE, [Value::raw(@runtime.to_u64(realm))].mut_view())
   }
   if (id == 3U) {
     let result = (try {
@@ -34290,13 +34428,16 @@ fn shadow_call(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise {
     }
     let source = rt.to_utf8(x)
     let tree = try {
-      @js_parse.parse(@runtime.to_byte_array(source), Eval, @js_parse.Options::_bmoon_default())
+      @js_parse.parse__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(source)), Eval, @js_parse.Options::_bmoon_default())
     } catch {
       @js_parse.SyntaxError(message=message, ..) => raise rt.syntax_error(message)
       _ => abort("uncaught error")
     }
     rt.realm = realm
-    let result = (try { Ok(evaluate_tree(rt, tree, rt.realms[(realm).to_int()].lexical, rt.global())) } catch { _e => Err(_e) })
+    let result = (try { Ok(evaluate_tree(rt, tree, rt.realms[(realm).to_int()].lexical, rt.global())) } catch {
+      Throw::Throw(..) as _e => Result::Err(_e)
+      _ => abort("uncaught error")
+    })
     rt.realm = saved
     let value = match result {
       Result::Ok(value) => value
@@ -34318,14 +34459,14 @@ fn shadow_call(rt : Runtime, m : UInt, id : UInt, a : Args) -> Value raise {
   rt.realm = realm
   let promise = dynamic_import(rt, unit, specifier, c_UNDEFINED, 0U)
   rt.realm = saved
-  let on_value = rt.new_native_with(m, 4U, "", 1U, [name])
+  let on_value = rt.new_native_with__bmoon_view(m, 4U, "", 1U, [name].mut_view())
   let on_error = rt.new_native(m, 5U, "", 1U)
   rt.then(promise, on_value, on_error)
 }
 
 ///|
 fn key_hash(k : UInt64) -> UInt64 {
-  (((k ^ (k >> 41)) * 0x9E37_79B9_7F4A_7C15UL) >> 32)
+  (((k ^ (k >> @runtime.to_i32(41))) * 0x9E37_79B9_7F4A_7C15UL) >> @runtime.to_i32(32))
 }
 
 ///|
@@ -34335,7 +34476,7 @@ pub fn Runtime::find_prop(rt : Runtime, shape : UInt, key : Key) -> UInt {
     return NIL
   }
   let t = rt.shapes[(shape).to_int()].table
-  let props = @runtime.slice(rt.tables[(t).to_int()].props, (0).to_int(), (@runtime.to_u64(count)).to_int())
+  let props : MutArrayView[Prop] = (rt.tables[(t).to_int()].props.mut_view(start=@runtime.to_i32(0), end=@runtime.to_i32(@runtime.to_u64(count)))).mut_view()
   if (count <= 8U) {
     if (props[0].key == key.bits) {
       return 0
@@ -34370,11 +34511,11 @@ pub fn Runtime::find_prop(rt : Runtime, shape : UInt, key : Key) -> UInt {
   let mut i = (key_hash(key.bits) & mask)
   while true {
     let e = index[(i).to_int()]
-    if (e == 0) {
+    if (e == 0U) {
       return NIL
     }
-    if ((e <= count) && (props[((e - 1)).to_int()].key == key.bits)) {
-      return (e - 1)
+    if ((e <= count) && (props[((e - 1U)).to_int()].key == key.bits)) {
+      return (e - 1U)
     }
     i = ((i + 1UL) & mask)
   }
@@ -34426,7 +34567,7 @@ fn add_shape(rt : Runtime, s : Shape) -> UInt {
 ///|
 pub fn Runtime::root_shape(rt : Runtime, proto : UInt, class : Byte, hidden : UInt, inline_slots : UInt) -> UInt {
   let words = ((((2U + hidden) + @runtime.num_min(inline_slots, 120U)) + 1U) & 0xFFFEU)
-  let id = (((words << 16) | (hidden << 8)) | @runtime.to_u32(class))
+  let id = (((words << @runtime.to_i32(16)) | (hidden << @runtime.to_i32(8))) | @runtime.to_u32(class))
   let known = find_transition(rt, (proto | 0x8000_0000U), 0UL, id)
   if (known != 0U) {
     return known
@@ -34441,7 +34582,7 @@ pub fn Runtime::root_shape(rt : Runtime, proto : UInt, class : Byte, hidden : UI
 
 ///|
 fn transition_hash(from : UInt, key : UInt64, flags : UInt) -> UInt64 {
-  ((((@runtime.to_u64(from) * 0x9E37_79B9_7F4A_7C15UL) ^ (key * 0xC2B2_AE3D_27D4_EB4FUL)) ^ (@runtime.to_u64(flags) * 0x1656_67B1_9E37_79F9UL)) >> 29)
+  ((((@runtime.to_u64(from) * 0x9E37_79B9_7F4A_7C15UL) ^ (key * 0xC2B2_AE3D_27D4_EB4FUL)) ^ (@runtime.to_u64(flags) * 0x1656_67B1_9E37_79F9UL)) >> @runtime.to_i32(29))
 }
 
 ///|
@@ -34453,7 +34594,7 @@ fn find_transition(rt : Runtime, from : UInt, key : UInt64, flags : UInt) -> UIn
     if (to == 0U) {
       return 0
     }
-    if (((rt.transitions[(i).to_int()].from == from) && (rt.transitions[(i).to_int()].key == key)) && (rt.transitions[(i).to_int()].flags == flags)) {
+    if ((rt.transitions[(i).to_int()].from == from) && (rt.transitions[(i).to_int()].key == key) && (rt.transitions[(i).to_int()].flags == flags)) {
       return to
     }
     i = ((i + 1UL) & mask)
@@ -34541,7 +34682,7 @@ pub fn Runtime::shape_changes(rt : Runtime, o : UInt) -> Unit {
 pub fn Runtime::make_dict(rt : Runtime, o : UInt) -> Unit {
   let old = rt.shape_of(o)
   let s = (rt.shapes[(old).to_int()])._bmoon_copy()
-  if ((s.flags & SF_DICT) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
     return
   }
   let table = copy_table(rt, s.table, s.count)
@@ -34553,7 +34694,7 @@ pub fn Runtime::make_dict(rt : Runtime, o : UInt) -> Unit {
 fn renew(rt : Runtime, o : UInt) -> Unit {
   let old = rt.shape_of(o)
   let s = (rt.shapes[(old).to_int()])._bmoon_copy()
-  let to = add_shape(rt, Shape::{ ..s, flags: (s.flags & @runtime.bit_not((SF_CACHED | SF_CACHED_MISS))) })
+  let to = add_shape(rt, Shape::{ ..s, flags: (s.flags & @runtime.bit_not((@runtime.to_u8(@runtime.to_i32(SF_CACHED) | @runtime.to_i32(SF_CACHED_MISS))))) })
   rt.shapes[(old).to_int()].table = 0U
   rt.shapes[(old).to_int()].count = 0U
   rt.shapes[(old).to_int()].proto = 0U
@@ -34566,7 +34707,7 @@ pub fn Runtime::slot_at(rt : Runtime, o : UInt, shape : UInt, slot : UInt) -> UI
   if (slot < n) {
     (((o + 2U) + @runtime.to_u32(rt.shapes[(shape).to_int()].hidden)) + slot)
   } else {
-    (((@runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> 32)) + 1U) + slot) - n)
+    (((@runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> @runtime.to_i32(32))) + 1U) + slot) - n)
   }
 }
 
@@ -34576,11 +34717,11 @@ fn slot_room(rt : Runtime, o : UInt, shape : UInt, slot : UInt) -> Unit {
   if (slot < n) {
     return
   }
-  let list = @runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> 32))
+  let list = @runtime.to_u32((rt.heap[((o + 1U)).to_int()] >> @runtime.to_i32(32)))
   let need = ((slot - n) + 1U)
   if (need > rt.list_cap(list)) {
     let to = rt.grow_list(list, @runtime.num_max(@runtime.num_max(need, (rt.list_cap(list) * 2U)), 3U))
-    rt.heap[((o + 1U)).to_int()] = (@runtime.to_u64(@runtime.to_u32(rt.heap[((o + 1U)).to_int()])) | (@runtime.to_u64(to) << 32))
+    rt.heap[((o + 1U)).to_int()] = (@runtime.to_u64(@runtime.to_u32(rt.heap[((o + 1U)).to_int()])) | (@runtime.to_u64(to) << @runtime.to_i32(32)))
   }
 }
 
@@ -34588,7 +34729,7 @@ fn slot_room(rt : Runtime, o : UInt, shape : UInt, slot : UInt) -> Unit {
 pub fn Runtime::add_prop(rt : Runtime, o : UInt, key : Key, flags : UInt, v : Value) -> Unit {
   rt.shape_changes(o)
   let mut shape = rt.shape_of(o)
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) == (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) == (0 : Byte)) {
     let to = if key.is_index() {
       0U
     } else {
@@ -34603,7 +34744,7 @@ pub fn Runtime::add_prop(rt : Runtime, o : UInt, key : Key, flags : UInt, v : Va
       return
     }
     rt.make_dict(o)
-  } else if ((rt.shapes[(shape).to_int()].flags & SF_CACHED_MISS) != (0 : Byte)) {
+  } else if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_CACHED_MISS))) != (0 : Byte)) {
     renew(rt, o)
   }
   shape = rt.shape_of(o)
@@ -34637,8 +34778,8 @@ fn squeeze(rt : Runtime, o : UInt) -> Unit {
   rt.tables[(t).to_int()].index = []
   rt.tables[(t).to_int()].live = 0U
   for i in 0UL..<@runtime.len(old) {
-    let p = old[(i).to_int()]
-    if (p.key == 0) {
+    let p = (old[(i).to_int()])._bmoon_copy()
+    if (p.key == 0UL) {
       continue
     }
     let slot = @runtime.to_u32(@runtime.len(rt.tables[(t).to_int()].props))
@@ -34654,7 +34795,7 @@ fn squeeze(rt : Runtime, o : UInt) -> Unit {
 pub fn Runtime::remove_prop(rt : Runtime, o : UInt, pos : UInt) -> Unit {
   rt.shape_changes(o)
   rt.make_dict(o)
-  if ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_CACHED) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_CACHED))) != (0 : Byte)) {
     renew(rt, o)
   }
   let shape = rt.shape_of(o)
@@ -34673,8 +34814,8 @@ pub fn Runtime::set_prop_flags(rt : Runtime, o : UInt, pos : UInt, flags : UInt)
     return
   }
   rt.shape_changes(o)
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
-    if ((rt.shapes[(shape).to_int()].flags & SF_CACHED) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_CACHED))) != (0 : Byte)) {
       renew(rt, o)
     }
     let t = rt.shapes[(rt.shape_of(o)).to_int()].table
@@ -34696,12 +34837,12 @@ pub fn Runtime::set_prop_flags(rt : Runtime, o : UInt, pos : UInt, flags : UInt)
 ///|
 pub fn Runtime::stop_extending(rt : Runtime, o : UInt) -> Unit {
   let shape = rt.shape_of(o)
-  if ((rt.shapes[(shape).to_int()].flags & SF_NO_EXTEND) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_NO_EXTEND))) != (0 : Byte)) {
     return
   }
   rt.heap[(o).to_int()] = (rt.heap[(o).to_int()] | HF_NO_EXTEND)
   rt.shape_changes(o)
-  if ((rt.shapes[(shape).to_int()].flags & SF_DICT) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(shape).to_int()].flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
     renew(rt, o)
     rt.shapes[(rt.shape_of(o)).to_int()].flags = (rt.shapes[(rt.shape_of(o)).to_int()].flags | SF_NO_EXTEND)
     return
@@ -34726,12 +34867,12 @@ pub fn Runtime::change_proto(rt : Runtime, o : UInt, proto : UInt) -> Unit {
   if (proto != 0U) {
     rt.became_proto(proto)
   }
-  if ((s.flags & SF_DICT) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_DICT))) != (0 : Byte)) {
     renew(rt, o)
     rt.shapes[(rt.shape_of(o)).to_int()].proto = proto
     return
   }
-  if ((s.count > 64U) || ((s.flags & SF_NO_EXTEND) != (0 : Byte))) {
+  if ((s.count > 64U) || ((@runtime.to_u8(@runtime.to_i32(s.flags) & @runtime.to_i32(SF_NO_EXTEND))) != (0 : Byte))) {
     rt.make_dict(o)
     rt.shapes[(rt.shape_of(o)).to_int()].proto = proto
     return
@@ -34778,7 +34919,7 @@ fn has_indexes(rt : Runtime, o : UInt) -> Bool {
   if (c == CLASS_STRING) {
     return (rt.str_len(rt.val((o + 2U))) > 0U)
   }
-  if ((rt.shapes[(rt.shape_of(o)).to_int()].flags & SF_INDEXES) != (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(rt.shapes[(rt.shape_of(o)).to_int()].flags) & @runtime.to_i32(SF_INDEXES))) != (0 : Byte)) {
     return true
   }
   let list = @runtime.to_u32(rt.heap[((o + 1U)).to_int()])
@@ -34867,8 +35008,8 @@ fn install_strings(rt : Runtime) -> Unit {
   rt.set_intrinsic(P_STRING, p)
   let ctor = rt.new_ctor(m, 0U, "String", 1U, p)
   rt.define_global("String", ctor)
-  rt.install(ctor, m, [Def::{ name: "fromCharCode", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromCodePoint", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "raw", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "toString", id: 5U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "valueOf", id: 6U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "at", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "charAt", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "charCodeAt", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "codePointAt", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "endsWith", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "startsWith", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "localeCompare", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "normalize", id: 18U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "padEnd", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "padStart", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "repeat", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "substr", id: 23U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "substring", id: 24U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleLowerCase", id: 25U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleUpperCase", id: 26U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLowerCase", id: 27U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toUpperCase", id: 28U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trim", id: 29U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trimEnd", id: 30U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trimStart", id: 31U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isWellFormed", id: 32U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toWellFormed", id: 33U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "anchor", id: 35U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "big", id: 36U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "blink", id: 37U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "bold", id: 38U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fixed", id: 39U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fontcolor", id: 40U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fontsize", id: 41U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "italics", id: 42U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "link", id: 43U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "small", id: 44U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "strike", id: 45U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sub", id: 46U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sup", id: 47U, len: 0U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "fromCharCode", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromCodePoint", id: 2U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "raw", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "toString", id: 5U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "valueOf", id: 6U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "at", id: 7U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "charAt", id: 8U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "charCodeAt", id: 9U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "codePointAt", id: 10U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "concat", id: 11U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "endsWith", id: 12U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 13U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "startsWith", id: 16U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "localeCompare", id: 17U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "normalize", id: 18U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "padEnd", id: 19U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "padStart", id: 20U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "repeat", id: 21U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 22U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "substr", id: 23U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "substring", id: 24U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleLowerCase", id: 25U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleUpperCase", id: 26U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLowerCase", id: 27U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toUpperCase", id: 28U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trim", id: 29U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trimEnd", id: 30U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "trimStart", id: 31U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "isWellFormed", id: 32U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toWellFormed", id: 33U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "anchor", id: 35U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "big", id: 36U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "blink", id: 37U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "bold", id: 38U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fixed", id: 39U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fontcolor", id: 40U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fontsize", id: 41U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "italics", id: 42U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "link", id: 43U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "small", id: 44U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "strike", id: 45U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sub", id: 46U, len: 0U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sup", id: 47U, len: 0U, kind: Method, safe: false, flags: 5 }].mut_view())
   for i in 0..<2 {
     let f = (try {
       rt.get_str(p, if (i == 0) {
@@ -34969,10 +35110,10 @@ fn append_string(rt : Runtime, b : StrBuf, s : Value) -> Unit raise {
 ///|
 fn string_point(rt : Runtime, c : Chars, i : UInt) -> UInt {
   let u = rt.unit(c, i)
-  if (((u >= 0xd800U) && (u <= 0xdbffU)) && ((i + 1U) < c.len)) {
+  if ((u >= 0xd800U) && (u <= 0xdbffU) && ((i + 1U) < c.len)) {
     let v = rt.unit(c, (i + 1U))
     if ((v >= 0xdc00U) && (v <= 0xdfffU)) {
-      return (((65536U + ((u - 0xd800U) << 10)) + v) - 0xdc00U)
+      return (((65536U + ((u - 0xd800U) << @runtime.to_i32(10))) + v) - 0xdc00U)
     }
   }
   u
@@ -35180,7 +35321,7 @@ fn match_units(rt : Runtime, c : Chars, pattern : Chars, at : UInt) -> Bool {
     return false
   }
   if (!c.wide && !pattern.wide) {
-    return (@runtime.slice(rt.narrow(c), (at).to_int(), ((at + pattern.len)).to_int()) == rt.narrow(pattern))
+    return (rt.narrow(c).mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + pattern.len))) == rt.narrow(pattern))
   }
   for i in 0U..<pattern.len {
     if (rt.unit(c, (at + i)) != rt.unit(pattern, i)) {
@@ -35280,11 +35421,11 @@ fn unicode_map(rt : Runtime, id : UInt, s : Value, arg : Value) -> Value raise {
   } else {
     ""
   }
-  if (((((id == 18U) && (opt != "NFC")) && (opt != "NFD")) && (opt != "NFKC")) && (opt != "NFKD")) {
+  if ((id == 18U) && (opt != "NFC") && (opt != "NFD") && (opt != "NFKC") && (opt != "NFKD")) {
     raise rt.range_error("Invalid normalization form")
   }
   let c = rt.chars(s)
-  let units : Array[UInt16] = []
+  let units : Array[UInt16] = ([] : Array[UInt16])
   let mut i : UInt = 0U
   let mut start : UInt = 0U
   while (i <= c.len) {
@@ -35318,7 +35459,7 @@ fn unicode_map(rt : Runtime, id : UInt, s : Value, arg : Value) -> Value raise {
       1U
     }
   }
-  rt.str_utf16(units)
+  rt.str_utf16__bmoon_view((units).mut_view())
 }
 
 ///|
@@ -35431,11 +35572,11 @@ fn install_text_codecs(rt : Runtime) -> Unit {
     let ctor = rt.new_ctor(m, i, name, 0U, p)
     rt.define_global(name, ctor)
     rt.set_tag(p, name)
-    rt.install(p, m, [Def::{ name: "encoding", id: (2U + i), kind: Getter, flags: ENUMERABLE, len: 0, safe: false }])
+    rt.install__bmoon_view(p, m, [Def::{ name: "encoding", id: (2U + i), kind: DefKind::Getter, flags: ENUMERABLE, len: 0, safe: false }].mut_view())
     if (i == 0U) {
-      rt.install(p, m, [Def::{ name: "encode", id: 4U, flags: PLAIN, len: 0, kind: Method, safe: false }, Def::{ name: "encodeInto", id: 5U, len: 2U, flags: PLAIN, kind: Method, safe: false }])
+      rt.install__bmoon_view(p, m, [Def::{ name: "encode", id: 4U, flags: PLAIN, len: 0, kind: Method, safe: false }, Def::{ name: "encodeInto", id: 5U, len: 2U, flags: PLAIN, kind: Method, safe: false }].mut_view())
     } else {
-      rt.install(p, m, [Def::{ name: "decode", id: 6U, flags: PLAIN, len: 0, kind: Method, safe: false }, Def::{ name: "fatal", id: 7U, kind: Getter, flags: ENUMERABLE, len: 0, safe: false }, Def::{ name: "ignoreBOM", id: 8U, kind: Getter, flags: ENUMERABLE, len: 0, safe: false }])
+      rt.install__bmoon_view(p, m, [Def::{ name: "decode", id: 6U, flags: PLAIN, len: 0, kind: Method, safe: false }, Def::{ name: "fatal", id: 7U, kind: DefKind::Getter, flags: ENUMERABLE, len: 0, safe: false }, Def::{ name: "ignoreBOM", id: 8U, kind: DefKind::Getter, flags: ENUMERABLE, len: 0, safe: false }].mut_view())
     }
   }
 }
@@ -35476,7 +35617,7 @@ fn codec_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     let proto = rt.proto_from_new_target(P_OBJECT)
     if (id == 0U) {
-      return rt.new_state_object(proto, TEXT_ENCODER, [])
+      return rt.new_state_object__bmoon_view(proto, TEXT_ENCODER, (([] : Array[Value]).mut_view()))
     }
     let label = if arg.is_undefined() {
       "utf-8"
@@ -35495,7 +35636,7 @@ fn codec_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     let name = rt.str(@runtime.text_ascii_lower(canonical))
     let fatal = codec_option(rt, opts, "fatal")
     let ignore = codec_option(rt, opts, "ignoreBOM")
-    return rt.new_state_object(proto, TEXT_DECODER, [name, Value::bool(fatal), Value::bool(ignore), c_EMPTY_STRING, c_FALSE])
+    return rt.new_state_object__bmoon_view(proto, TEXT_DECODER, [name, Value::bool(fatal), Value::bool(ignore), c_EMPTY_STRING, c_FALSE].mut_view())
   }
   let o = rt.this(a)
   if (((id == 2U) || (id == 4U)) || (id == 5U)) {
@@ -35550,7 +35691,7 @@ fn codec_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
       if ((cp >= 0xd800U) && (cp <= 0xdfffU)) {
         cp = 0xfffdU
       }
-      let buf : FixedArray[Byte] = FixedArray::make((4).to_int(), 0)
+      let buf : FixedArray[Byte] = FixedArray::make((4).to_int(), (0 : Byte))
       let n = try {
         @runtime.bytes_encode_utf8_at(buf, 0, cp)
       } catch {
@@ -35595,7 +35736,7 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
   let fatal = (rt.hidden(o, 2U) == c_TRUE)
   let bom = ((rt.hidden(o, 3U) == c_FALSE) && (rt.hidden(o, 5U) == c_FALSE))
   let pending = rt.chars(rt.hidden(o, 4U))
-  let bytes : Array[Byte] = []
+  let bytes : Array[Byte] = ([] : Array[Byte])
   @runtime.push_bytes(bytes, rt.narrow(pending))
   if !input.is_undefined() {
     let span = (match rt.class_of(input) {
@@ -35616,15 +35757,15 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
       }
       _ => raise rt.type_error("Expected a BufferSource")
     })._bmoon_copy()
-    @runtime.push_bytes(bytes, @runtime.slice(rt.buffers[(span.index).to_int()], (span.off).to_int(), ((span.off + span.bytes)).to_int()))
+    @runtime.push_bytes(bytes, rt.buffers[(span.index).to_int()].mut_view(start=@runtime.to_i32(span.off), end=@runtime.to_i32((span.off + span.bytes))))
   }
   rt.set_hidden(o, 4U, c_EMPTY_STRING)
   rt.set_hidden(o, 5U, c_FALSE)
   let out = StrBuf::new()
   let mut i : UInt64 = 0UL
   let mut seen = !bom
-  if (((label != "utf-8") && (label != "utf-16le")) && (label != "utf-16be")) {
-    let prefixed : Array[Byte] = [32]
+  if ((label != "utf-8") && (label != "utf-16le") && (label != "utf-16be")) {
+    let prefixed : Array[Byte] = ([(32 : Byte)] : Array[Byte])
     @runtime.push_bytes(prefixed, bytes)
     let text = @runtime.html_decode(prefixed, label)
     if (fatal && text.contains("�")) {
@@ -35651,7 +35792,7 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
         _ => abort("uncaught error")
       }
       cp = @runtime.to_u32(@runtime.to_u64(d.c))
-      i += d.len
+      i += @runtime.len(d)
     } else {
       let le = (label == "utf-16le")
       let mut consumed : UInt64 = 2UL
@@ -35663,7 +35804,7 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
         consumed = 1UL
         bad = true
       } else {
-        cp = codec_unit(@runtime.to_byte_array(bytes), i, le)
+        cp = codec_unit(@runtime.to_byte_view(@runtime.to_byte_view(bytes)), i, le)
         if ((cp >= 0xd800U) && (cp <= 0xdbffU)) {
           if ((i + 3UL) >= @runtime.len(bytes)) {
             if stream {
@@ -35672,9 +35813,9 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
             consumed = (@runtime.len(bytes) - i)
             bad = true
           } else {
-            let lo = codec_unit(@runtime.to_byte_array(bytes), (i + 2UL), le)
+            let lo = codec_unit(@runtime.to_byte_view(@runtime.to_byte_view(bytes)), (i + 2UL), le)
             if ((lo >= 0xdc00U) && (lo <= 0xdfffU)) {
-              cp = (((65536U + ((cp - 0xd800U) << 10)) + lo) - 0xdc00U)
+              cp = (((65536U + ((cp - 0xd800U) << @runtime.to_i32(10))) + lo) - 0xdc00U)
               consumed = 4UL
             } else {
               bad = true
@@ -35698,7 +35839,7 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
     seen = true
   }
   if stream {
-    let rest = rt.str_latin1(@runtime.to_byte_array(@runtime.slice_from(bytes, (i).to_int())))
+    let rest = rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(bytes.mut_view(start=@runtime.to_i32(i)))))
     rt.set_hidden(o, 4U, rest)
     rt.set_hidden(o, 5U, Value::bool(seen))
   }
@@ -35706,18 +35847,18 @@ fn decode_chunk(rt : Runtime, o : Value, input : Value, stream : Bool) -> Value 
 }
 
 ///|
-fn codec_unit(b : Array[Byte], i : UInt64, le : Bool) -> UInt {
+fn codec_unit(b : MutArrayView[Byte], i : UInt64, le : Bool) -> UInt {
   if le {
-    (@runtime.to_u32(b[(i).to_int()]) | (@runtime.to_u32(b[((i + 1UL)).to_int()]) << 8))
+    (@runtime.to_u32(b[(i).to_int()]) | (@runtime.to_u32(b[((i + 1UL)).to_int()]) << @runtime.to_i32(8)))
   } else {
-    ((@runtime.to_u32(b[(i).to_int()]) << 8) | @runtime.to_u32(b[((i + 1UL)).to_int()]))
+    ((@runtime.to_u32(b[(i).to_int()]) << @runtime.to_i32(8)) | @runtime.to_u32(b[((i + 1UL)).to_int()]))
   }
 }
 
 ///|
 fn install_escape(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: escape_dispatch })
-  rt.install(rt.global(), m, [Def::{ name: "escape", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "unescape", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.global(), m, [Def::{ name: "escape", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "unescape", id: 1U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -35746,7 +35887,7 @@ fn legacy_digits(rt : Runtime, c : Chars, at : UInt, n : UInt) -> UInt? {
     if (d > 15U) {
       return Option::None
     }
-    v = ((v << 4) | d)
+    v = ((v << @runtime.to_i32(4)) | d)
   }
   Option::Some(v)
 }
@@ -35819,7 +35960,7 @@ fn legacy_escape(rt : Runtime, x : Value, encode : Bool) -> Value raise {
 ///|
 fn install_temporal(rt : Runtime) -> Unit {
   let m = rt.add_mod(NativeMod::{ f: tp_dispatch })
-  let ns = rt.new_state_object(rt.proto(P_OBJECT), (TP_STATE + 8U), [Value::uint(@runtime.to_u64(m)), Value::uint(@runtime.to_u64(rt.realm))])
+  let ns = rt.new_state_object__bmoon_view(rt.proto(P_OBJECT), (TP_STATE + 8U), [Value::uint(@runtime.to_u64(m)), Value::uint(@runtime.to_u64(rt.realm))].mut_view())
   rt.set_tag(ns, "Temporal")
   rt.define_global("Temporal", ns)
   rt.set_intrinsic((TP_PROTO + 8U), ns)
@@ -35828,7 +35969,7 @@ fn install_temporal(rt : Runtime) -> Unit {
     let _bmoon_lhs_idx = (ns.ix()).to_int()
     _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | HF_LAZY)
   }
-  rt.install(rt.proto(P_DATE), m, [Def::{ name: "toTemporalInstant", id: 899U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(rt.proto(P_DATE), m, [Def::{ name: "toTemporalInstant", id: 899U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -35883,7 +36024,7 @@ fn tp_init(rt : Runtime, ns : Value) -> Unit {
           4 => (k != 7U)
           5 | 6 => (k != 5U)
           7 | 8 => ((k != 5U) && (k != 7U))
-          9 => (((k != 1U) && (k != 4U)) && (k != 5U))
+          9 => ((k != 1U) && (k != 4U) && (k != 5U))
           10 => (k != 0U)
           11 => (((k == 1U) || (k == 3U)) || (k == 6U))
           12 => ((k == 3U) || (k == 6U))
@@ -35897,7 +36038,7 @@ fn tp_init(rt : Runtime, ns : Value) -> Unit {
           _ => true
         }
         if yes {
-          let arity : UInt = if (((((((i < 4U) || (i == 12U)) || (i == 15U)) || (i == 16U)) || (i == 17U)) || (i == 18U)) || (((i == 14U) && (k != 4U)) && (k != 5U))) {
+          let arity : UInt = if (((((((i < 4U) || (i == 12U)) || (i == 15U)) || (i == 16U)) || (i == 17U)) || (i == 18U)) || ((i == 14U) && (k != 4U) && (k != 5U))) {
             0U
           } else {
             1U
@@ -36025,7 +36166,7 @@ fn tp_valid(rt : Runtime, t : TpTime, k : UInt) -> TpTime raise {
   } else {
     100000000L
   }
-  if ((((t.day < min) || (t.day > max)) || ((instant && (t.day == max)) && (t.ns != 0L))) || (((k == 3U) && (t.day == min)) && (t.ns == 0L))) {
+  if ((((t.day < min) || (t.day > max)) || (instant && (t.day == max) && (t.ns != 0L))) || ((k == 3U) && (t.day == min) && (t.ns == 0L))) {
     raise rt.range_error("Temporal value outside supported range")
   }
   TpTime::{ day: t.day, ns: if (((k == 1U) || (k == 4U)) || (k == 5U)) {
@@ -36051,7 +36192,7 @@ fn tp_store(rt : Runtime, k : UInt, t : TpTime, construct : Bool) -> Value raise
   } else {
     rt.proto((TP_PROTO + k))
   })._bmoon_copy()
-  rt.new_state_object(proto, (TP_STATE + k), [Value::int(@runtime.to_i32(u.day)), Value::uint(@runtime.to_u64(u.ns)), u.zone, Value::uint(@runtime.to_u64(u.cal))])
+  rt.new_state_object__bmoon_view(proto, (TP_STATE + k), [Value::int(@runtime.to_i32(u.day)), Value::uint(@runtime.to_u64(u.ns)), u.zone, Value::uint(@runtime.to_u64(u.cal))].mut_view())
 }
 
 ///|
@@ -36102,7 +36243,7 @@ fn tp_zone(rt : Runtime, x : Value) -> Value raise {
   }
   let text = rt.to_utf8(x)
   let mut id = (x)._bmoon_copy()
-  if (text.contains("[") || (((@runtime.len(text) > 8UL) && (@runtime.str_byte(text, (0).to_int()) >= (48 : Byte))) && (@runtime.str_byte(text, (0).to_int()) <= (57 : Byte)))) {
+  if (text.contains("[") || ((@runtime.len(text) > 8UL) && (@runtime.str_byte(text, (0).to_int()) >= (48 : Byte)) && (@runtime.str_byte(text, (0).to_int()) <= (57 : Byte)))) {
     let mut parsed = tp_parse(text, 0U)
     if (parsed is None) {
       parsed = tp_parse(text, 6U)
@@ -36221,7 +36362,7 @@ fn tp_call(rt : Runtime, k : UInt, op : UInt, a : Args) -> Value raise {
   }
   if (op == 9U) {
     let other = tp_read(rt, k, x, c_UNDEFINED)
-    return Value::bool((((tp_cmp(t, other) == 0) && (t.cal == other.cal)) && ((k != 6U) || rt.str_eq(t.zone, other.zone))))
+    return Value::bool(((tp_cmp(t, other) == 0) && (t.cal == other.cal) && ((k != 6U) || rt.str_eq(t.zone, other.zone))))
   }
   if ((op >= 10U) && (op <= 14U)) {
     return tp_math(rt, k, op, t, x, y)
@@ -36279,7 +36420,7 @@ fn tp_call(rt : Runtime, k : UInt, op : UInt, a : Args) -> Value raise {
       }
       u.day = tp_resolve_date(rt, t.cal, 1U, f, true)
     }
-    if (((op == 21U) && (k == 1U)) && !x.is_undefined()) {
+    if ((op == 21U) && (k == 1U) && !x.is_undefined()) {
       u.ns = tp_read(rt, 2U, x, c_UNDEFINED).ns
     }
     return tp_store(rt, (op - 18U), u, false)
@@ -36296,7 +36437,7 @@ fn tp_call(rt : Runtime, k : UInt, op : UInt, a : Args) -> Value raise {
   if (op == 24U) {
     let mut zone = (x)._bmoon_copy()
     let mut ns = t.ns
-    if (((k == 1U) && x.is_object()) && !rt.is_state(x, (TP_STATE + 6U))) {
+    if ((k == 1U) && x.is_object() && !rt.is_state(x, (TP_STATE + 6U))) {
       zone = rt.get_str(x, "timeZone")
       let time = rt.get_str(x, "plainTime")
       if !time.is_undefined() {
@@ -36488,7 +36629,7 @@ fn tp_format(rt : Runtime, k : UInt, instant : TpTime, opts : Value) -> String r
   } else {
     "auto"
   }
-  if ((((cal != "never") && (cal != "auto")) && (cal != "always")) && (cal != "critical")) {
+  if ((cal != "never") && (cal != "auto") && (cal != "always") && (cal != "critical")) {
     raise rt.range_error("Invalid calendarName")
   }
   let show_cal = (((cal == "always") || (cal == "critical")) || ((cal == "auto") && (t.cal != 0U)))
@@ -36696,7 +36837,7 @@ fn tp_hebrew_start(y : Int64) -> Int64 {
   let mut day = tp_floor(parts, 25920L)
   let time = (parts - (day * 25920L))
   let mut weekday = (((day % 7L) + 7L) % 7L)
-  if (((time >= 19440L) || (((weekday == 1L) && (time >= 9924L)) && ((tp_hebrew_months((y + 1L)) - months) == 12L))) || (((weekday == 0L) && (time >= 16789L)) && ((months - tp_hebrew_months((y - 1L))) == 13L))) {
+  if (((time >= 19440L) || ((weekday == 1L) && (time >= 9924L) && ((tp_hebrew_months((y + 1L)) - months) == 12L))) || ((weekday == 0L) && (time >= 16789L) && ((months - tp_hebrew_months((y - 1L))) == 13L))) {
     day += 1L
     weekday = ((weekday + 1L) % 7L)
   }
@@ -36750,7 +36891,7 @@ fn tp_year_start(c : UInt, y : Int64) -> Int64 {
 
 ///|
 fn tp_year(c : UInt, y : Int64) -> TpYear {
-  if (tp_east(c) || (((c == TP_CAL_UMM) && (y >= 1300L)) && (y <= 1600L))) {
+  if (tp_east(c) || ((c == TP_CAL_UMM) && (y >= 1300L) && (y <= 1600L))) {
     let cycle = if tp_east(c) {
       tp_floor((y - 1800L), 334L)
     } else {
@@ -36782,13 +36923,13 @@ fn tp_year(c : UInt, y : Int64) -> TpYear {
     } else {
       TP_UMM_EPOCH
     }
-    let leap = ((row >> 13) & 15L)
+    let leap = ((row >> @runtime.to_i32(13)) & 15L)
     let serial = if tp_east(c) {
-      ((cycle * 4131L) + ((row >> 17) & 32767L))
+      ((cycle * 4131L) + ((row >> @runtime.to_i32(17)) & 32767L))
     } else {
       (y * 12L)
     }
-    return TpYear::{ cal: c, y, first: ((epoch + (cycle * 121991L)) + (row >> 32)), days: ((next >> 32) - (row >> 32)), serial, count: if (leap == 0L) {
+    return TpYear::{ cal: c, y, first: ((epoch + (cycle * 121991L)) + (row >> @runtime.to_i32(32))), days: ((next >> @runtime.to_i32(32)) - (row >> @runtime.to_i32(32))), serial, count: if (leap == 0L) {
       12L
     } else {
       13L
@@ -37262,11 +37403,11 @@ fn tp_store_duration(rt : Runtime, d : TpDuration, construct : Bool) -> Value ra
   } else {
     rt.proto((TP_PROTO + 7U))
   })._bmoon_copy()
-  let slots : FixedArray[Value] = FixedArray::makei((10).to_int(), fn(_) { (c_UNDEFINED)._bmoon_copy() })
+  let slots : FixedArray[Value] = FixedArray::make((10).to_int(), c_UNDEFINED)
   for i in 0..<10 {
     slots[(i).to_int()] = Value::num((d.parts[(i).to_int()] + 0.0))
   }
-  rt.new_state_object(p, (TP_STATE + 7U), Array::from_fixed_array(slots))
+  rt.new_state_object__bmoon_view(p, (TP_STATE + 7U), (slots).mut_view())
 }
 
 ///|
@@ -37305,13 +37446,13 @@ fn tp_duration_fields(rt : Runtime, o : Value, initial : TpDuration) -> TpDurati
 
 ///|
 fn tp_parse_duration(text : String) -> TpDuration? {
-  let b : Array[Byte] = @runtime.to_byte_array(text)
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(text))
   let mut i : UInt64 = 0UL
   let neg = ((@runtime.len(b) > 0UL) && (b[0] == (45 : Byte)))
   if (neg || ((@runtime.len(b) > 0UL) && (b[0] == (43 : Byte)))) {
     i += 1UL
   }
-  if ((i == @runtime.len(b)) || ((b[(i).to_int()] | (32 : Byte)) != (112 : Byte))) {
+  if ((i == @runtime.len(b)) || ((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) | @runtime.to_i32(32))) != (112 : Byte))) {
     return Option::None
   }
   i += 1UL
@@ -37319,7 +37460,7 @@ fn tp_parse_duration(text : String) -> TpDuration? {
   let mut time = false
   let mut next : UInt64 = 0UL
   while (i < @runtime.len(b)) {
-    if ((b[(i).to_int()] | (32 : Byte)) == (116 : Byte)) {
+    if ((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) | @runtime.to_i32(32))) == (116 : Byte)) {
       if time {
         return Option::None
       }
@@ -37328,7 +37469,7 @@ fn tp_parse_duration(text : String) -> TpDuration? {
     }
     let start = i
     let mut n : Double = 0.0
-    while (((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte))) && (b[(i).to_int()] <= (57 : Byte))) {
+    while ((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte)) && (b[(i).to_int()] <= (57 : Byte))) {
       n = ((n * 10.0) + @runtime.to_f64((b[(i).to_int()] - (48 : Byte))))
       i += 1UL
     }
@@ -37343,7 +37484,7 @@ fn tp_parse_duration(text : String) -> TpDuration? {
       }
       i += 1UL
       let mut scale : Int64 = 100000000L
-      while (((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte))) && (b[(i).to_int()] <= (57 : Byte))) {
+      while ((i < @runtime.len(b)) && (b[(i).to_int()] >= (48 : Byte)) && (b[(i).to_int()] <= (57 : Byte))) {
         if (scale == 0L) {
           return Option::None
         }
@@ -37355,17 +37496,17 @@ fn tp_parse_duration(text : String) -> TpDuration? {
         return Option::None
       }
     }
-    let index : UInt64 = match (b[(i).to_int()] | (32 : Byte)) {
-      121 => 0
+    let index : UInt64 = match (@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) | @runtime.to_i32(32))) {
+      121 => 0UL
       109 => if time {
-        5
+        5UL
       } else {
-        1
+        1UL
       }
-      119 => 2
-      100 => 3
-      104 => 4
-      115 => 6
+      119 => 2UL
+      100 => 3UL
+      104 => 4UL
+      115 => 6UL
       _ => return Option::None
     }
     if ((index < next) || (time != (index >= 4UL))) {
@@ -37790,9 +37931,9 @@ fn tp_total_ratio(diff : TpTime, scale : Int64) -> Double {
   let bits = if sticky {
     qr.0.add(@js_big.from_i64(1L))
   } else {
-    @runtime.blood_clone(qr.0)
+    qr.0
   }
-  let result = (@runtime.to_f64(bits) * @runtime.f64_from_bits(((1023UL - 110UL) << 52)))
+  let result = (@runtime.to_f64(bits) * @runtime.f64_from_bits(((1023UL - 110UL) << @runtime.to_i32(52))))
   if @runtime.bigint_is_neg(n) {
     -result
   } else {
@@ -37854,7 +37995,7 @@ fn tp_round_step(rt : Runtime, opts : Value, unit : UInt, kind : UInt) -> Int64 
   } else {
     (c_TP_SCALE[((unit - 1U)).to_int()] / scale)
   }
-  if ((((n < 1L) || (n > max)) || (((n == max) && (unit != 3U)) && (kind != 0U))) || ((max % n) != 0L)) {
+  if ((((n < 1L) || (n > max)) || ((n == max) && (unit != 3U) && (kind != 0U))) || ((max % n) != 0L)) {
     raise rt.range_error("Invalid roundingIncrement")
   }
   (n * scale)
@@ -37880,7 +38021,7 @@ fn tp_add(rt : Runtime, k : UInt, t : TpTime, d : TpDuration, sign : Int64, cons
     result.day -= (tp_date(t.cal, t.day).d - 1L)
     let _ = tp_valid(rt, result, 1U)
   }
-  if (((k != 0U) && (k != 2U)) && ((((d.parts[0] != 0.0) || (d.parts[1] != 0.0)) || (d.parts[2] != 0.0)) || (d.parts[3] != 0.0))) {
+  if ((k != 0U) && (k != 2U) && ((((d.parts[0] != 0.0) || (d.parts[1] != 0.0)) || (d.parts[2] != 0.0)) || (d.parts[3] != 0.0))) {
     let local_ = tp_wall(rt, t)
     let old = tp_date(t.cal, local_.day)
     if (k == 4U) {
@@ -37970,10 +38111,10 @@ fn tp_math(rt : Runtime, k : UInt, op : UInt, t : TpTime, x : Value, opts : Valu
   let mode = tp_option(rt, opts, "roundingMode", "trunc")
   let smallest = tp_option(rt, opts, "smallestUnit", "auto")
   let default_largest : UInt = match k {
-    0 => 6
-    2 | 6 => 4
-    4 => 0
-    _ => 3
+    0 => 6U
+    2 | 6 => 4U
+    4 => 0U
+    _ => 3U
   }
   let small : UInt = if (smallest == "auto") {
     if (k == 1U) {
@@ -37995,7 +38136,7 @@ fn tp_math(rt : Runtime, k : UInt, op : UInt, t : TpTime, x : Value, opts : Valu
     raise rt.range_error("Invalid units")
   }
   tp_valid_inc(rt, inc, small)
-  if (((k == 6U) && (big <= 3U)) && !rt.str_eq(t.zone, other.zone)) {
+  if ((k == 6U) && (big <= 3U) && !rt.str_eq(t.zone, other.zone)) {
     raise rt.range_error("Calendar differences require equivalent time zones")
   }
   let rounding = if (op == 12U) {
@@ -38154,7 +38295,7 @@ fn tp_whole(rt : Runtime, from_time : TpTime, to_time : TpTime, include_years : 
   if (past_day && ((months * sign) > 0L)) {
     months -= sign
   }
-  if (((past_day && (months == 0L)) && (years != 0L)) && ((shifted.serial + m) == (end.year.serial + end.m))) {
+  if (past_day && (months == 0L) && (years != 0L) && ((shifted.serial + m) == (end.year.serial + end.m))) {
     years -= sign
     let prev = tp_year(a.cal, (start.year.y + years))
     months = ((((end.year.serial + end.m) - prev.serial) - tp_year_ordinal(prev, tp_year_code(start.year, start.m), true)) - sign)
@@ -38186,7 +38327,7 @@ fn tp_diff(rt : Runtime, a : TpTime, b : TpTime, big : UInt, small : UInt, inc :
   if (big > small) {
     raise rt.range_error("Invalid unit order")
   }
-  if ((a.zone.is_string() && (big <= 3U)) && (small > 3U)) {
+  if (a.zone.is_string() && (big <= 3U) && (small > 3U)) {
     let start = tp_wall(rt, a)
     let boundary = tp_boundary(rt, a, b)
     let mut wall = boundary.0
@@ -38373,7 +38514,7 @@ fn TpScan::clock(s : TpScan, offset : Bool) -> Int64? {
   let colon = s.take((58 : Byte))
   if (colon || ((s.peek() >= (48 : Byte)) && (s.peek() <= (57 : Byte)))) {
     m = (match s.digits(2UL) { Some(_v) => _v; None => return None })
-    if ((colon && s.take((58 : Byte))) || ((!colon && (s.peek() >= (48 : Byte))) && (s.peek() <= (57 : Byte)))) {
+    if ((colon && s.take((58 : Byte))) || (!colon && (s.peek() >= (48 : Byte)) && (s.peek() <= (57 : Byte)))) {
       sec = (match s.digits(2UL) { Some(_v) => _v; None => return None })
       frac = (match s.fraction() { Some(_v) => _v; None => return None })
     }
@@ -38397,13 +38538,13 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
       return Option::None
     }
   }
-  let s = TpScan::{ b: @runtime.to_byte_array(text), i: 0 }
+  let s = TpScan::{ b: @runtime.to_byte_view(text), i: 0 }
   let out = TpParsed::{ t: TpTime::{ day: 0, ns: 0, zone: c_UNDEFINED, cal: 0 }, calendar: "iso8601", zone: "", offset: Option::None, z: false, subminute: false }
   let base_len = match @runtime.str_find(text, "[") {
     Some(_v) => _v
     None => @runtime.len(text)
   }
-  let time_only = (((((k == 2U) && !(((base_len >= 10UL) && (@runtime.str_byte(text, (4).to_int()) == (45 : Byte))))) && !(((@runtime.len(text) >= 9UL) && (@runtime.str_byte(text, (8).to_int()) is (116 | 84 | 32))))) && !text.starts_with("+")) && !text.starts_with("-"))
+  let time_only = ((k == 2U) && !(((base_len >= 10UL) && (@runtime.str_byte(text, (4).to_int()) == (45 : Byte)))) && !(((@runtime.len(text) >= 9UL) && (@runtime.str_byte(text, (8).to_int()) is (116 | 84 | 32)))) && !text.starts_with("+") && !text.starts_with("-"))
   let mut short = false
   if !time_only {
     let mut y : Int64 = 1972L
@@ -38447,7 +38588,7 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
     out.t.day = tp_day(y, m, d)
   }
   let prefix = ((s.take((84 : Byte)) || s.take((116 : Byte))) || (!time_only && s.take((32 : Byte))))
-  if (((k == 2U) && !prefix) && !time_only) {
+  if ((k == 2U) && !prefix && !time_only) {
     return Option::None
   }
   if (prefix || time_only) {
@@ -38473,7 +38614,7 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
       out.subminute = ((s.i - start) > 5UL)
     }
   }
-  if (((time_only && !prefix) && (s.i >= 4UL)) && (s.i <= 7UL)) {
+  if (time_only && !prefix && (s.i >= 4UL) && (s.i <= 7UL)) {
     let raw : String = @runtime.slice(text, (0).to_int(), (s.i).to_int())
     if ((tp_parse(raw, 4U) is Some(_)) || (tp_parse(raw, 5U) is Some(_))) {
       return Option::None
@@ -38532,7 +38673,7 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
       }
       for j in 0UL..<eq {
         let c = (if _bmoon_sb_name_4.length() == 0 { name.code_unit_at((j).to_int()).to_byte() } else { _bmoon_sb_name_4[(j).to_int()] })
-        if (((c != (95 : Byte)) && !(((c >= (97 : Byte)) && (c <= (122 : Byte))))) && !(((j != 0UL) && (((c >= (48 : Byte)) && (c <= (57 : Byte))) || (c == (45 : Byte)))))) {
+        if ((c != (95 : Byte)) && !(((c >= (97 : Byte)) && (c <= (122 : Byte)))) && !(((j != 0UL) && (((c >= (48 : Byte)) && (c <= (57 : Byte))) || (c == (45 : Byte)))))) {
           return Option::None
         }
       }
@@ -38551,7 +38692,7 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
           if (((j == 0UL) || ((if _bmoon_sb_name_4.length() == 0 { name.code_unit_at(((j - 1UL)).to_int()).to_byte() } else { _bmoon_sb_name_4[((j - 1UL)).to_int()] }) == (47 : Byte))) && ((c == (47 : Byte)) || ((c >= (48 : Byte)) && (c <= (57 : Byte))))) {
             return Option::None
           }
-          if (((!(((c >= (97 : Byte)) && (c <= (122 : Byte)))) && !(((c >= (65 : Byte)) && (c <= (90 : Byte))))) && !(((c >= (48 : Byte)) && (c <= (57 : Byte))))) && !((c is (47 | 95 | 45 | 43 | 46)))) {
+          if (!(((c >= (97 : Byte)) && (c <= (122 : Byte)))) && !(((c >= (65 : Byte)) && (c <= (90 : Byte)))) && !(((c >= (48 : Byte)) && (c <= (57 : Byte)))) && !((c is (47 | 95 | 45 | 43 | 46)))) {
             return Option::None
           }
         }
@@ -38731,7 +38872,7 @@ fn tp_ctor(rt : Runtime, k : UInt, a : Args) -> TpTime raise {
     }
   }
   if ((k == 2U) || (k == 3U)) {
-    let fields : FixedArray[Int64] = FixedArray::make((6).to_int(), 0)
+    let fields : FixedArray[Int64] = FixedArray::make((6).to_int(), 0L)
     for j in 0U..<6U {
       let v = rt.arg(a, (j + (if (k == 2U) {
         0U
@@ -38798,7 +38939,7 @@ fn tp_fields(rt : Runtime, k : UInt, bag : Value, opts : Value, initial : TpTime
       cal = tp_calendar(rt, calendar)
     }
   }
-  let fields : FixedArray[Int64] = FixedArray::make((6).to_int(), 0)
+  let fields : FixedArray[Int64] = FixedArray::make((6).to_int(), 0L)
   let has_date = (k != 2U)
   let has_time = (((k == 2U) || (k == 3U)) || (k == 6U))
   let mut offset : Int64? = Option::None
@@ -38895,7 +39036,7 @@ fn tp_fields(rt : Runtime, k : UInt, bag : Value, opts : Value, initial : TpTime
   }
   if (update && has_date) {
     let date = tp_date(cal, wall.day)
-    if ((((f.y is None) && (f.era is None)) && (f.era_year is None)) && (k != 5U)) {
+    if ((f.y is None) && (f.era is None) && (f.era_year is None) && (k != 5U)) {
       f.y = Option::Some(date.year.y)
     }
     if ((f.m == 0L) && (f.code == 0L)) {
@@ -38905,7 +39046,7 @@ fn tp_fields(rt : Runtime, k : UInt, bag : Value, opts : Value, initial : TpTime
       f.d = date.d
     }
   }
-  if (((k == 6U) && update) && (offset is None)) {
+  if ((k == 6U) && update && (offset is None)) {
     offset = Option::Some(tp_offset(rt, v))
   }
   let day = if has_date {
@@ -38995,7 +39136,7 @@ fn tp_read(rt : Runtime, k : UInt, x : Value, opts : Value) -> TpTime raise {
 
 ///|
 fn tp_offset_text(text : String) -> Int64? {
-  let s = TpScan::{ b: @runtime.to_byte_array(text), i: 0 }
+  let s = TpScan::{ b: @runtime.to_byte_view(text), i: 0 }
   let neg = s.take((45 : Byte))
   if (!neg && !s.take((43 : Byte))) {
     return Option::None
@@ -39014,7 +39155,7 @@ fn tp_offset_text(text : String) -> Int64? {
 ///|
 fn tp_disambiguation(rt : Runtime, opts : Value) -> String raise {
   let mode = tp_option(rt, opts, "disambiguation", "compatible")
-  if ((((mode != "compatible") && (mode != "earlier")) && (mode != "later")) && (mode != "reject")) {
+  if ((mode != "compatible") && (mode != "earlier") && (mode != "later") && (mode != "reject")) {
     raise rt.range_error("Invalid disambiguation")
   }
   mode
@@ -39027,7 +39168,7 @@ fn tp_offset_mode(rt : Runtime, opts : Value, update : Bool) -> String raise {
   } else {
     "reject"
   })
-  if ((((mode != "prefer") && (mode != "reject")) && (mode != "use")) && (mode != "ignore")) {
+  if ((mode != "prefer") && (mode != "reject") && (mode != "use") && (mode != "ignore")) {
     raise rt.range_error("Invalid offset option")
   }
   mode
@@ -39072,7 +39213,7 @@ fn tp_resolve(rt : Runtime, wall : TpTime, offset : Int64?, mode : String, disam
 
 ///|
 fn tp_month_code(rt : Runtime, text : String) -> Int64 raise {
-  let scan = TpScan::{ b: @runtime.to_byte_array(text), i: 0 }
+  let scan = TpScan::{ b: @runtime.to_byte_view(text), i: 0 }
   if !scan.take((77 : Byte)) {
     raise rt.range_error("Invalid monthCode")
   }
@@ -39105,13 +39246,13 @@ pub fn Runtime::unit(rt : Runtime, c : Chars, i : UInt) -> UInt {
 }
 
 ///|
-pub fn Runtime::narrow(rt : Runtime, c : Chars) -> Array[Byte] {
-  @runtime.slice(rt.latin, (@runtime.to_u64(c.off)).to_int(), ((@runtime.to_u64(c.off) + @runtime.to_u64(c.len))).to_int())
+pub fn Runtime::narrow(rt : Runtime, c : Chars) -> MutArrayView[Byte] {
+  @runtime.to_byte_view(rt.latin.mut_view(start=@runtime.to_i32(@runtime.to_u64(c.off)), end=@runtime.to_i32((@runtime.to_u64(c.off) + @runtime.to_u64(c.len)))))
 }
 
 ///|
-pub fn Runtime::units(rt : Runtime, c : Chars) -> Array[UInt16] {
-  @runtime.slice(rt.wide, (@runtime.to_u64(c.off)).to_int(), ((@runtime.to_u64(c.off) + @runtime.to_u64(c.len))).to_int())
+pub fn Runtime::units(rt : Runtime, c : Chars) -> MutArrayView[UInt16] {
+  rt.wide.mut_view(start=@runtime.to_i32(@runtime.to_u64(c.off)), end=@runtime.to_i32((@runtime.to_u64(c.off) + @runtime.to_u64(c.len))))
 }
 
 ///|
@@ -39170,6 +39311,11 @@ fn wide_room(rt : Runtime, n : UInt64) -> Unit {
 
 ///|
 pub fn Runtime::str_latin1(rt : Runtime, bytes : Array[Byte]) -> Value {
+  return Runtime::str_latin1__bmoon_view(rt, bytes.mut_view())
+}
+
+///|
+pub fn Runtime::str_latin1__bmoon_view(rt : Runtime, bytes : MutArrayView[Byte]) -> Value {
   if (@runtime.len(bytes) == 0UL) {
     return (c_EMPTY_STRING)._bmoon_copy()
   }
@@ -39184,6 +39330,11 @@ pub fn Runtime::str_latin1(rt : Runtime, bytes : Array[Byte]) -> Value {
 
 ///|
 pub fn Runtime::str_utf16(rt : Runtime, units : Array[UInt16]) -> Value {
+  return Runtime::str_utf16__bmoon_view(rt, units.mut_view())
+}
+
+///|
+pub fn Runtime::str_utf16__bmoon_view(rt : Runtime, units : MutArrayView[UInt16]) -> Value {
   if (@runtime.len(units) == 0UL) {
     return (c_EMPTY_STRING)._bmoon_copy()
   }
@@ -39204,19 +39355,24 @@ pub fn Runtime::str_utf16(rt : Runtime, units : Array[UInt16]) -> Value {
   }
   let off = @runtime.to_u32(@runtime.len(rt.wide))
   wide_room(rt, @runtime.len(units))
-  @runtime.buf_copy_from_slice(rt.wide, @runtime.to_u64(off), units, 0, @runtime.len(units))
+  @runtime.buf_copy_from_slice(rt.wide, @runtime.to_u64(off), (units).to_owned(), 0, @runtime.len(units))
   string_cell(rt, off, @runtime.to_u32(@runtime.len(units)), true)
 }
 
 ///|
 pub fn Runtime::str(rt : Runtime, text : String) -> Value {
-  rt.str_wtf8(@runtime.to_byte_array(text))
+  rt.str_wtf8__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)))
 }
 
 ///|
 pub fn Runtime::str_wtf8(rt : Runtime, b : Array[Byte]) -> Value {
-  if is_ascii(@runtime.to_byte_array(b)) {
-    return rt.str_latin1(@runtime.to_byte_array(b))
+  return Runtime::str_wtf8__bmoon_view(rt, b.mut_view())
+}
+
+///|
+pub fn Runtime::str_wtf8__bmoon_view(rt : Runtime, b : MutArrayView[Byte]) -> Value {
+  if is_ascii__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b))) {
+    return rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
   }
   let units : Array[UInt16] = Array::new(capacity=(@runtime.len(b)).to_int())
   let mut i : UInt64 = 0UL
@@ -39225,16 +39381,16 @@ pub fn Runtime::str_wtf8(rt : Runtime, b : Array[Byte]) -> Value {
     if (c < 0x80U) {
       units.push(@runtime.to_u16(c))
       i += 1UL
-    } else if (((c >= 0xC2U) && (c < 0xE0U)) && cont(@runtime.to_byte_array(b), (i + 1UL))) {
-      units.push(@runtime.to_u16((((c & 0x1FU) << 6) | tail(@runtime.to_byte_array(b), (i + 1UL)))))
+    } else if ((c >= 0xC2U) && (c < 0xE0U) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL))) {
+      units.push(@runtime.to_u16((((c & 0x1FU) << @runtime.to_i32(6)) | tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL)))))
       i += 2UL
-    } else if ((((c >= 0xE0U) && (c < 0xF0U)) && cont(@runtime.to_byte_array(b), (i + 1UL))) && cont(@runtime.to_byte_array(b), (i + 2UL))) {
-      units.push(@runtime.to_u16(((((c & 0xFU) << 12) | (tail(@runtime.to_byte_array(b), (i + 1UL)) << 6)) | tail(@runtime.to_byte_array(b), (i + 2UL)))))
+    } else if ((c >= 0xE0U) && (c < 0xF0U) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL)) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 2UL))) {
+      units.push(@runtime.to_u16(((((c & 0xFU) << @runtime.to_i32(12)) | (tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL)) << @runtime.to_i32(6))) | tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 2UL)))))
       i += 3UL
-    } else if (((((c >= 0xF0U) && (c < 0xF5U)) && cont(@runtime.to_byte_array(b), (i + 1UL))) && cont(@runtime.to_byte_array(b), (i + 2UL))) && cont(@runtime.to_byte_array(b), (i + 3UL))) {
-      let cp = (((((c & 7U) << 18) | (tail(@runtime.to_byte_array(b), (i + 1UL)) << 12)) | (tail(@runtime.to_byte_array(b), (i + 2UL)) << 6)) | tail(@runtime.to_byte_array(b), (i + 3UL)))
+    } else if ((c >= 0xF0U) && (c < 0xF5U) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL)) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 2UL)) && cont(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 3UL))) {
+      let cp = (((((c & 7U) << @runtime.to_i32(18)) | (tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 1UL)) << @runtime.to_i32(12))) | (tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 2UL)) << @runtime.to_i32(6))) | tail(@runtime.to_byte_view(@runtime.to_byte_view(b)), (i + 3UL)))
       if ((cp >= 0x10000U) && (cp < 0x110000U)) {
-        units.push(@runtime.to_u16((0xD800U + ((cp - 0x10000U) >> 10))))
+        units.push(@runtime.to_u16((0xD800U + ((cp - 0x10000U) >> @runtime.to_i32(10)))))
         units.push(@runtime.to_u16((0xDC00U + ((cp - 0x10000U) & 0x3FFU))))
       } else {
         units.push(0xFFFD)
@@ -39245,21 +39401,26 @@ pub fn Runtime::str_wtf8(rt : Runtime, b : Array[Byte]) -> Value {
       i += 1UL
     }
   }
-  rt.str_utf16(units)
+  rt.str_utf16__bmoon_view((units).mut_view())
 }
 
 ///|
-fn cont(b : Array[Byte], i : UInt64) -> Bool {
-  ((i < @runtime.len(b)) && ((b[(i).to_int()] & (0xC0 : Byte)) == (0x80 : Byte)))
+fn cont(b : MutArrayView[Byte], i : UInt64) -> Bool {
+  ((i < @runtime.len(b)) && ((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) & @runtime.to_i32(0xC0))) == (0x80 : Byte)))
 }
 
 ///|
-fn tail(b : Array[Byte], i : UInt64) -> UInt {
-  @runtime.to_u32((b[(i).to_int()] & (0x3F : Byte)))
+fn tail(b : MutArrayView[Byte], i : UInt64) -> UInt {
+  @runtime.to_u32((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) & @runtime.to_i32(0x3F))))
 }
 
 ///|
 pub fn is_ascii(b : Array[Byte]) -> Bool {
+  return is_ascii__bmoon_view(b.mut_view())
+}
+
+///|
+pub fn is_ascii__bmoon_view(b : MutArrayView[Byte]) -> Bool {
   let mut all : Byte = (0 : Byte)
   for c in b {
     all = (all | c)
@@ -39270,14 +39431,14 @@ pub fn is_ascii(b : Array[Byte]) -> Bool {
 ///|
 pub fn Runtime::to_utf8(rt : Runtime, v : Value) -> String {
   let c = rt.chars(v)
-  if (!c.wide && is_ascii(@runtime.to_byte_array(rt.narrow(c)))) {
+  if (!c.wide && is_ascii__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c))))) {
     return try {
       @runtime.text_from_utf8_slice(rt.narrow(c))
     } catch {
       _ => "�"
     }
   }
-  let out : Array[Byte] = []
+  let out : Array[Byte] = ([] : Array[Byte])
   push_utf8(rt, c, @runtime.to_byte_array(out), false)
   try {
     @runtime.text_from_utf8_slice(out)
@@ -39288,7 +39449,7 @@ pub fn Runtime::to_utf8(rt : Runtime, v : Value) -> String {
 
 ///|
 pub fn Runtime::to_wtf8(rt : Runtime, v : Value) -> Array[Byte] {
-  let out : Array[Byte] = []
+  let out : Array[Byte] = ([] : Array[Byte])
   let c = rt.chars(v)
   push_utf8(rt, c, @runtime.to_byte_array(out), true)
   out
@@ -39297,8 +39458,8 @@ pub fn Runtime::to_wtf8(rt : Runtime, v : Value) -> Array[Byte] {
 ///|
 fn push_utf8(rt : Runtime, c : Chars, out : Array[Byte], lone : Bool) -> Unit {
   if !c.wide {
-    let b = rt.narrow(c)
-    if is_ascii(@runtime.to_byte_array(b)) {
+    let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c)))
+    if is_ascii__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b))) {
       @runtime.push_bytes(out, b)
       return
     }
@@ -39306,13 +39467,13 @@ fn push_utf8(rt : Runtime, c : Chars, out : Array[Byte], lone : Bool) -> Unit {
       if (x < (128 : Byte)) {
         out.push(x)
       } else {
-        out.push(((0xC0 : Byte) | (x >> 6)))
-        out.push(((0x80 : Byte) | (x & (0x3F : Byte))))
+        out.push((@runtime.to_u8(@runtime.to_i32(0xC0) | @runtime.to_i32((x >> @runtime.to_i32(6))))))
+        out.push((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(x) & @runtime.to_i32(0x3F)))))))
       }
     }
     return
   }
-  let u = rt.units(c)
+  let u : MutArrayView[UInt16] = (rt.units(c)).mut_view()
   let mut i : UInt64 = 0UL
   while (i < @runtime.len(u)) {
     let x = @runtime.to_u32(u[(i).to_int()])
@@ -39320,23 +39481,23 @@ fn push_utf8(rt : Runtime, c : Chars, out : Array[Byte], lone : Bool) -> Unit {
     if (x < 0x80U) {
       out.push(@runtime.to_u8(x))
     } else if (x < 0x800U) {
-      out.push(@runtime.to_u8((0xC0U | (x >> 6))))
+      out.push(@runtime.to_u8((0xC0U | (x >> @runtime.to_i32(6)))))
       out.push(@runtime.to_u8((0x80U | (x & 0x3FU))))
-    } else if (((((x >= 0xD800U) && (x < 0xDC00U)) && (i < @runtime.len(u))) && (u[(i).to_int()] >= 0xDC00)) && (u[(i).to_int()] < 0xE000)) {
-      let cp = ((0x10000U + ((x - 0xD800U) << 10)) + (@runtime.to_u32(u[(i).to_int()]) - 0xDC00U))
+    } else if ((x >= 0xD800U) && (x < 0xDC00U) && (i < @runtime.len(u)) && (u[(i).to_int()] >= 0xDC00) && (u[(i).to_int()] < 0xE000)) {
+      let cp = ((0x10000U + ((x - 0xD800U) << @runtime.to_i32(10))) + (@runtime.to_u32(u[(i).to_int()]) - 0xDC00U))
       i += 1UL
-      out.push(@runtime.to_u8((0xF0U | (cp >> 18))))
-      out.push(@runtime.to_u8((0x80U | ((cp >> 12) & 0x3FU))))
-      out.push(@runtime.to_u8((0x80U | ((cp >> 6) & 0x3FU))))
+      out.push(@runtime.to_u8((0xF0U | (cp >> @runtime.to_i32(18)))))
+      out.push(@runtime.to_u8((0x80U | ((cp >> @runtime.to_i32(12)) & 0x3FU))))
+      out.push(@runtime.to_u8((0x80U | ((cp >> @runtime.to_i32(6)) & 0x3FU))))
       out.push(@runtime.to_u8((0x80U | (cp & 0x3FU))))
     } else {
-      let y : UInt = if (((x >= 0xD800U) && (x < 0xE000U)) && !lone) {
+      let y : UInt = if ((x >= 0xD800U) && (x < 0xE000U) && !lone) {
         0xFFFDU
       } else {
         x
       }
-      out.push(@runtime.to_u8((0xE0U | (y >> 12))))
-      out.push(@runtime.to_u8((0x80U | ((y >> 6) & 0x3FU))))
+      out.push(@runtime.to_u8((0xE0U | (y >> @runtime.to_i32(12)))))
+      out.push(@runtime.to_u8((0x80U | ((y >> @runtime.to_i32(6)) & 0x3FU))))
       out.push(@runtime.to_u8((0x80U | (y & 0x3FU))))
     }
   }
@@ -39433,7 +39594,7 @@ fn concat_slow(rt : Runtime, a : Value, b : Value) -> Value raise {
   }
   let at = rt.alloc(2U)
   rt.heap[(at).to_int()] = ((head(KIND_STRING, @runtime.to_u32(len), 2U) | HF_ROPE) | ((ha | hb) & HF_WIDE))
-  rt.heap[((at + 1U)).to_int()] = (@runtime.to_u64(a.ix()) | (@runtime.to_u64(b.ix()) << 32))
+  rt.heap[((at + 1U)).to_int()] = (@runtime.to_u64(a.ix()) | (@runtime.to_u64(b.ix()) << @runtime.to_i32(32)))
   Value::string(at)
 }
 
@@ -39460,13 +39621,13 @@ fn flatten(rt : Runtime, cell : UInt) -> Unit {
     todo.truncate((n).to_int())
     let hc = rt.heap[(c).to_int()]
     if ((hc & HF_ROPE) != 0UL) {
-      let w = rt.heap[((c + 1)).to_int()]
-      todo.push(@runtime.to_u32((w >> 32)))
+      let w = rt.heap[((c + 1U)).to_int()]
+      todo.push(@runtime.to_u32((w >> @runtime.to_i32(32))))
       todo.push(@runtime.to_u32(w))
     } else if wide {
       append_as_wide(rt, c)
     } else {
-      append_latin(rt, @runtime.to_u32(rt.heap[((c + 1)).to_int()]), @runtime.to_u32(hc))
+      append_latin(rt, @runtime.to_u32(rt.heap[((c + 1U)).to_int()]), @runtime.to_u32(hc))
     }
   }
   rt.scratch = todo
@@ -39536,7 +39697,7 @@ pub fn Runtime::str_cmp(rt : Runtime, a : Value, b : Value) -> @runtime.Ordering
 ///|
 pub fn Runtime::str_hash(rt : Runtime, v : Value) -> UInt {
   let c = rt.chars(v)
-  let known = @runtime.to_u32((rt.heap[((v.ix() + 1U)).to_int()] >> 32))
+  let known = @runtime.to_u32((rt.heap[((v.ix() + 1U)).to_int()] >> @runtime.to_i32(32)))
   if (known != 0U) {
     return known
   }
@@ -39546,18 +39707,18 @@ pub fn Runtime::str_hash(rt : Runtime, v : Value) -> UInt {
       h = ((h ^ @runtime.to_u32(u)) * 0x0100_0193U)
     }
   } else {
-    h = hash_latin(@runtime.to_byte_array(rt.narrow(c)))
+    h = hash_latin(@runtime.to_byte_view(@runtime.to_byte_view(rt.narrow(c))))
   }
-  h = (h ^ (h >> 15))
+  h = (h ^ (h >> @runtime.to_i32(15)))
   if (h == 0U) {
     h = 1U
   }
-  rt.heap[((v.ix() + 1U)).to_int()] = (@runtime.to_u64(c.off) | (@runtime.to_u64(h) << 32))
+  rt.heap[((v.ix() + 1U)).to_int()] = (@runtime.to_u64(c.off) | (@runtime.to_u64(h) << @runtime.to_i32(32)))
   h
 }
 
 ///|
-fn hash_latin(b : Array[Byte]) -> UInt {
+fn hash_latin(b : MutArrayView[Byte]) -> UInt {
   let mut h : UInt = 0x811C_9DC5U
   for x in b {
     h = ((h ^ @runtime.to_u32(x)) * 0x0100_0193U)
@@ -39609,8 +39770,8 @@ fn key_of_slow(rt : Runtime, v : Value) -> Key {
 
 ///|
 pub fn Runtime::key(rt : Runtime, name : String) -> Key {
-  let b : Array[Byte] = @runtime.to_byte_array(name)
-  if (is_ascii(@runtime.to_byte_array(b)) && (rt.find_key(@runtime.to_byte_array(b)) is Option::Some(k))) {
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(name))
+  if (is_ascii__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b))) && (rt.find_key__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b))) is Option::Some(k))) {
     return (k)._bmoon_copy()
   }
   let v = rt.str(name)
@@ -39619,8 +39780,13 @@ pub fn Runtime::key(rt : Runtime, name : String) -> Key {
 
 ///|
 pub fn Runtime::find_key(rt : Runtime, b : Array[Byte]) -> Key? {
-  let mut h = hash_latin(@runtime.to_byte_array(b))
-  h = (h ^ (h >> 15))
+  return Runtime::find_key__bmoon_view(rt, b.mut_view())
+}
+
+///|
+pub fn Runtime::find_key__bmoon_view(rt : Runtime, b : MutArrayView[Byte]) -> Key? {
+  let mut h = hash_latin(@runtime.to_byte_view(@runtime.to_byte_view(b)))
+  h = (h ^ (h >> @runtime.to_i32(15)))
   if (h == 0U) {
     h = 1U
   }
@@ -39628,9 +39794,9 @@ pub fn Runtime::find_key(rt : Runtime, b : Array[Byte]) -> Key? {
   let mut i = (@runtime.to_u64(h) & mask)
   while (rt.atoms[(i).to_int()] != 0U) {
     let c = rt.atoms[(i).to_int()]
-    if ((((c != DEAD_ATOM) && (@runtime.to_u32((rt.heap[((c + 1U)).to_int()] >> 32)) == h)) && (@runtime.to_u64(@runtime.to_u32(rt.heap[(c).to_int()])) == @runtime.len(b))) && ((rt.heap[(c).to_int()] & HF_WIDE) == 0UL)) {
+    if ((c != DEAD_ATOM) && (@runtime.to_u32((rt.heap[((c + 1U)).to_int()] >> @runtime.to_i32(32))) == h) && (@runtime.to_u64(@runtime.to_u32(rt.heap[(c).to_int()])) == @runtime.len(b)) && ((rt.heap[(c).to_int()] & HF_WIDE) == 0UL)) {
       let off = @runtime.to_u64(@runtime.to_u32(rt.heap[((c + 1U)).to_int()]))
-      if (@runtime.slice(rt.latin, (off).to_int(), ((off + @runtime.len(b))).to_int()) == b) {
+      if (rt.latin.mut_view(start=@runtime.to_i32(off), end=@runtime.to_i32((off + @runtime.len(b)))) == b) {
         return Option::Some(Key::{ bits: Value::string(c).bits })
       }
     }
@@ -39655,7 +39821,7 @@ fn intern(rt : Runtime, s : UInt) -> UInt {
       if (hole == 0xFFFF_FFFF_FFFF_FFFFUL) {
         hole = i
       }
-    } else if ((@runtime.to_u32((rt.heap[((c + 1U)).to_int()] >> 32)) == h) && rt.str_eq(Value::string(c), v)) {
+    } else if ((@runtime.to_u32((rt.heap[((c + 1U)).to_int()] >> @runtime.to_i32(32))) == h) && rt.str_eq(Value::string(c), v)) {
       return c
     }
     i = ((i + 1UL) & mask)
@@ -39687,7 +39853,7 @@ fn grow_atoms(rt : Runtime) -> Unit {
     if (c <= DEAD_ATOM) {
       continue
     }
-    let mut j = ((rt.heap[((c + 1)).to_int()] >> 32) & (size - 1UL))
+    let mut j = ((rt.heap[((c + 1)).to_int()] >> @runtime.to_i32(32)) & (size - 1UL))
     while (rt.atoms[(j).to_int()] != 0U) {
       j = ((j + 1UL) & (size - 1UL))
     }
@@ -39710,7 +39876,7 @@ pub fn Runtime::str_uint(rt : Runtime, n : UInt64) -> Value {
   if (n < 10UL) {
     return Value::string((CHAR_CELLS + ((48U + @runtime.to_u32(n)) * 2U)))
   }
-  let buf : FixedArray[Byte] = FixedArray::make((20).to_int(), 0)
+  let buf : FixedArray[Byte] = FixedArray::make((20).to_int(), (0 : Byte))
   let mut i : UInt64 = 20UL
   let mut x = n
   while (x > 0UL) {
@@ -39718,12 +39884,12 @@ pub fn Runtime::str_uint(rt : Runtime, n : UInt64) -> Value {
     buf[(i).to_int()] = ((48 : Byte) + @runtime.to_u8((x % 10UL)))
     x /= 10UL
   }
-  rt.str_latin1(@runtime.to_byte_array(@runtime.slice(buf, (i).to_int(), (20).to_int())))
+  rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(buf.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32(20)))))
 }
 
 ///|
 pub fn StrBuf::new() -> StrBuf {
-  StrBuf::{ latin: [], wide: [], is_wide: false }
+  StrBuf::{ latin: ([] : Array[Byte]), wide: ([] : Array[UInt16]), is_wide: false }
 }
 
 ///|
@@ -39762,7 +39928,7 @@ pub fn StrBuf::push_unit(b : StrBuf, u : UInt) -> Unit {
 ///|
 pub fn StrBuf::push_code_point(b : StrBuf, cp : UInt) -> Unit {
   if (cp >= 0x10000U) {
-    b.push_unit((0xD800U + ((cp - 0x10000U) >> 10)))
+    b.push_unit((0xD800U + ((cp - 0x10000U) >> @runtime.to_i32(10))))
     b.push_unit((0xDC00U + ((cp - 0x10000U) & 0x3FFU)))
   } else {
     b.push_unit(cp)
@@ -39795,7 +39961,7 @@ pub fn StrBuf::push_chars(b : StrBuf, rt : Runtime, c : Chars, from : UInt, to :
       b.wide.push(@runtime.to_u16(rt.latin[(i).to_int()]))
     }
   } else {
-    @runtime.push_bytes(b.latin, @runtime.slice(rt.latin, (@runtime.to_u64((c.off + from))).to_int(), (@runtime.to_u64((c.off + to))).to_int()))
+    @runtime.push_bytes(b.latin, rt.latin.mut_view(start=@runtime.to_i32(@runtime.to_u64((c.off + from))), end=@runtime.to_i32(@runtime.to_u64((c.off + to)))))
   }
 }
 
@@ -39808,9 +39974,9 @@ pub fn StrBuf::push_value(b : StrBuf, rt : Runtime, v : Value) -> Unit {
 ///|
 pub fn Runtime::build(rt : Runtime, b : StrBuf) -> Value {
   (if b.is_wide {
-    rt.str_utf16(b.wide)
+    rt.str_utf16__bmoon_view((b.wide).mut_view())
   } else {
-    rt.str_latin1(@runtime.to_byte_array(b.latin))
+    rt.str_latin1__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b.latin)))
   })._bmoon_copy()
 }
 
@@ -39963,30 +40129,30 @@ fn install_typed(rt : Runtime) -> Unit {
     let ctor = rt.new_ctor(m, i, name, 1U, p)
     rt.define_global(name, ctor)
     rt.set_tag(p, name)
-    rt.install(ctor, m, [Def::{ name: "@@species", id: 2U, kind: Getter, len: 0, safe: false, flags: 5 }])
-    rt.install(p, m, [Def::{ name: "byteLength", id: (4U + (10U * i)), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "maxByteLength", id: (5U + (10U * i)), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: if (i == 0U) {
+    rt.install__bmoon_view(ctor, m, [Def::{ name: "@@species", id: 2U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
+    rt.install__bmoon_view(p, m, [Def::{ name: "byteLength", id: (4U + (10U * i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "maxByteLength", id: (5U + (10U * i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: if (i == 0U) {
       "resizable"
     } else {
       "growable"
-    }, id: (6U + (10U * i)), kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: if (i == 0U) {
+    }, id: (6U + (10U * i)), kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: if (i == 0U) {
       "resize"
     } else {
       "grow"
-    }, id: (7U + (10U * i)), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: (8U + (10U * i)), len: 2U, kind: Method, safe: false, flags: 5 }])
+    }, id: (7U + (10U * i)), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: (8U + (10U * i)), len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
     if (i == 0U) {
-      rt.install(ctor, m, [Def::{ name: "isView", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }])
-      rt.install(p, m, [Def::{ name: "detached", id: 9U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "transfer", id: 10U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "transferToFixedLength", id: 11U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "immutable", id: 12U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "sliceToImmutable", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "transferToImmutable", id: 19U, len: 0, kind: Method, safe: false, flags: 5 }])
+      rt.install__bmoon_view(ctor, m, [Def::{ name: "isView", id: 3U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+      rt.install__bmoon_view(p, m, [Def::{ name: "detached", id: 9U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "transfer", id: 10U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "transferToFixedLength", id: 11U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "immutable", id: 12U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "sliceToImmutable", id: 13U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "transferToImmutable", id: 19U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
     }
   }
   let dv = rt.proto(P_DATA_VIEW)
   let ctor = rt.new_ctor(m, 20U, "DataView", 1U, dv)
   rt.define_global("DataView", ctor)
   rt.set_tag(dv, "DataView")
-  rt.install(dv, m, [Def::{ name: "buffer", id: 21U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteOffset", id: 22U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteLength", id: 23U, kind: Getter, len: 0, safe: false, flags: 5 }])
+  rt.install__bmoon_view(dv, m, [Def::{ name: "buffer", id: 21U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteOffset", id: 22U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteLength", id: 23U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
   let common = rt.proto(P_TYPED_ARRAY)
   let base = rt.new_ctor(m, 70U, "TypedArray", 0U, common)
-  rt.install(base, m, [Def::{ name: "@@species", id: 2U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "from", id: 71U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "of", id: 72U, len: 0, kind: Method, safe: false, flags: 5 }])
-  rt.install(common, m, [Def::{ name: "buffer", id: 73U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteOffset", id: 74U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteLength", id: 75U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "length", id: 76U, kind: Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 77U, kind: Getter, len: 0, safe: false, flags: 5 }])
+  rt.install__bmoon_view(base, m, [Def::{ name: "@@species", id: 2U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "from", id: 71U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "of", id: 72U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(common, m, [Def::{ name: "buffer", id: 73U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteOffset", id: 74U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "byteLength", id: 75U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "length", id: 76U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }, Def::{ name: "@@toStringTag", id: 77U, kind: DefKind::Getter, len: 0, safe: false, flags: 5 }].mut_view())
   let size_key = rt.key("BYTES_PER_ELEMENT")
   for i in 0U..<12U {
     let name = c_TYPED_NAMES[(i).to_int()]
@@ -40003,7 +40169,7 @@ fn install_typed(rt : Runtime) -> Unit {
     rt.define_flags(f, size_key, width, 0U)
     if (i != 2U) {
       let suffix : String = @runtime.slice(name, (0).to_int(), ((@runtime.len(name) - 5UL)).to_int())
-      rt.install(dv, m, [Def::{ name: { let _sb = StringBuilder(); _sb.write_string("get"); _sb.write_string(Show::to_string(suffix)); _sb.to_string() }, id: (24U + i), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: { let _sb = StringBuilder(); _sb.write_string("set"); _sb.write_string(Show::to_string(suffix)); _sb.to_string() }, id: (36U + i), len: 2U, kind: Method, safe: false, flags: 5 }])
+      rt.install__bmoon_view(dv, m, [Def::{ name: { let _sb = StringBuilder(); _sb.write_string("get"); _sb.write_string(Show::to_string(suffix)); _sb.to_string() }, id: (24U + i), len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: { let _sb = StringBuilder(); _sb.write_string("set"); _sb.write_string(Show::to_string(suffix)); _sb.to_string() }, id: (36U + i), len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
     }
   }
   install_typed_methods(rt, common, m)
@@ -40126,7 +40292,7 @@ fn detach_buffer(rt : Runtime, o : Value) -> Unit {
   }
   let i = rt.hidden(o, 0U).ix()
   rt.buffer_bytes -= @runtime.len(rt.buffers[(i).to_int()])
-  rt.buffers[(i).to_int()] = []
+  rt.buffers[(i).to_int()] = ([] : Array[Byte])
   rt.free_buffers.push(i)
   rt.set_hidden(o, 0U, Value::int(-1))
 }
@@ -40217,7 +40383,7 @@ fn convert_elements(rt : Runtime, dst : Value, src : Value, count : UInt64) -> B
   if (((a.index == b.index) || ((count * w) > a.bytes)) || ((count * v) > b.bytes)) {
     return false
   }
-  let whole = (((from < 7U) && (to < 7U)) && (to != 2U))
+  let whole = ((from < 7U) && (to < 7U) && (to != 2U))
   for i in 0UL..<count {
     let raw = read_bits(rt, a, (i * w), w, true)
     let bits = if whole {
@@ -40348,7 +40514,7 @@ fn buffer_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     let result = (if ctor.is_undefined() {
       new_buffer(rt, proto, n, c_UNDEFINED, shared)
     } else {
-      rt.construct(ctor, [Value::uint(n)])
+      rt.construct__bmoon_view(ctor, [Value::uint(n)].mut_view())
     })._bmoon_copy()
     if ((((((rt.class_of(result) != CLASS_ARRAY_BUFFER) || (rt.hidden(result, 2U) != Value::bool(shared))) || detached(rt, result)) || immutable_buffer(rt, result)) || (shared_owner(rt, result) == shared_owner(rt, o))) || (buffer_size(rt, result) < n)) {
       raise rt.type_error("Invalid buffer species result")
@@ -40472,7 +40638,7 @@ fn view_from_buffer(rt : Runtime, proto : Value, buffer : Value, a : Args, kind 
     }
     bytes = Value::uint((size - off))
   }
-  if ((data && !bytes.is_undefined()) && (@runtime.to_u64(bytes.as_num()) > (initial_size - off))) {
+  if (data && !bytes.is_undefined() && (@runtime.to_u64(bytes.as_num()) > (initial_size - off))) {
     raise rt.range_error("Invalid byte length")
   }
   let p = (if data {
@@ -40486,7 +40652,7 @@ fn view_from_buffer(rt : Runtime, proto : Value, buffer : Value, a : Args, kind 
 ///|
 fn read_bits(rt : Runtime, span : ByteSpan, pos : UInt64, width : UInt64, le : Bool) -> UInt64 {
   if le {
-    let b : Array[Byte] = rt.buffers[(span.index).to_int()]
+    let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.buffers[(span.index).to_int()]))
     let at = (span.off + pos)
     match width {
       1 => return @runtime.to_u64(b[(at).to_int()])
@@ -40530,7 +40696,7 @@ fn write_bits(rt : Runtime, span : ByteSpan, pos : UInt64, width : UInt64, le : 
 fn encode_element(rt : Runtime, kind : UInt, value : Value) -> UInt64 raise {
   if is_big_type(kind) {
     let v = to_big(rt, value, false)
-    let limbs = rt.bigint_digits(v)
+    let limbs : MutArrayView[UInt64] = (rt.bigint_digits(v)).mut_view()
     if limbs.is_empty() {
       return 0
     }
@@ -40563,14 +40729,14 @@ fn decode_element(rt : Runtime, kind : UInt, raw : UInt64) -> Value {
     5 => Value::int(@runtime.to_i32(raw))
     7 | 8 => {
       if (raw == 0UL) {
-        return rt.new_bigint(false, [])
+        return rt.new_bigint__bmoon_view(false, (([] : Array[UInt64]).mut_view()))
       }
       let neg = ((kind == 7U) && (@runtime.to_i64(raw) < 0L))
-      rt.new_bigint(neg, [if neg {
+      rt.new_bigint__bmoon_view(neg, [if neg {
         @runtime.wrapping_neg(raw)
       } else {
         raw
-      }])
+      }].mut_view())
     }
     9 => Value::num(@js_num.from_f16_bits(@runtime.to_u16(raw)))
     10 => Value::num(@runtime.to_f64(@runtime.f32_from_bits(@runtime.to_u32(raw))))
@@ -40705,7 +40871,7 @@ fn typed_index(rt : Runtime, k : Key) -> UInt64? {
     return Option::None
   }
   let text = rt.to_utf8(s)
-  if ((text == "-0") || (text == @js_num.to_text(@js_num.from_text(@runtime.to_byte_array(text))))) {
+  if ((text == "-0") || (text == @js_num.to_text(@js_num.from_text__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)))))) {
     return Option::Some(@runtime.u64_max)
   }
   Option::None
@@ -40803,7 +40969,7 @@ fn typed_iter_values(rt : Runtime, x : Value, method : Value) -> Array[Value] ra
   if method.is_undefined() {
     return values
   }
-  let o = rt.call(method, x, [])
+  let o = rt.call__bmoon_view(method, x, (([] : Array[Value]).mut_view()))
   if !o.is_object() {
     raise rt.type_error("Expected iterator")
   }
@@ -40861,7 +41027,7 @@ pub fn Runtime::new_float32_array(rt : Runtime, length : UInt) -> Value raise {
 
 ///|
 pub fn Runtime::has_float32_samples(rt : Runtime, v : Value) -> Bool {
-  (((rt.class_of(v) == CLASS_TYPED_ARRAY) && (rt.hidden(v, 3U).ix() == FLOAT32_KIND)) && (view_span(rt, v) is Some(_)))
+  ((rt.class_of(v) == CLASS_TYPED_ARRAY) && (rt.hidden(v, 3U).ix() == FLOAT32_KIND) && (view_span(rt, v) is Some(_)))
 }
 
 ///|
@@ -40914,7 +41080,7 @@ fn install_atomics(rt : Runtime) -> Unit {
   let obj = rt.new_object()
   rt.define_global("Atomics", obj)
   rt.set_tag(obj, "Atomics")
-  rt.install(obj, m, [Def::{ name: "isLockFree", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "load", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "store", id: 2U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "add", id: 3U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sub", id: 4U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "and", id: 5U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "or", id: 6U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "xor", id: 7U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exchange", id: 8U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "compareExchange", id: 9U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "notify", id: 10U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "wait", id: 11U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "waitAsync", id: 12U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pause", id: 13U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(obj, m, [Def::{ name: "isLockFree", id: 0U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "load", id: 1U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "store", id: 2U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "add", id: 3U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sub", id: 4U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "and", id: 5U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "or", id: 6U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "xor", id: 7U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exchange", id: 8U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "compareExchange", id: 9U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "notify", id: 10U, len: 3U, kind: Method, safe: false, flags: 5 }, Def::{ name: "wait", id: 11U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "waitAsync", id: 12U, len: 4U, kind: Method, safe: false, flags: 5 }, Def::{ name: "pause", id: 13U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -40948,12 +41114,12 @@ fn atomic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     raise rt.type_error("Expected an integer typed array")
   }
   let kind = rt.hidden(v, 3U).ix()
-  if (((kind == 2U) || (kind >= 9U)) || (((id >= 10U) && (kind != 5U)) && (kind != 7U))) {
+  if (((kind == 2U) || (kind >= 9U)) || ((id >= 10U) && (kind != 5U) && (kind != 7U))) {
     raise rt.type_error("Invalid element kind")
   }
   let buffer = rt.hidden(v, 0U)
   let shared = (rt.hidden(buffer, 2U) == c_TRUE)
-  if (((id > 1U) && (id < 10U)) && immutable_buffer(rt, buffer)) {
+  if ((id > 1U) && (id < 10U) && immutable_buffer(rt, buffer)) {
     raise rt.type_error("Immutable buffer")
   }
   if ((id >= 11U) && !shared) {
@@ -41059,7 +41225,7 @@ fn atomic_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
 fn queue_waiter(rt : Runtime, buffer : Value, pos : UInt64, timeout : Double) -> Value {
   let mut queue = rt.hidden(buffer, 3U)
   if queue.is_undefined() {
-    queue = rt.new_array([])
+    queue = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
     rt.set_hidden(buffer, 3U, queue)
   }
   let promise = rt.new_promise()
@@ -41080,7 +41246,7 @@ fn notify_waiters(rt : Runtime, buffer : Value, pos : UInt64, count : UInt64) ->
   if queue.is_undefined() {
     return Value::int(0)
   }
-  let pending = rt.new_array([])
+  let pending = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   rt.set_hidden(buffer, 3U, pending)
   let now = rt.host.io.now_ms()
   let mut woken : UInt64 = 0UL
@@ -41359,8 +41525,8 @@ pub fn Runtime::collection_entries(rt : Runtime, x : Value) -> Array[(Value, Val
 
 ///|
 fn install_byte_encoding(rt : Runtime, ctor : Value, proto : Value, m : UInt) -> Unit {
-  rt.install(ctor, m, [Def::{ name: "fromHex", id: 120U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromBase64", id: 121U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(proto, m, [Def::{ name: "setFromHex", id: 122U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setFromBase64", id: 123U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toHex", id: 124U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toBase64", id: 125U, len: 0, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(ctor, m, [Def::{ name: "fromHex", id: 120U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fromBase64", id: 121U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(proto, m, [Def::{ name: "setFromHex", id: 122U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "setFromBase64", id: 123U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toHex", id: 124U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toBase64", id: 125U, len: 0, kind: Method, safe: false, flags: 5 }].mut_view())
 }
 
 ///|
@@ -41411,7 +41577,7 @@ fn byte_encoding(rt : Runtime, id : UInt, a : Args) -> Value raise {
             raise rt.type_error("Expected lastChunkHandling string")
           }
           last = rt.to_utf8(op)
-          if (((last != "loose") && (last != "strict")) && (last != "stop-before-partial")) {
+          if ((last != "loose") && (last != "strict") && (last != "stop-before-partial")) {
             raise rt.type_error("Invalid lastChunkHandling")
           }
         }
@@ -41429,7 +41595,7 @@ fn byte_encoding(rt : Runtime, id : UInt, a : Args) -> Value raise {
     span = (s)._bmoon_copy()
   }
   if (id >= 124U) {
-    let b : Array[Byte] = @runtime.slice(rt.buffers[(span.index).to_int()], (span.off).to_int(), ((span.off + span.bytes)).to_int())
+    let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.buffers[(span.index).to_int()].mut_view(start=@runtime.to_i32(span.off), end=@runtime.to_i32((span.off + span.bytes)))))
     let mode : @runtime.Base64Mode = if url {
       if omit {
         UrlNoPad
@@ -41449,7 +41615,7 @@ fn byte_encoding(rt : Runtime, id : UInt, a : Args) -> Value raise {
     return rt.str(text)
   }
   let chars = rt.chars(input)
-  let bytes : Array[Byte] = []
+  let bytes : Array[Byte] = ([] : Array[Byte])
   let read = if ((id % 2U) == 0U) {
     decode_hex(rt, chars, span.bytes, @runtime.to_byte_array(bytes))
   } else {
@@ -41501,7 +41667,7 @@ fn decode_hex(rt : Runtime, c : Chars, cap : UInt64, out : Array[Byte]) -> UInt?
   while ((i < c.len) && (@runtime.len(out) < cap)) {
     let hi = (match hex_nibble(rt.unit(c, i)) { Some(_v) => _v; None => return None })
     let lo = (match hex_nibble(rt.unit(c, (i + 1U))) { Some(_v) => _v; None => return None })
-    out.push(((hi << 4) | lo))
+    out.push((@runtime.to_u8(@runtime.to_i32((hi << @runtime.to_i32(4))) | @runtime.to_i32(lo))))
     i += 2U
   }
   Option::Some(i)
@@ -41595,14 +41761,14 @@ fn decode_base64(rt : Runtime, c : Chars, cap : UInt64, url : Bool, last : Strin
       if (@runtime.to_u64(n) > (cap - @runtime.len(out))) {
         return Option::Some(committed)
       }
-      bits = ((bits << 6) | (match sextet(ch, url) { Some(_v) => _v; None => return None }))
+      bits = ((bits << @runtime.to_i32(6)) | (match sextet(ch, url) { Some(_v) => _v; None => return None }))
       n += 1U
       i += 1U
     }
     bits = (bits << @runtime.to_i32(((4U - n) * 6U)))
-    out.push(@runtime.to_u8((bits >> 16)))
+    out.push(@runtime.to_u8((bits >> @runtime.to_i32(16))))
     if (n > 2U) {
-      out.push(@runtime.to_u8((bits >> 8)))
+      out.push(@runtime.to_u8((bits >> @runtime.to_i32(8))))
     }
     if (n > 3U) {
       out.push(@runtime.to_u8(bits))
@@ -41614,8 +41780,8 @@ fn decode_base64(rt : Runtime, c : Chars, cap : UInt64, url : Bool, last : Strin
 
 ///|
 fn install_typed_methods(rt : Runtime, p : Value, m : UInt) -> Unit {
-  rt.install(p, m, [Def::{ name: "at", id: 80U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "set", id: 81U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "subarray", id: 82U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 83U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fill", id: 84U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "copyWithin", id: 85U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reverse", id: 86U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toReversed", id: 87U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "with", id: 88U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: 89U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 91U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "keys", id: 92U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 93U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "values", id: 94U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 95U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 96U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 97U, len: 1U, kind: Method, safe: false, flags: 5 }])
-  rt.install(p, m, [Def::{ name: "every", id: 100U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 101U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "map", id: 102U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 103U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 104U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findIndex", id: 105U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLast", id: 106U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLastIndex", id: 107U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 108U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduceRight", id: 109U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 110U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sort", id: 111U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSorted", id: 112U, len: 1U, kind: Method, safe: false, flags: 5 }])
+  rt.install__bmoon_view(p, m, [Def::{ name: "at", id: 80U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "set", id: 81U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "subarray", id: 82U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "slice", id: 83U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "fill", id: 84U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "copyWithin", id: 85U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reverse", id: 86U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "toReversed", id: 87U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "with", id: 88U, len: 2U, kind: Method, safe: false, flags: 5 }, Def::{ name: "join", id: 89U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toLocaleString", id: 91U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "keys", id: 92U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "entries", id: 93U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "values", id: 94U, len: 0, kind: Method, safe: false, flags: 5 }, Def::{ name: "includes", id: 95U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "indexOf", id: 96U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "lastIndexOf", id: 97U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
+  rt.install__bmoon_view(p, m, [Def::{ name: "every", id: 100U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "some", id: 101U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "map", id: 102U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "filter", id: 103U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "find", id: 104U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findIndex", id: 105U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLast", id: 106U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "findLastIndex", id: 107U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduce", id: 108U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "reduceRight", id: 109U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "forEach", id: 110U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "sort", id: 111U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "toSorted", id: 112U, len: 1U, kind: Method, safe: false, flags: 5 }].mut_view())
   let f = (try {
     rt.get_str(p, "values")
   } catch {
@@ -41718,9 +41884,9 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
       }
       let buffer = rt.hidden(v, 0U)
       let result = (if bytes.is_undefined() {
-        rt.construct(ctor, [buffer, Value::uint(offset)])
+        rt.construct__bmoon_view(ctor, [buffer, Value::uint(offset)].mut_view())
       } else {
-        rt.construct(ctor, [buffer, Value::uint(offset), Value::uint(count)])
+        rt.construct__bmoon_view(ctor, [buffer, Value::uint(offset), Value::uint(count)].mut_view())
       })._bmoon_copy()
       return checked_species(rt, result, kind, 0UL, false)
     }
@@ -41853,7 +42019,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
       let val = typed_read(rt, v, i)
       if !val.is_undefined() {
         let item = (if (id == 91U) {
-          rt.invoke(val, sym_TO_LOCALE_STRING, [x, y])
+          rt.invoke__bmoon_view(val, sym_TO_LOCALE_STRING, [x, y].mut_view())
         } else {
           (val)._bmoon_copy()
         })._bmoon_copy()
@@ -41867,7 +42033,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
     return rt.build(b)
   }
   if (id <= 94U) {
-    return rt.new_state_object(rt.proto(P_ARRAY_ITERATOR), STATE_ARRAY_ITERATOR, [v, Value::int(0), Value::raw((@runtime.to_u64(id) - 91UL))])
+    return rt.new_state_object__bmoon_view(rt.proto(P_ARRAY_ITERATOR), STATE_ARRAY_ITERATOR, [v, Value::int(0), Value::raw((@runtime.to_u64(id) - 91UL))].mut_view())
   }
   let miss = (if (id == 95U) {
     (c_FALSE)._bmoon_copy()
@@ -41893,7 +42059,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
   } else {
     @runtime.to_u64(start)
   }
-  if (((((width == 1UL) && x.is_number()) && (i < len)) && (view_span(rt, v) is Option::Some(span))) && (span.bytes >= len)) {
+  if ((width == 1UL) && x.is_number() && (i < len) && (view_span(rt, v) is Option::Some(span)) && (span.bytes >= len)) {
     let byte = @runtime.to_u8(@runtime.to_i32(x.as_num()))
     let value = if (kind == 0U) {
       @runtime.to_i32(@runtime.to_i8(byte))
@@ -41905,7 +42071,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
     }
     let bytes = @runtime.slice(rt.buffers[(span.index).to_int()], @runtime.to_i32(span.off), @runtime.to_i32((span.off + len)))
     if (id == 97U) {
-      if (@runtime.bytes_rfind_byte_u64(@runtime.slice(bytes, (0).to_int(), ((i + 1UL)).to_int()), byte) is Option::Some(at)) {
+      if (@runtime.bytes_rfind_byte_u64(bytes.mut_view(start=@runtime.to_i32(0), end=@runtime.to_i32((i + 1UL))), byte) is Option::Some(at)) {
         return Value::uint(at)
       }
       return (miss)._bmoon_copy()
@@ -41925,7 +42091,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
     if ((id == 95U) && rt.same_value_zero(val, x)) {
       return (c_TRUE)._bmoon_copy()
     }
-    if (((id != 95U) && !val.is_undefined()) && rt.strict_eq(val, x)) {
+    if ((id != 95U) && !val.is_undefined() && rt.strict_eq(val, x)) {
       return Value::uint(i)
     }
     if (id == 97U) {
@@ -41942,7 +42108,7 @@ fn typed_method(rt : Runtime, id : UInt, a : Args) -> Value raise {
 
 ///|
 fn typed_target(rt : Runtime, ctor : Value, n : UInt64) -> Value raise {
-  let result = rt.construct(ctor, [Value::uint(n)])
+  let result = rt.construct__bmoon_view(ctor, [Value::uint(n)].mut_view())
   if ((((rt.class_of(result) != CLASS_TYPED_ARRAY) || immutable_view(rt, result)) || (view_span(rt, result) is None)) || (typed_length(rt, result) < n)) {
     raise rt.type_error("Invalid typed array result")
   }
@@ -41973,7 +42139,7 @@ fn typed_from_string(rt : Runtime, ctor : Value, text : Value, map : Value, rece
     let mut val = rt.substring(text, at, end)
     at = end
     if !map.is_undefined() {
-      val = rt.call(map, receiver, [val, Value::uint(i)])
+      val = rt.call__bmoon_view(map, receiver, [val, Value::uint(i)].mut_view())
     }
     typed_write(rt, result, i, val)
     if ((i % 4096UL) == 0UL) {
@@ -42024,7 +42190,7 @@ fn typed_static(rt : Runtime, id : UInt, a : Args) -> Value raise {
       (values[(i).to_int()])._bmoon_copy()
     })._bmoon_copy()
     if !map.is_undefined() {
-      val = rt.call(map, rt.arg(a, 2U), [val, Value::uint(i)])
+      val = rt.call__bmoon_view(map, rt.arg(a, 2U), [val, Value::uint(i)].mut_view())
     }
     typed_write(rt, result, i, val)
   }
@@ -42050,7 +42216,7 @@ fn typed_each(rt : Runtime, id : UInt, a : Args, v : Value, len : UInt64, kind :
     (c_UNDEFINED)._bmoon_copy()
   })._bmoon_copy()
   let selected : Array[Value] = []
-  if ((reduce && (len == 0UL)) && (a.argc < 2U)) {
+  if (reduce && (len == 0UL) && (a.argc < 2U)) {
     raise rt.type_error("No initial value")
   }
   for j in 0UL..<len {
@@ -42064,11 +42230,11 @@ fn typed_each(rt : Runtime, id : UInt, a : Args, v : Value, len : UInt64, kind :
       if ((j == 0UL) && (a.argc < 2U)) {
         acc = (x)._bmoon_copy()
       } else {
-        acc = rt.call(f, c_UNDEFINED, [acc, x, Value::uint(i), v])
+        acc = rt.call__bmoon_view(f, c_UNDEFINED, [acc, x, Value::uint(i), v].mut_view())
       }
       continue
     }
-    let r = rt.call(f, receiver, [x, Value::uint(i), v])
+    let r = rt.call__bmoon_view(f, receiver, [x, Value::uint(i), v].mut_view())
     let test_result = rt.truthy(r)
     match id {
       100 => {
@@ -42125,7 +42291,7 @@ fn typed_each(rt : Runtime, id : UInt, a : Args, v : Value, len : UInt64, kind :
 ///|
 fn typed_compare(rt : Runtime, f : Value, x : Value, y : Value) -> @runtime.Ordering raise {
   if !f.is_undefined() {
-    let r = rt.call(f, c_UNDEFINED, [x, y])
+    let r = rt.call__bmoon_view(f, c_UNDEFINED, [x, y].mut_view())
     let n = rt.to_number(r)
     return if (n < 0.0) {
       @runtime.Ordering::Less
@@ -42164,7 +42330,7 @@ fn halves(rt : Runtime, f : Value, work : Array[Value], out : Array[Value], from
   if ((to - from) < 2UL) {
     return
   }
-  let mid = (from + ((to - from) >> 1))
+  let mid = (from + ((to - from) >> @runtime.to_i32(1)))
   halves(rt, f, out, work, from, mid)
   halves(rt, f, out, work, mid, to)
   let mut l = from
@@ -42201,7 +42367,7 @@ fn typed_sort(rt : Runtime, v : Value, kind : UInt, len : UInt64, f : Value, cop
   }
   if !f.is_undefined() {
     for x in src {
-      tmp.push(x)
+      tmp.push((x)._bmoon_copy())
     }
     halves(rt, f, tmp, src, 0UL, len)
     for i in 0UL..<len {
@@ -42219,10 +42385,10 @@ fn typed_sort(rt : Runtime, v : Value, kind : UInt, len : UInt64, f : Value, cop
       let mut j = mid
       while ((i < mid) || (j < end)) {
         if ((j == end) || ((i < mid) && !((typed_compare(rt, f, src[(i).to_int()], src[(j).to_int()]) is @runtime.Ordering::Greater)))) {
-          tmp.push(src[(i).to_int()])
+          tmp.push((src[(i).to_int()])._bmoon_copy())
           i += 1UL
         } else {
-          tmp.push(src[(j).to_int()])
+          tmp.push((src[(j).to_int()])._bmoon_copy())
           j += 1UL
         }
       }
@@ -42245,7 +42411,7 @@ fn typed_species(rt : Runtime, src : Value, kind : UInt, length : UInt64) -> Val
   if f.is_undefined() {
     return typed_alloc(rt, rt.proto((P_INT8_ARRAY + kind)), kind, length)
   }
-  let v = rt.construct(f, [Value::uint(length)])
+  let v = rt.construct__bmoon_view(f, [Value::uint(length)].mut_view())
   checked_species(rt, v, kind, length, true)
 }
 
@@ -42266,7 +42432,7 @@ fn typed_get_quick(rt : Runtime, o : UInt, index : UInt) -> Value {
   if (((!off.is_int() || !size.is_int()) || !place.is_int()) || (place.as_int() < 0)) {
     return (c_EMPTY)._bmoon_copy()
   }
-  let b : Array[Byte] = rt.buffers[(place.ix()).to_int()]
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.buffers[(place.ix()).to_int()]))
   let from = @runtime.to_u64(off.ix())
   let bytes = @runtime.to_u64(size.ix())
   if ((from + bytes) > @runtime.len(b)) {
@@ -42294,11 +42460,11 @@ fn typed_get_quick(rt : Runtime, o : UInt, index : UInt) -> Value {
 ///|
 fn typed_length_quick(rt : Runtime, site : UInt, v : Value) -> Value {
   let o = v.ix()
-  if ((rt.sites[(site).to_int()].slot == OWN_ACCESS) || (@runtime.to_u8((rt.heap[(o).to_int()] >> 32)) != CLASS_TYPED_ARRAY)) {
+  if ((rt.sites[(site).to_int()].slot == OWN_ACCESS) || (@runtime.to_u8((rt.heap[(o).to_int()] >> @runtime.to_i32(32))) != CLASS_TYPED_ARRAY)) {
     return (c_EMPTY)._bmoon_copy()
   }
   let f = rt.val((@runtime.to_u32(rt.heap[(rt.sites[(site).to_int()].holder).to_int()]) + 1U))
-  if ((!f.is_object() || (@runtime.to_u8((rt.heap[(f.ix()).to_int()] >> 32)) != CLASS_NATIVE)) || (quick_number(rt, f) != Q_TYPED_LENGTH)) {
+  if ((!f.is_object() || (@runtime.to_u8((rt.heap[(f.ix()).to_int()] >> @runtime.to_i32(32))) != CLASS_NATIVE)) || (quick_number(rt, f) != Q_TYPED_LENGTH)) {
     return (c_EMPTY)._bmoon_copy()
   }
   let place = rt.hidden(rt.val((o + 2U)), 0U)
@@ -42340,7 +42506,7 @@ fn typed_set_quick(rt : Runtime, o : UInt, index : UInt, x : Value) -> Bool {
     return true
   }
   at += from
-  let b = rt.buffers[(place.ix()).to_int()].mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + (1UL << @runtime.to_i32(c_TYPED_SHIFTS[(kind).to_int()])))))
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(rt.buffers[(place.ix()).to_int()].mut_view(start=@runtime.to_i32(at), end=@runtime.to_i32((at + (1UL << @runtime.to_i32(c_TYPED_SHIFTS[(kind).to_int()])))))))
   match kind {
     2 => {
       b[0] = if x.is_int() {
@@ -42359,7 +42525,7 @@ fn typed_set_quick(rt : Runtime, o : UInt, index : UInt, x : Value) -> Bool {
     11 => {
       let raw = x.as_num().reinterpret_as_uint64()
       @runtime.bytes_store_u32_le_slice(b, 0, @runtime.to_u32(raw))
-      @runtime.bytes_store_u32_le_slice(b, 4, @runtime.to_u32((raw >> 32)))
+      @runtime.bytes_store_u32_le_slice(b, 4, @runtime.to_u32((raw >> @runtime.to_i32(32))))
     }
     _ => {
       let raw = if x.is_int() {
@@ -42371,7 +42537,7 @@ fn typed_set_quick(rt : Runtime, o : UInt, index : UInt, x : Value) -> Bool {
         b[0] = @runtime.to_u8(raw)
       } else if (kind <= 4U) {
         b[0] = @runtime.to_u8(raw)
-        b[1] = @runtime.to_u8((raw >> 8))
+        b[1] = @runtime.to_u8((raw >> @runtime.to_i32(8)))
       } else {
         @runtime.bytes_store_u32_le_slice(b, 0, raw)
       }
@@ -42381,9 +42547,9 @@ fn typed_set_quick(rt : Runtime, o : UInt, index : UInt, x : Value) -> Bool {
 }
 
 ///|
-fn typed_new(rt : Runtime, name : String, args : Array[Value]) -> Value raise {
+fn typed_new(rt : Runtime, name : String, args : MutArrayView[Value]) -> Value raise {
   let ctor = rt.get_str(rt.global(), name)
-  rt.construct(ctor, args)
+  rt.construct__bmoon_view(ctor, args)
 }
 
 ///|
@@ -42444,7 +42610,7 @@ fn dispose_next(rt : Runtime, at : UInt) -> Value raise {
     if (mode == 2UL) {
       rt.stack[((at + 1U)).to_int()] = (c_TRUE)._bmoon_copy()
       let _ = (try {
-        rt.call(method, receiver, [])
+        rt.call__bmoon_view(method, receiver, (([] : Array[Value]).mut_view()))
       } catch {
         Throw::Throw(v=v) => {
           let p = rt.new_promise()
@@ -42455,7 +42621,7 @@ fn dispose_next(rt : Runtime, at : UInt) -> Value raise {
       })._bmoon_copy()
       return (c_UNDEFINED)._bmoon_copy()
     }
-    let v = rt.call(method, receiver, [])
+    let v = rt.call__bmoon_view(method, receiver, (([] : Array[Value]).mut_view()))
     if (mode == 1UL) {
       rt.stack[((at + 1U)).to_int()] = (c_TRUE)._bmoon_copy()
       return (v)._bmoon_copy()
@@ -42544,12 +42710,12 @@ pub fn Value::raw(x : UInt64) -> Value {
 
 ///|
 pub fn Value::tag(v : Value) -> UInt64 {
-  (v.bits >> 48)
+  (v.bits >> @runtime.to_i32(48))
 }
 
 ///|
 pub fn Value::is_int(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_INT)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_INT)
 }
 
 ///|
@@ -42564,27 +42730,27 @@ pub fn Value::is_number(v : Value) -> Bool {
 
 ///|
 pub fn Value::is_object(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_OBJECT)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_OBJECT)
 }
 
 ///|
 pub fn Value::is_string(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_STRING)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_STRING)
 }
 
 ///|
 pub fn Value::is_symbol(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_SYMBOL)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_SYMBOL)
 }
 
 ///|
 pub fn Value::is_bigint(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_BIGINT)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_BIGINT)
 }
 
 ///|
 pub fn Value::is_cell(v : Value) -> Bool {
-  ((v.bits >> 48) == TAG_CELL)
+  ((v.bits >> @runtime.to_i32(48)) == TAG_CELL)
 }
 
 ///|
@@ -42638,17 +42804,17 @@ pub fn Key::index(i : UInt) -> Key {
 
 ///|
 pub fn Key::is_index(k : Key) -> Bool {
-  ((k.bits >> 48) == TAG_INT)
+  ((k.bits >> @runtime.to_i32(48)) == TAG_INT)
 }
 
 ///|
 pub fn Key::is_symbol(k : Key) -> Bool {
-  ((k.bits >> 48) == TAG_SYMBOL)
+  ((k.bits >> @runtime.to_i32(48)) == TAG_SYMBOL)
 }
 
 ///|
 pub fn Key::is_string(k : Key) -> Bool {
-  ((k.bits >> 48) == TAG_STRING)
+  ((k.bits >> @runtime.to_i32(48)) == TAG_STRING)
 }
 
 ///|
@@ -42726,15 +42892,15 @@ pub fn Runtime::bytes_object(rt : Runtime, data : Array[Byte], array : Bool) -> 
 ///|
 pub fn Runtime::read_json(rt : Runtime, text : String) -> Value raise {
   try {
-    @js_json.validate(@runtime.to_byte_array(text))
+    @js_json.validate__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)))
   } catch {
     @js_json.Bad(..) => {
-      let said = json_message(@runtime.to_byte_array(text))
+      let said = json_message__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)))
       raise rt.syntax_error(said)
     }
     _ => abort("uncaught error")
   }
-  json_parse(rt, @runtime.to_byte_array(text), c_UNDEFINED, 0UL)
+  json_parse(rt, @runtime.to_byte_view(@runtime.to_byte_view(text)), c_UNDEFINED, 0UL)
 }
 
 ///|
@@ -42831,25 +42997,30 @@ pub fn Runtime::rebind_view(rt : Runtime, original : Value, incoming : Value, of
 
 ///|
 pub fn Runtime::read_json_bytes(rt : Runtime, data : Array[Byte], response : UInt64) -> Value raise {
+  return Runtime::read_json_bytes__bmoon_view(rt, data.mut_view(), response)
+}
+
+///|
+pub fn Runtime::read_json_bytes__bmoon_view(rt : Runtime, data : MutArrayView[Byte], response : UInt64) -> Value raise {
   let offset : UInt64 = if @runtime.bytes_starts_with_any(data, b"\xef\xbb\xbf") {
     3UL
   } else {
     0UL
   }
-  let b = @runtime.slice_from(data, (offset).to_int())
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(data.mut_view(start=@runtime.to_i32(offset))))
   if !@runtime.bytes_is_valid_utf8(b) {
     return rt.read_json(@runtime.text_from_utf8_lossy(b))
   }
   try {
-    @js_json.validate(@runtime.to_byte_array(b))
+    @js_json.validate__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
   } catch {
     @js_json.Bad(..) => {
-      let said = json_message(@runtime.to_byte_array(b))
+      let said = json_message__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)))
       raise rt.syntax_error(said)
     }
     _ => abort("uncaught error")
   }
-  json_parse(rt, @runtime.to_byte_array(b), c_UNDEFINED, response)
+  json_parse(rt, @runtime.to_byte_view(@runtime.to_byte_view(b)), c_UNDEFINED, response)
 }
 
 ///|
@@ -42878,7 +43049,7 @@ pub fn copy_window(heaps : Array[Runtime], source : Runtime) -> Bool {
   } catch {
     _ => return false
   }
-  h.bindings = @runtime.blood_clone(source.host.bindings)
+  h.bindings = source.host.bindings
   let rt = uninitialized(h)
   rt.recursion_guard = source.recursion_guard
   rt.native_limit = source.native_limit
@@ -42944,14 +43115,14 @@ fn leb(r : Reader, width : UInt, signed : Bool) -> UInt64 raise {
       } else {
         left
       })))
-      if (((b & (128 : Byte)) != (0 : Byte)) || (((b & mask) != (0 : Byte)) && (!signed || ((b & mask) != (mask & (127 : Byte)))))) {
+      if (((@runtime.to_u8(@runtime.to_i32(b) & @runtime.to_i32(128))) != (0 : Byte)) || (((@runtime.to_u8(@runtime.to_i32(b) & @runtime.to_i32(mask))) != (0 : Byte)) && (!signed || ((@runtime.to_u8(@runtime.to_i32(b) & @runtime.to_i32(mask))) != (@runtime.to_u8(@runtime.to_i32(mask) & @runtime.to_i32(127))))))) {
         raise Bad::Bad
       }
     }
-    v = (v | (@runtime.to_u64((b & (127 : Byte))) << @runtime.to_i32(shift)))
+    v = (v | (@runtime.to_u64((@runtime.to_u8(@runtime.to_i32(b) & @runtime.to_i32(127)))) << @runtime.to_i32(shift)))
     shift += 7U
     if (b < (128 : Byte)) {
-      if ((signed && ((b & (64 : Byte)) != (0 : Byte))) && (shift < 64U)) {
+      if (signed && ((@runtime.to_u8(@runtime.to_i32(b) & @runtime.to_i32(64))) != (0 : Byte)) && (shift < 64U)) {
         v = (v | (@runtime.u64_max << @runtime.to_i32(shift)))
       }
       return v
@@ -43032,7 +43203,7 @@ fn types(r : Reader) -> Array[Byte] raise {
   if (n > 1000U) {
     raise Bad::Bad
   }
-  let list : Array[Byte] = []
+  let list : Array[Byte] = ([] : Array[Byte])
   for _ in 0U..<n {
     list.push(val(byte(r)))
   }
@@ -43047,11 +43218,11 @@ fn limits(r : Reader, table : Bool) -> Limits raise {
     (0 : Byte)
   }
   let flags = byte(r)
-  let shared = ((flags & (2 : Byte)) != (0 : Byte))
-  if (((flags > (7 : Byte)) || (shared && (table || ((flags & (1 : Byte)) == (0 : Byte))))) || (table && !reference(elem))) {
+  let shared = ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(2))) != (0 : Byte))
+  if (((flags > (7 : Byte)) || (shared && (table || ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(1))) == (0 : Byte))))) || (table && !reference(elem))) {
     raise Bad::Bad
   }
-  let wide = ((flags & (4 : Byte)) != (0 : Byte))
+  let wide = ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(4))) != (0 : Byte))
   let width : UInt = if wide {
     64U
   } else {
@@ -43064,17 +43235,17 @@ fn limits(r : Reader, table : Bool) -> Limits raise {
       4294967295UL
     }
   } else if wide {
-    (1UL << 48)
+    (1UL << @runtime.to_i32(48))
   } else {
     PAGE
   }
   let min = leb(r, width, false)
-  let max = if ((flags & (1 : Byte)) != (0 : Byte)) {
+  let max = if ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(1))) != (0 : Byte)) {
     leb(r, width, false)
   } else {
     @runtime.u64_max
   }
-  if (((min > limit) || (max < min)) || (((flags & (1 : Byte)) != (0 : Byte)) && (max > limit))) {
+  if (((min > limit) || (max < min)) || (((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(1))) != (0 : Byte)) && (max > limit))) {
     raise Bad::Bad
   }
   Limits::{ min, max, elem, shared, addr: if wide {
@@ -43430,11 +43601,11 @@ pub fn install(rt : Runtime) -> Unit {
     }
     rt.define_flags(ns, rt.key(name), ctor, HIDDEN)
     match i {
-      0 => rt.install(ctor, m, [Def::{ name: "imports", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exports", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "customSections", id: 16U, len: 2U, kind: Method, safe: false, flags: 5 }])
-      1 => rt.install(p, m, [Def::{ name: "exports", id: 17U, kind: Getter, flags: PLAIN, len: 0, safe: false }])
-      2 => rt.install(p, m, [Def::{ name: "buffer", id: 18U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "grow", id: 19U, len: 1U, flags: PLAIN, kind: Method, safe: false }])
-      3 => rt.install(p, m, [Def::{ name: "length", id: 20U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "grow", id: 21U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "get", id: 22U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "set", id: 23U, len: 1U, flags: PLAIN, kind: Method, safe: false }])
-      4 => rt.install(p, m, [Def::{ name: "value", id: 24U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "value", id: 25U, kind: Setter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "valueOf", id: 24U, flags: PLAIN, len: 0, kind: Method, safe: false }])
+      0 => rt.install__bmoon_view(ctor, m, [Def::{ name: "imports", id: 14U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "exports", id: 15U, len: 1U, kind: Method, safe: false, flags: 5 }, Def::{ name: "customSections", id: 16U, len: 2U, kind: Method, safe: false, flags: 5 }].mut_view())
+      1 => rt.install__bmoon_view(p, m, [Def::{ name: "exports", id: 17U, kind: Getter, flags: PLAIN, len: 0, safe: false }].mut_view())
+      2 => rt.install__bmoon_view(p, m, [Def::{ name: "buffer", id: 18U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "grow", id: 19U, len: 1U, flags: PLAIN, kind: Method, safe: false }].mut_view())
+      3 => rt.install__bmoon_view(p, m, [Def::{ name: "length", id: 20U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "grow", id: 21U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "get", id: 22U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "set", id: 23U, len: 1U, flags: PLAIN, kind: Method, safe: false }].mut_view())
+      4 => rt.install__bmoon_view(p, m, [Def::{ name: "value", id: 24U, kind: Getter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "value", id: 25U, kind: Setter, flags: PLAIN, len: 0, safe: false }, Def::{ name: "valueOf", id: 24U, flags: PLAIN, len: 0, kind: Method, safe: false }].mut_view())
       _ => {
         ()
       }
@@ -43442,7 +43613,7 @@ pub fn install(rt : Runtime) -> Unit {
     protos.push((p)._bmoon_copy())
     rt.consts.push((p)._bmoon_copy())
   }
-  rt.install(ns, m, [Def::{ name: "validate", id: 9U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "compile", id: 10U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "instantiate", id: 11U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "compileStreaming", id: 12U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "instantiateStreaming", id: 13U, len: 1U, flags: PLAIN, kind: Method, safe: false }])
+  rt.install__bmoon_view(ns, m, [Def::{ name: "validate", id: 9U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "compile", id: 10U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "instantiate", id: 11U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "compileStreaming", id: 12U, len: 1U, flags: PLAIN, kind: Method, safe: false }, Def::{ name: "instantiateStreaming", id: 13U, len: 1U, flags: PLAIN, kind: Method, safe: false }].mut_view())
   rt.wasm.realms.push(Wasm_Realm::{ dispatcher: m, proto: protos })
   rt.define_global("WebAssembly", ns)
 }
@@ -43498,9 +43669,9 @@ fn address_value(rt : Runtime, addr : Byte, n : UInt64) -> Value {
     return Value::uint(n)
   }
   if (n == 0UL) {
-    return rt.new_bigint(false, [])
+    return rt.new_bigint__bmoon_view(false, (([] : Array[UInt64]).mut_view()))
   }
-  rt.new_bigint(false, [n])
+  rt.new_bigint__bmoon_view(false, [n].mut_view())
 }
 
 ///|
@@ -43535,7 +43706,7 @@ fn descriptor(rt : Runtime, x : Value, table : Bool) -> Limits raise {
     let cap : UInt64 = if (l.addr == I32) {
       PAGE
     } else {
-      (1UL << 48)
+      (1UL << @runtime.to_i32(48))
     }
     if ((l.min > cap) || (!max.is_undefined() && (l.max > cap))) {
       raise rt.range_error("Too many pages")
@@ -43664,7 +43835,7 @@ fn compile_module(rt : Runtime, x : Value, validate : Bool) -> Value raise {
 ///|
 fn describe(rt : Runtime, id : UInt, x : Value, y : Value) -> Value raise {
   let m = unwrap(rt, x, 0U)
-  let arr = rt.new_array([])
+  let arr = rt.new_array__bmoon_view((([] : Array[Value]).mut_view()))
   if (id == 16U) {
     let key = rt.to_text(y)
     for i in 0UL..<@runtime.len(rt.wasm.modules[(m).to_int()].custom) {
@@ -43702,7 +43873,7 @@ fn describe(rt : Runtime, id : UInt, x : Value, y : Value) -> Value raise {
 fn asynchronous(rt : Runtime, id : UInt, x : Value, y : Value) -> Value raise {
   if ((id == 12U) || (id == 13U)) {
     let p = rt.promise_of(x)
-    let callback = rt.new_native_with(dispatcher(rt), 31U, "", 1U, [Value::raw(@runtime.to_u64(id)), y])
+    let callback = rt.new_native_with__bmoon_view(dispatcher(rt), 31U, "", 1U, [Value::raw(@runtime.to_u64(id)), y].mut_view())
     return rt.then(p, callback, c_UNDEFINED)
   }
   let p = rt.new_promise()
@@ -43717,7 +43888,7 @@ fn asynchronous(rt : Runtime, id : UInt, x : Value, y : Value) -> Value raise {
       (if (id == 10U) {
         (module)._bmoon_copy()
       } else {
-        let callback = rt.new_native_with(dispatcher(rt), 32U, "", 1U, [module, y, Value::bool(existing)])
+        let callback = rt.new_native_with__bmoon_view(dispatcher(rt), 32U, "", 1U, [module, y, Value::bool(existing)].mut_view())
         rt.resolve(p, c_UNDEFINED)
         return rt.then(p, callback, c_UNDEFINED)
       })._bmoon_copy()
@@ -43740,16 +43911,16 @@ fn response(rt : Runtime, x : Value, f : Value) -> Value raise {
   let headers = rt.get_str(x, "headers")
   let key = rt.key("get")
   let content = rt.str("Content-Type")
-  let mime = rt.invoke(headers, key, [content])
+  let mime = rt.invoke__bmoon_view(headers, key, [content].mut_view())
   let ok = rt.get_str(x, "ok")
   if ((!rt.truthy(ok) || !mime.is_string()) || (rt.to_utf8(mime) != "application/wasm")) {
     raise rt.type_error("Invalid Wasm response")
   }
   let method = rt.key("arrayBuffer")
-  let bytes = rt.invoke(x, method, [])
+  let bytes = rt.invoke__bmoon_view(x, method, (([] : Array[Value]).mut_view()))
   let p = rt.promise_of(bytes)
   let args = rt.hidden(f, 3U)
-  let callback = rt.new_native_with(dispatcher(rt), 33U, "", 1U, [rt.hidden(f, 2U), args])
+  let callback = rt.new_native_with__bmoon_view(dispatcher(rt), 33U, "", 1U, [rt.hidden(f, 2U), args].mut_view())
   rt.then(p, callback, c_UNDEFINED)
 }
 
@@ -43889,7 +44060,7 @@ fn span(base : UInt64, offset : UInt64, n : UInt64, len : UInt64) -> UInt64 rais
 }
 
 ///|
-fn read(data : Array[Byte], at : UInt64, n : UInt64) -> UInt64 {
+fn read(data : MutArrayView[Byte], at : UInt64, n : UInt64) -> UInt64 {
   let mut v : UInt64 = 0UL
   for i in 0UL..<n {
     v = (v | (@runtime.to_u64(data[((at + i)).to_int()]) << @runtime.to_i32((i * 8UL))))
@@ -43912,7 +44083,7 @@ fn access(bytes : Array[Byte], op : UInt, address : UInt64, offset : UInt64, val
     write(@runtime.to_byte_array(bytes), at, n, value)
     return 0
   }
-  let raw = read(@runtime.to_byte_array(bytes), at, n)
+  let raw = read(@runtime.to_byte_view(@runtime.to_byte_view(bytes)), at, n)
   match op {
     44 => @runtime.to_u64(@runtime.to_u32(@runtime.to_i8(raw)))
     46 => @runtime.to_u64(@runtime.to_u32(@runtime.to_i16(raw)))
@@ -44045,7 +44216,7 @@ fn host_call(rt : Runtime, frame : Wasm_Frame, regs : Array[Slot]) -> Unit raise
     args.push(to_js(rt, t, regs[((@runtime.to_u64(base) + i)).to_int()]))
   }
   let callable = (rt.wasm.instances[(frame.id).to_int()].hosts[(f).to_int()])._bmoon_copy()
-  let value = rt.call(callable, c_UNDEFINED, args)
+  let value = rt.call__bmoon_view(callable, c_UNDEFINED, (args).mut_view())
   let n = @runtime.to_u32(@runtime.len(rt.wasm.modules[(m).to_int()].sigs[(sig).to_int()].results))
   ensure(rt, regs, (base + n))
   let mut items : Array[Value] = []
@@ -44090,7 +44261,7 @@ fn wasm_enter(rt : Runtime, frame : Wasm_Frame, regs : Array[Slot]) -> Unit rais
 }
 
 ///|
-fn indirect(rt : Runtime, frame : Wasm_Frame, ins : Ins, regs : Array[Slot]) -> Wasm_Target raise {
+fn indirect(rt : Runtime, frame : Wasm_Frame, ins : Ins, regs : MutArrayView[Slot]) -> Wasm_Target raise {
   let table = rt.wasm.instances[(frame.id).to_int()].tables[(ins.c).to_int()]
   let argc = @runtime.len(rt.wasm.modules[(frame.m).to_int()].sigs[(ins.b).to_int()].args)
   let ix = regs[((@runtime.to_u64((frame.base + ins.a)) + argc)).to_int()].lo
@@ -44113,7 +44284,7 @@ fn indirect(rt : Runtime, frame : Wasm_Frame, ins : Ins, regs : Array[Slot]) -> 
 }
 
 ///|
-fn run_registers(code : Array[Ins], base : UInt, pc : Ref[UInt], r : Array[Slot], fuel : Ref[UInt]) -> Unit raise {
+fn run_registers(code : MutArrayView[Ins], base : UInt, pc : Ref[UInt], r : Array[Slot], fuel : Ref[UInt]) -> Unit raise {
   while (fuel.val != 0U) {
     let ins = (code[(pc.val).to_int()])._bmoon_copy()
     let op = (ins.op & 32767U)
@@ -44135,7 +44306,7 @@ fn run_registers(code : Array[Ins], base : UInt, pc : Ref[UInt], r : Array[Slot]
     match op {
       4 | 12 | 13 => {
         if (op != 12U) {
-          let cmp = (ins.op >> 16)
+          let cmp = (ins.op >> @runtime.to_i32(16))
           let cond = if (cmp == 0U) {
             r[(a).to_int()].lo
           } else {
@@ -44198,7 +44369,7 @@ fn wasm_execute(rt : Runtime, id : UInt, func : UInt, r : Array[Slot]) -> Unit r
       fuel = 4096U
     }
     try {
-      { let _ref_2 = Ref(frame.pc); let _ref_4 = Ref(fuel); let _res = run_registers(rt.wasm.modules[(frame.m).to_int()].funcs[(frame.f).to_int()].body.code, frame.base, _ref_2, r, _ref_4); frame.pc = _ref_2.val; fuel = _ref_4.val; _res }
+      { let _ref_2 = Ref(frame.pc); let _ref_4 = Ref(fuel); let _res = run_registers((rt.wasm.modules[(frame.m).to_int()].funcs[(frame.f).to_int()].body.code).mut_view(), frame.base, _ref_2, r, _ref_4); frame.pc = _ref_2.val; fuel = _ref_4.val; _res }
     } catch {
       Trap::Trap(msg=msg) => raise trap(rt, msg)
       _ => abort("uncaught error")
@@ -44263,7 +44434,7 @@ fn wasm_execute(rt : Runtime, id : UInt, func : UInt, r : Array[Slot]) -> Unit r
           Wasm_Target::{ instance: inst, func: b }
         } else {
           (try {
-            indirect(rt, frame, ins, r)
+            indirect(rt, frame, ins, (r).mut_view())
           } catch {
             Trap::Trap(msg=msg) => raise trap(rt, msg)
             _ => abort("uncaught error")
@@ -44389,7 +44560,7 @@ fn invoke(rt : Runtime, a : Args) -> Value raise {
     }
     values.push((v)._bmoon_copy())
   }
-  rt.new_array(values)
+  rt.new_array__bmoon_view((values).mut_view())
 }
 
 ///|
@@ -44432,7 +44603,7 @@ fn constant(store : Store, inst : Instance, expr : Init) -> Slot raise {
 
 ///|
 fn wasm_compatible(expected : Limits, supplied : Limits, size : UInt64) -> Bool {
-  (((((expected.min <= size) && (supplied.max <= expected.max)) && (expected.elem == supplied.elem)) && (expected.addr == supplied.addr)) && (expected.shared == supplied.shared))
+  ((expected.min <= size) && (supplied.max <= expected.max) && (expected.elem == supplied.elem) && (expected.addr == supplied.addr) && (expected.shared == supplied.shared))
 }
 
 ///|
@@ -44455,7 +44626,7 @@ fn import_item(rt : Runtime, inst : Instance, kind : Byte, ix : UInt, v : Value)
   }
   if ((kind == (3 : Byte)) && !rt.is_state(v, 804U)) {
     let t = rt.wasm.modules[(m).to_int()].globals[(ix).to_int()].t
-    if ((rt.wasm.modules[(m).to_int()].globals[(ix).to_int()].writable || ((t == I64) && !v.is_bigint())) || (((t != I64) && !reference(t)) && !v.is_number())) {
+    if ((rt.wasm.modules[(m).to_int()].globals[(ix).to_int()].writable || ((t == I64) && !v.is_bigint())) || ((t != I64) && !reference(t) && !v.is_number())) {
       raise link_error(rt)
     }
     let x = (try {
@@ -44650,7 +44821,7 @@ fn instance(rt : Runtime, m : UInt, imports : Value) -> Value raise {
     rt.define_flags(exports, key, v, ENUMERABLE)
   }
   rt.stop_extending(exports.ix())
-  let obj = rt.new_state_object(proto(rt, 1U), 801U, [Value::raw(@runtime.to_u64(id)), exports])
+  let obj = rt.new_state_object__bmoon_view(proto(rt, 1U), 801U, [Value::raw(@runtime.to_u64(id)), exports].mut_view())
   let start = rt.wasm.modules[(m).to_int()].start
   if (start != NONE) {
     let args : Array[Slot] = []
@@ -44723,10 +44894,10 @@ fn integer(op : UInt, a : UInt64, b : UInt64) -> UInt64 raise {
   if (op < 121U) {
     let x = @runtime.to_u32(a)
     let y = @runtime.to_u32(b)
-    if (((op >= 109U) && (op <= 112U)) && (y == 0U)) {
+    if ((op >= 109U) && (op <= 112U) && (y == 0U)) {
       raise Trap::Trap(msg="divide by zero")
     }
-    if (((op == 109U) && (x == 0x80000000U)) && (y == 0xffffffffU)) {
+    if ((op == 109U) && (x == 0x80000000U) && (y == 0xffffffffU)) {
       raise Trap::Trap(msg="integer overflow")
     }
     let result = match op {
@@ -44755,10 +44926,10 @@ fn integer(op : UInt, a : UInt64, b : UInt64) -> UInt64 raise {
     }
     return @runtime.to_u64(result)
   }
-  if (((op >= 127U) && (op <= 130U)) && (b == 0UL)) {
+  if ((op >= 127U) && (op <= 130U) && (b == 0UL)) {
     raise Trap::Trap(msg="divide by zero")
   }
-  if (((op == 127U) && (a == 0x8000000000000000UL)) && (b == @runtime.u64_max)) {
+  if ((op == 127U) && (a == 0x8000000000000000UL) && (b == @runtime.u64_max)) {
     raise Trap::Trap(msg="integer overflow")
   }
   match op {
@@ -45091,7 +45262,7 @@ fn simd_op(r : Reader, s : Check, m : Module) -> Unit raise {
           raise Bad::Bad
         }
       }
-      consume(s, @runtime.to_byte_array([V128, V128]))
+      consume(s, @runtime.to_byte_view(([V128, V128] : Array[Byte]).mut_view()))
     }
     ins.b = @runtime.to_u32(@runtime.len(s.out.vectors))
     if s.emit {
@@ -45117,7 +45288,7 @@ fn simd_op(r : Reader, s : Check, m : Module) -> Unit raise {
     if (sub == 82U) {
       let _ = pop(s, V128)
     }
-    if ((((sub >= 107U) && (sub < 224U)) && ((sub % 32U) >= 11U)) && ((sub % 32U) <= 13U)) {
+    if ((sub >= 107U) && (sub < 224U) && ((sub % 32U) >= 11U) && ((sub % 32U) <= 13U)) {
       let _ = pop(s, I32)
     } else if !vector_unary(sub) {
       let _ = pop(s, V128)
@@ -45170,7 +45341,7 @@ fn signed_lane(x : UInt64, w : UInt) -> Int64 {
 fn sat(x : Int64, w : UInt, signed : Bool) -> UInt64 {
   let m = @runtime.to_i64(mask(w))
   let max = if signed {
-    (m >> 1)
+    (m >> @runtime.to_i32(1))
   } else {
     m
   }
@@ -45197,7 +45368,7 @@ fn lane_int(op : UInt, w : UInt, a : UInt64, b : UInt64, count : UInt64) -> UInt
     2 => if (op == 98U) {
       a.popcnt().to_uint64()
     } else {
-      sat((((x * y) + 16384L) >> 15), w, true)
+      sat((((x * y) + 16384L) >> @runtime.to_i32(15)), w, true)
     }
     11 => (a << @runtime.to_i32(shift))
     12 => @runtime.to_u64((x >> @runtime.to_i32(@runtime.to_i64(shift))))
@@ -45213,7 +45384,7 @@ fn lane_int(op : UInt, w : UInt, a : UInt64, b : UInt64, count : UInt64) -> UInt
     23 => @runtime.num_min(a, b)
     24 => @runtime.to_u64(@runtime.num_max(x, y))
     25 => @runtime.num_max(a, b)
-    _ => (((a + b) + 1UL) >> 1)
+    _ => (((a + b) + 1UL) >> @runtime.to_i32(1))
   }
 }
 
@@ -45249,10 +45420,10 @@ fn lane_float(op : UInt, w : UInt, a : UInt64, b : UInt64) -> UInt64 {
   }
   if (op is (116 | 117 | 122 | 148)) {
     let code : UInt = match op {
-      116 => 155
-      117 => 156
-      122 => 157
-      _ => 158
+      116 => 155U
+      117 => 156U
+      122 => 157U
+      _ => 158U
     }
     return floating(code, a, b)
   }
@@ -45348,7 +45519,7 @@ fn vector_math(op : UInt, a : Slot, b : Slot, c : Slot) -> Slot {
       } else {
         (l + h)
       }
-    } else if (((op >= 135U) && (op < 224U)) && (((op % 32U) >= 28U) || (((op % 32U) >= 7U) && ((op % 32U) <= 10U)))) {
+    } else if ((op >= 135U) && (op < 224U) && (((op % 32U) >= 28U) || (((op % 32U) >= 7U) && ((op % 32U) <= 10U)))) {
       let sub = if ((op % 32U) >= 28U) {
         ((op % 32U) - 28U)
       } else {
@@ -45361,16 +45532,16 @@ fn vector_math(op : UInt, a : Slot, b : Slot, c : Slot) -> Slot {
       }
     } else if (((op == 94U) || (op == 95U)) || (op >= 248U)) {
       let code : UInt = match op {
-        94 => 182
-        95 => 187
-        248 => 256
-        249 => 257
-        250 => 178
-        251 => 179
-        252 => 258
-        253 => 259
-        254 => 183
-        _ => 184
+        94 => 182U
+        95 => 187U
+        248 => 256U
+        249 => 257U
+        250 => 178U
+        251 => 179U
+        252 => 258U
+        253 => 259U
+        254 => 183U
+        _ => 184U
       }
       let src : UInt = if (((op == 94U) || (op == 252U)) || (op == 253U)) {
         64U
@@ -45414,12 +45585,12 @@ fn vector_memory(data : Array[Byte], op : UInt, ins : Ins, address : UInt64, val
       write(@runtime.to_byte_array(data), at, 8UL, value.lo)
       write(@runtime.to_byte_array(data), (at + 8UL), 8UL, value.hi)
     } else {
-      result = Slot::{ lo: read(@runtime.to_byte_array(data), at, 8UL), hi: read(@runtime.to_byte_array(data), (at + 8UL), 8UL) }
+      result = Slot::{ lo: read(@runtime.to_byte_view(@runtime.to_byte_view(data)), at, 8UL), hi: read(@runtime.to_byte_view(@runtime.to_byte_view(data)), (at + 8UL), 8UL) }
     }
   } else if (op <= 6U) {
     let at = span(address, ins.imm, 8UL, @runtime.len(data))
     let w = (8U << @runtime.to_i32(((op - 1U) / 2U)))
-    let x = Slot::{ lo: read(@runtime.to_byte_array(data), at, 8UL), hi: 0 }
+    let x = Slot::{ lo: read(@runtime.to_byte_view(@runtime.to_byte_view(data)), at, 8UL), hi: 0 }
     for i in 0U..<(64U / w) {
       put_lane(result, i, (w * 2U), wide_lane(x, i, w, ((op & 1U) != 0U)))
     }
@@ -45435,17 +45606,17 @@ fn vector_memory(data : Array[Byte], op : UInt, ins : Ins, address : UInt64, val
     let w = (8U << @runtime.to_i32(shift))
     let at = span(address, ins.imm, n, @runtime.len(data))
     if (op <= 10U) {
-      let x = read(@runtime.to_byte_array(data), at, n)
+      let x = read(@runtime.to_byte_view(@runtime.to_byte_view(data)), at, n)
       for i in 0U..<(128U / w) {
         put_lane(result, i, w, x)
       }
     } else if (op >= 92U) {
-      result.lo = read(@runtime.to_byte_array(data), at, n)
+      result.lo = read(@runtime.to_byte_view(@runtime.to_byte_view(data)), at, n)
     } else if (op >= 88U) {
       write(@runtime.to_byte_array(data), at, n, lane(value, ins.c, w))
     } else {
       result = (value)._bmoon_copy()
-      put_lane(result, ins.c, w, read(@runtime.to_byte_array(data), at, n))
+      put_lane(result, ins.c, w, read(@runtime.to_byte_view(@runtime.to_byte_view(data)), at, n))
     }
   }
   (result)._bmoon_copy()
@@ -45542,7 +45713,7 @@ fn dispatcher(rt : Runtime) -> UInt {
 
 ///|
 fn wrapper(rt : Runtime, kind : UInt, ix : UInt) -> Value {
-  rt.new_state_object(proto(rt, kind), (800U + kind), [Value::raw(@runtime.to_u64(ix))])
+  rt.new_state_object__bmoon_view(proto(rt, kind), (800U + kind), [Value::raw(@runtime.to_u64(ix))].mut_view())
 }
 
 ///|
@@ -45585,7 +45756,7 @@ fn from_js(rt : Runtime, t : Byte, v : Value) -> Slot raise {
     I32 => @runtime.to_u64(@runtime.to_u32(rt.to_int32(v)))
     I64 => {
       let b = to_big(rt, v, false)
-      let d = rt.bigint_digits(b)
+      let d : MutArrayView[UInt64] = (rt.bigint_digits(b)).mut_view()
       let n : UInt64 = if d.is_empty() {
         0UL
       } else {
@@ -45624,14 +45795,14 @@ fn to_js(rt : Runtime, t : Byte, x : Slot) -> Value raise {
     I32 => Value::int(@runtime.to_i32(a))
     I64 => {
       if (a == 0UL) {
-        return rt.new_bigint(false, [])
+        return rt.new_bigint__bmoon_view(false, (([] : Array[UInt64]).mut_view()))
       }
       let neg = (@runtime.to_i64(a) < 0L)
-      rt.new_bigint(neg, [if neg {
+      rt.new_bigint__bmoon_view(neg, [if neg {
         (0UL - a)
       } else {
         a
-      }])
+      }].mut_view())
     }
     F32 => Value::num(@runtime.to_f64(@runtime.f32_from_bits(@runtime.to_u32(a))))
     F64 => Value::num(@runtime.f64_from_bits(a))
@@ -45769,14 +45940,14 @@ fn pop(s : Check, t : Byte) -> Byte raise {
     Some(_v) => _v
     None => (0 : Byte)
   }
-  if (((ty != (0 : Byte)) && (t != (0 : Byte))) && (ty != t)) {
+  if ((ty != (0 : Byte)) && (t != (0 : Byte)) && (ty != t)) {
     raise Bad::Bad
   }
   ty
 }
 
 ///|
-fn consume(s : Check, args : Array[Byte]) -> Unit raise {
+fn consume(s : Check, args : MutArrayView[Byte]) -> Unit raise {
   for i in 0UL..<@runtime.len(args) {
     let _ = pop(s, args[(((@runtime.len(args) - 1UL) - i)).to_int()])
   }
@@ -45797,7 +45968,7 @@ fn block_sig(r : Reader, m : Module) -> Sig raise {
     return Sig::{ args: [], results: [] }
   }
   if ((x >= (64 : Byte)) && (x < (128 : Byte))) {
-    return Sig::{ results: [val(x)], args: [] }
+    return Sig::{ results: ([val(x)] : Array[Byte]), args: [] }
   }
   r.at -= 1UL
   let i = leb(r, 33U, true)
@@ -45813,8 +45984,8 @@ fn conditional(s : Check, op : UInt) -> Ins {
   let ins = Ins::{ op, a: cond, b: 0, c: 0, imm: 0 }
   if (pc(s) > s.floor) {
     let prev = (s.out.code[((pc(s) - 1U)).to_int()])._bmoon_copy()
-    if (((prev.op >= 69U) && (prev.op <= 102U)) && (prev.a == cond)) {
-      ins.op = (ins.op | (prev.op << 16))
+    if ((prev.op >= 69U) && (prev.op <= 102U) && (prev.a == cond)) {
+      ins.op = (ins.op | (prev.op << @runtime.to_i32(16)))
       s.out.code.truncate(((@runtime.len(s.out.code) - 1UL)).to_int())
     }
   }
@@ -45831,7 +46002,7 @@ fn begin(r : Reader, s : Check, m : Module, op : Byte) -> Unit raise {
     skip = pc(s)
     emit(s, jump)
   }
-  consume(s, @runtime.to_byte_array(sig.args))
+  consume(s, @runtime.to_byte_view(@runtime.to_byte_view(sig.args)))
   let height = reg(s)
   @runtime.array_append_copy(s.stack, sig.args)
   s.floor = pc(s)
@@ -45842,7 +46013,7 @@ fn begin(r : Reader, s : Check, m : Module, op : Byte) -> Unit raise {
 fn finish(s : Check, otherwise : Bool) -> Unit raise {
   let k = top(s)
   let results = s.blocks[(k).to_int()].sig.results.copy()
-  consume(s, @runtime.to_byte_array(results))
+  consume(s, @runtime.to_byte_view(@runtime.to_byte_view(results)))
   if (reg(s) != s.blocks[(k).to_int()].height) {
     raise Bad::Bad
   }
@@ -45886,11 +46057,11 @@ fn finish(s : Check, otherwise : Bool) -> Unit raise {
 }
 
 ///|
-fn label(b : Block) -> Array[Byte] {
+fn label(b : Block) -> MutArrayView[Byte] {
   if (b.op == (3 : Byte)) {
-    return b.sig.args
+    return @runtime.to_byte_view(b.sig.args)
   }
-  b.sig.results
+  @runtime.to_byte_view(b.sig.results)
 }
 
 ///|
@@ -45963,7 +46134,7 @@ fn branches(r : Reader, s : Check, op : Byte) -> Unit raise {
 
 ///|
 fn call_op(r : Reader, s : Check, m : Module, op : Byte) -> Unit raise {
-  let indirect = ((op & (1 : Byte)) != (0 : Byte))
+  let indirect = ((@runtime.to_u8(@runtime.to_i32(op) & @runtime.to_i32(1))) != (0 : Byte))
   let ix = index(r, if indirect {
     @runtime.len(m.sigs)
   } else {
@@ -45982,7 +46153,7 @@ fn call_op(r : Reader, s : Check, m : Module, op : Byte) -> Unit raise {
     }
     let _ = pop(s, m.tables[(table).to_int()].addr)
   }
-  consume(s, @runtime.to_byte_array(m.sigs[(sig).to_int()].args))
+  consume(s, @runtime.to_byte_view(@runtime.to_byte_view(m.sigs[(sig).to_int()].args)))
   emit(s, Ins::{ op: @runtime.to_u32(op), a: reg(s), b: ix, c: table, imm: 0 })
   if (op >= (18 : Byte)) {
     if (s.blocks[0].sig.results != m.sigs[(sig).to_int()].results) {
@@ -46241,7 +46412,7 @@ fn bulk(r : Reader, s : Check, m : Module) -> Unit raise {
       }
     }
   }
-  if (((sub != 9U) && (sub != 13U)) && (sub != 16U)) {
+  if ((sub != 9U) && (sub != 13U) && (sub != 16U)) {
     let _ = pop(s, n)
     let _ = pop(s, src)
     if (sub != 15U) {

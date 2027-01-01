@@ -29,20 +29,19 @@ pub fn Parts::_bmoon_default() -> Parts {
 }
 
 ///|
-#derive(Eq)
 pub(all) struct Reader {
-  mut text : Array[Byte]
+  mut text : MutArrayView[Byte]
   mut at : UInt64
 }
 
 ///|
 pub fn Reader::clone(self : Reader) -> Reader {
-  Reader::{ text: self.text.copy(), at: self.at }
+  Reader::{ text: self.text, at: self.at }
 }
 
 ///|
 pub fn Reader::_bmoon_default() -> Reader {
-  Reader::{ text: [], at: 0UL }
+  Reader::{ text: ([] : Array[Byte]).mut_view(), at: 0UL }
 }
 
 ///|
@@ -211,7 +210,7 @@ pub fn full_year(y : Double) -> Double {
 
 ///|
 pub fn make_day(y : Double, m : Double, d : Double) -> Double {
-  if !((((y.abs() <= 1000000.0) && (m.abs() <= 10000000.0)) && @runtime.f64_is_finite(d))) {
+  if !(((y.abs() <= 1000000.0) && (m.abs() <= 10000000.0) && @runtime.f64_is_finite(d))) {
     return @js_num.c_NAN
   }
   let month = @runtime.to_i64(m)
@@ -476,7 +475,7 @@ fn Stamp::value(d : Stamp, zone : Zone) -> Double {
 }
 
 ///|
-fn iso(text : Array[Byte], zone : Zone) -> Double? {
+fn iso(text : MutArrayView[Byte], zone : Zone) -> Double? {
   let r = Reader::{ text, at: 0 }
   let d = Stamp::{ year: 2001, month: 1, day: 1, h: 0, m: 0, s: 0, ms: 0, offset: Option::None }
   let neg = r.eat((45 : Byte))
@@ -646,7 +645,7 @@ fn legacy_clock(r : Reader, d : Stamp, h : Int64) -> Bool {
 }
 
 ///|
-fn legacy(text : Array[Byte], zone : Zone) -> Double? {
+fn legacy(text : MutArrayView[Byte], zone : Zone) -> Double? {
   let r = Reader::{ text, at: 0 }
   let d = Stamp::{ year: 2001, month: 1, day: 1, h: 0, m: 0, s: 0, ms: 0, offset: Option::None }
   let nums : FixedArray[Int64] = [1, 1, 1]
@@ -798,10 +797,15 @@ fn legacy(text : Array[Byte], zone : Zone) -> Double? {
 
 ///|
 pub fn parse_in(text : Array[Byte], zone : Zone) -> Double {
-  if (iso(@runtime.to_byte_array(text), zone) is Option::Some(t)) {
+  return parse_in__bmoon_view(text.mut_view(), zone)
+}
+
+///|
+pub fn parse_in__bmoon_view(text : MutArrayView[Byte], zone : Zone) -> Double {
+  if (iso(@runtime.to_byte_view(@runtime.to_byte_view(text)), zone) is Option::Some(t)) {
     return t
   }
-  match legacy(@runtime.to_byte_array(text), zone) {
+  match legacy(@runtime.to_byte_view(@runtime.to_byte_view(text)), zone) {
     Some(_v) => _v
     None => @js_num.c_NAN
   }
@@ -809,26 +813,31 @@ pub fn parse_in(text : Array[Byte], zone : Zone) -> Double {
 
 ///|
 pub fn parse(text : Array[Byte]) -> Double {
-  parse_in(@runtime.to_byte_array(text), Zone::{ name: "UTC", first: 0, changes: [], tail: Option::None })
+  return parse__bmoon_view(text.mut_view())
 }
 
 ///|
-fn be32(b : Array[Byte], at : UInt64) -> UInt64 {
+pub fn parse__bmoon_view(text : MutArrayView[Byte]) -> Double {
+  parse_in__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(text)), Zone::{ name: "UTC", first: 0, changes: [], tail: Option::None })
+}
+
+///|
+fn be32(b : MutArrayView[Byte], at : UInt64) -> UInt64 {
   let mut v : UInt64 = 0UL
   for i in at..<(at + 4UL) {
-    v = ((v << 8) | @runtime.to_u64(b[(i).to_int()]))
+    v = ((v << @runtime.to_i32(8)) | @runtime.to_u64(b[(i).to_int()]))
   }
   v
 }
 
 ///|
-fn header(b : Array[Byte], at : UInt64, width : UInt64) -> Header? {
-  if ((((at + 44UL) > @runtime.len(b)) || (be32(@runtime.to_byte_array(b), at) != 0x545a6966UL)) || (be32(@runtime.to_byte_array(b), (at + 28UL)) != 0UL)) {
+fn header(b : MutArrayView[Byte], at : UInt64, width : UInt64) -> Header? {
+  if ((((at + 44UL) > @runtime.len(b)) || (be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), at) != 0x545a6966UL)) || (be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 28UL)) != 0UL)) {
     return Option::None
   }
-  let count = be32(@runtime.to_byte_array(b), (at + 32UL))
-  let types = be32(@runtime.to_byte_array(b), (at + 36UL))
-  let end = ((((((at + 44UL) + (count * (width + 1UL))) + (types * 6UL)) + be32(@runtime.to_byte_array(b), (at + 40UL))) + be32(@runtime.to_byte_array(b), (at + 20UL))) + be32(@runtime.to_byte_array(b), (at + 24UL)))
+  let count = be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 32UL))
+  let types = be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 36UL))
+  let end = ((((((at + 44UL) + (count * (width + 1UL))) + (types * 6UL)) + be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 40UL))) + be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 20UL))) + be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 24UL)))
   if (((types == 0UL) || (types > 256UL)) || (end > @runtime.len(b))) {
     return Option::None
   }
@@ -847,10 +856,15 @@ pub fn Zone::fixed(name : String, minutes : Int64) -> Zone {
 
 ///|
 pub fn Zone::parse(name : String, b : Array[Byte]) -> Zone? {
+  return Zone::parse__bmoon_view(name, b.mut_view())
+}
+
+///|
+pub fn Zone::parse__bmoon_view(name : String, b : MutArrayView[Byte]) -> Zone? {
   if (@runtime.len(b) > 1048576UL) {
     return Option::None
   }
-  let mut h = (match header(@runtime.to_byte_array(b), 0UL, 4UL) { Some(_v) => _v; None => return None })
+  let mut h = (match header(@runtime.to_byte_view(@runtime.to_byte_view(b)), 0UL, 4UL) { Some(_v) => _v; None => return None })
   let mut width : UInt64 = 4UL
   let mut at : UInt64 = 44UL
   if (b[4] != (0 : Byte)) {
@@ -859,13 +873,13 @@ pub fn Zone::parse(name : String, b : Array[Byte]) -> Zone? {
     }
     width = 8UL
     at += h.end
-    h = (match header(@runtime.to_byte_array(b), h.end, width) { Some(_v) => _v; None => return None })
+    h = (match header(@runtime.to_byte_view(@runtime.to_byte_view(b)), h.end, width) { Some(_v) => _v; None => return None })
   }
   let indexes = (at + (width * h.count))
   let base = (indexes + h.count)
   let offsets : Array[Int] = []
   for i in 0UL..<h.types {
-    let v = @runtime.to_i32(be32(@runtime.to_byte_array(b), (base + (i * 6UL))))
+    let v = @runtime.to_i32(be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (base + (i * 6UL))))
     if ((v < -86400) || (v > 86400)) {
       return Option::None
     }
@@ -877,11 +891,11 @@ pub fn Zone::parse(name : String, b : Array[Byte]) -> Zone? {
     if (idx >= h.types) {
       return Option::None
     }
-    let hi = be32(@runtime.to_byte_array(b), at)
+    let hi = be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), at)
     let s = if (width == 4UL) {
       @runtime.to_i64(@runtime.to_i32(hi))
     } else {
-      @runtime.to_i64(((hi << 32) | be32(@runtime.to_byte_array(b), (at + 4UL))))
+      @runtime.to_i64(((hi << @runtime.to_i32(32)) | be32(@runtime.to_byte_view(@runtime.to_byte_view(b)), (at + 4UL))))
     }
     if ((i > 0UL) && (s <= z.changes[((i - 1UL)).to_int()].at)) {
       return Option::None
@@ -894,7 +908,7 @@ pub fn Zone::parse(name : String, b : Array[Byte]) -> Zone? {
       return Option::None
     }
     if (@runtime.len(b) > (h.end + 2UL)) {
-      z.tail = Option::Some((match footer(@runtime.to_byte_array(@runtime.slice(b, ((h.end + 1UL)).to_int(), ((@runtime.len(b) - 1UL)).to_int()))) { Some(_v) => _v; None => return None }))
+      z.tail = Option::Some((match footer(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32((h.end + 1UL)), end=@runtime.to_i32((@runtime.len(b) - 1UL)))))) { Some(_v) => _v; None => return None }))
     }
   }
   Option::Some(z)
@@ -933,7 +947,7 @@ fn designation(r : Reader) -> Bool {
     return r.eat((62 : Byte))
   }
   let begin = r.at
-  while (((r.peek() | (32 : Byte)) >= (97 : Byte)) && ((r.peek() | (32 : Byte)) <= (122 : Byte))) {
+  while (((@runtime.to_u8(@runtime.to_i32(r.peek()) | @runtime.to_i32(32))) >= (97 : Byte)) && ((@runtime.to_u8(@runtime.to_i32(r.peek()) | @runtime.to_i32(32))) <= (122 : Byte))) {
     r.at += 1UL
   }
   ((r.at - begin) >= 3UL)
@@ -1006,8 +1020,8 @@ fn rule(r : Reader) -> Rule? {
 }
 
 ///|
-fn footer(b : Array[Byte]) -> Tail? {
-  let r = Reader::{ text: b, at: 0 }
+fn footer(b : MutArrayView[Byte]) -> Tail? {
+  let r = Reader::{ text: @runtime.to_byte_view(b), at: 0 }
   if !designation(r) {
     return Option::None
   }

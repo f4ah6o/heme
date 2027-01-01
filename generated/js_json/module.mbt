@@ -59,7 +59,7 @@ fn digit(c : Byte) -> Bool {
 }
 
 ///|
-fn number(b : Array[Byte], start : UInt64) -> UInt64 raise {
+fn number(b : MutArrayView[Byte], start : UInt64) -> UInt64 raise {
   let mut i = start
   if (b[(i).to_int()] == (45 : Byte)) {
     i += 1UL
@@ -86,7 +86,7 @@ fn number(b : Array[Byte], start : UInt64) -> UInt64 raise {
       i += 1UL
     }
   }
-  if ((i < @runtime.len(b)) && ((b[(i).to_int()] | (32 : Byte)) == (101 : Byte))) {
+  if ((i < @runtime.len(b)) && ((@runtime.to_u8(@runtime.to_i32(b[(i).to_int()]) | @runtime.to_i32(32))) == (101 : Byte))) {
     i += 1UL
     if ((i < @runtime.len(b)) && ((b[(i).to_int()] == (45 : Byte)) || (b[(i).to_int()] == (43 : Byte)))) {
       i += 1UL
@@ -102,7 +102,7 @@ fn number(b : Array[Byte], start : UInt64) -> UInt64 raise {
 }
 
 ///|
-fn escape(b : Array[Byte], at : Ref[UInt64]) -> UInt16 raise {
+fn escape(b : MutArrayView[Byte], at : Ref[UInt64]) -> UInt16 raise {
   if (at.val == @runtime.len(b)) {
     raise Bad::Bad(at=at.val)
   }
@@ -122,7 +122,7 @@ fn escape(b : Array[Byte], at : Ref[UInt64]) -> UInt16 raise {
           raise Bad::Bad(at=at.val)
         }
         let x = b[(at.val).to_int()]
-        let lower = (x | (32 : Byte))
+        let lower = (@runtime.to_u8(@runtime.to_i32(x) | @runtime.to_i32(32)))
         let d = if digit(x) {
           (x - (48 : Byte))
         } else if ((lower >= (97 : Byte)) && (lower <= (102 : Byte))) {
@@ -130,7 +130,7 @@ fn escape(b : Array[Byte], at : Ref[UInt64]) -> UInt16 raise {
         } else {
           raise Bad::Bad(at=at.val)
         }
-        v = ((v << 4) | @runtime.to_u16(d))
+        v = ((v << @runtime.to_i32(4)) | @runtime.to_u16(d))
         at.val += 1UL
       }
       v
@@ -140,18 +140,18 @@ fn escape(b : Array[Byte], at : Ref[UInt64]) -> UInt16 raise {
 }
 
 ///|
-fn raw_surrogate(b : Array[Byte], i : UInt64) -> Bool {
-  (((((i + 2UL) < @runtime.len(b)) && (b[(i).to_int()] == (0xed : Byte))) && ((b[((i + 1UL)).to_int()] & (0xe0 : Byte)) == (0xa0 : Byte))) && ((b[((i + 2UL)).to_int()] & (0xc0 : Byte)) == (0x80 : Byte)))
+fn raw_surrogate(b : MutArrayView[Byte], i : UInt64) -> Bool {
+  (((i + 2UL) < @runtime.len(b)) && (b[(i).to_int()] == (0xed : Byte)) && ((@runtime.to_u8(@runtime.to_i32(b[((i + 1UL)).to_int()]) & @runtime.to_i32(0xe0))) == (0xa0 : Byte)) && ((@runtime.to_u8(@runtime.to_i32(b[((i + 2UL)).to_int()]) & @runtime.to_i32(0xc0))) == (0x80 : Byte)))
 }
 
 ///|
-fn string_span(b : Array[Byte], start : UInt64) -> Token raise {
+fn string_span(b : MutArrayView[Byte], start : UInt64) -> Token raise {
   let mut i = (start + 1UL)
   let mut escaped = false
   while (i < @runtime.len(b)) {
     let c = b[(i).to_int()]
     if (c == (34 : Byte)) {
-      return Token::{ kind: String, start, end: (i + 1UL), escaped }
+      return Token::{ kind: Kind::String, start, end: (i + 1UL), escaped }
     }
     if (c < (32 : Byte)) {
       raise Bad::Bad(at=i)
@@ -159,10 +159,10 @@ fn string_span(b : Array[Byte], start : UInt64) -> Token raise {
     if (c == (92 : Byte)) {
       escaped = true
       i += 1UL
-      let _ = { let _ref_1 = Ref(i); let _res = escape(@runtime.to_byte_array(b), _ref_1); i = _ref_1.val; _res }
+      let _ = { let _ref_1 = Ref(i); let _res = escape(@runtime.to_byte_view(@runtime.to_byte_view(b)), _ref_1); i = _ref_1.val; _res }
     } else if (c < (128 : Byte)) {
       i += 1UL
-    } else if raw_surrogate(@runtime.to_byte_array(b), i) {
+    } else if raw_surrogate(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
       i += 3UL
     } else {
       i += try {
@@ -178,6 +178,11 @@ fn string_span(b : Array[Byte], start : UInt64) -> Token raise {
 
 ///|
 pub fn unquote(b : Array[Byte], out : Array[UInt16]) -> Unit raise {
+  unquote__bmoon_view(b.mut_view(), out)
+}
+
+///|
+pub fn unquote__bmoon_view(b : MutArrayView[Byte], out : Array[UInt16]) -> Unit raise {
   if (((@runtime.len(b) < 2UL) || (b[0] != (34 : Byte))) || (b[((@runtime.len(b) - 1UL)).to_int()] != (34 : Byte))) {
     raise Bad::Bad(at=0)
   }
@@ -190,12 +195,12 @@ pub fn unquote(b : Array[Byte], out : Array[UInt16]) -> Unit raise {
     }
     if (c == (92 : Byte)) {
       i += 1UL
-      out.push({ let _ref_1 = Ref(i); let _res = escape(@runtime.to_byte_array(@runtime.slice(b, (0).to_int(), (n).to_int())), _ref_1); i = _ref_1.val; _res })
+      out.push({ let _ref_1 = Ref(i); let _res = escape(@runtime.to_byte_view(@runtime.to_byte_view(b.mut_view(start=@runtime.to_i32(0), end=@runtime.to_i32(n)))), _ref_1); i = _ref_1.val; _res })
     } else if (c < (128 : Byte)) {
       out.push(@runtime.to_u16(c))
       i += 1UL
-    } else if raw_surrogate(@runtime.to_byte_array(b), i) {
-      out.push(((0xd000 | ((@runtime.to_u16(b[((i + 1UL)).to_int()]) & 63) << 6)) | (@runtime.to_u16(b[((i + 2UL)).to_int()]) & 63)))
+    } else if raw_surrogate(@runtime.to_byte_view(@runtime.to_byte_view(b)), i) {
+      out.push((@runtime.to_u16(@runtime.to_i32((@runtime.to_u16(@runtime.to_i32(0xd000) | @runtime.to_i32(((@runtime.to_u16(@runtime.to_i32(@runtime.to_u16(b[((i + 1UL)).to_int()])) & @runtime.to_i32(63))) << @runtime.to_i32(6)))))) | @runtime.to_i32((@runtime.to_u16(@runtime.to_i32(@runtime.to_u16(b[((i + 2UL)).to_int()])) & @runtime.to_i32(63)))))))
       i += 3UL
     } else {
       let d = try {
@@ -208,16 +213,21 @@ pub fn unquote(b : Array[Byte], out : Array[UInt16]) -> Unit raise {
         out.push(@runtime.to_u16(d.c))
       } else {
         let v = (d.c - 65536)
-        out.push((0xd800 | @runtime.to_u16((v >> 10))))
-        out.push((0xdc00 | @runtime.to_u16((v & 1023))))
+        out.push((@runtime.to_u16(@runtime.to_i32(0xd800) | @runtime.to_i32(@runtime.to_u16((v >> @runtime.to_i32(10)))))))
+        out.push((@runtime.to_u16(@runtime.to_i32(0xdc00) | @runtime.to_i32(@runtime.to_u16((v & 1023))))))
       }
-      i += d.len
+      i += @runtime.len(d)
     }
   }
 }
 
 ///|
 pub fn scan(b : Array[Byte], at : UInt64) -> Token raise {
+  return scan__bmoon_view(b.mut_view(), at)
+}
+
+///|
+pub fn scan__bmoon_view(b : MutArrayView[Byte], at : UInt64) -> Token raise {
   let mut i = at
   while ((i < @runtime.len(b)) && (b[(i).to_int()] is (32 | 10 | 13 | 9))) {
     i += 1UL
@@ -227,27 +237,27 @@ pub fn scan(b : Array[Byte], at : UInt64) -> Token raise {
   }
   let mut end = (i + 1UL)
   let kind : Kind = match b[(i).to_int()] {
-    34 => return string_span(@runtime.to_byte_array(b), i)
+    34 => return string_span(@runtime.to_byte_view(@runtime.to_byte_view(b)), i)
     123 => Kind::Object
     125 => Kind::EndObject
     91 => Kind::Array
     93 => Kind::EndArray
     58 => Kind::Colon
     44 => Kind::Comma
-    116 if (((i + 4UL) <= @runtime.len(b)) && @runtime.bytes_eq(@runtime.slice(b, (i).to_int(), ((i + 4UL)).to_int()), b"true")) => {
+    116 if (((i + 4UL) <= @runtime.len(b)) && @runtime.bytes_eq(b.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + 4UL))), b"true")) => {
       end = (i + 4UL)
       Kind::True
     }
-    110 if (((i + 4UL) <= @runtime.len(b)) && @runtime.bytes_eq(@runtime.slice(b, (i).to_int(), ((i + 4UL)).to_int()), b"null")) => {
+    110 if (((i + 4UL) <= @runtime.len(b)) && @runtime.bytes_eq(b.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + 4UL))), b"null")) => {
       end = (i + 4UL)
       Kind::Null
     }
-    102 if (((i + 5UL) <= @runtime.len(b)) && @runtime.bytes_eq(@runtime.slice(b, (i).to_int(), ((i + 5UL)).to_int()), b"false")) => {
+    102 if (((i + 5UL) <= @runtime.len(b)) && @runtime.bytes_eq(b.mut_view(start=@runtime.to_i32(i), end=@runtime.to_i32((i + 5UL))), b"false")) => {
       end = (i + 5UL)
       Kind::False
     }
     c if ((c == (45 : Byte)) || digit(c)) => {
-      end = number(@runtime.to_byte_array(b), i)
+      end = number(@runtime.to_byte_view(@runtime.to_byte_view(b)), i)
       Kind::Number
     }
     _ => raise Bad::Bad(at=i)
@@ -257,11 +267,16 @@ pub fn scan(b : Array[Byte], at : UInt64) -> Token raise {
 
 ///|
 pub fn validate(b : Array[Byte]) -> Unit raise {
+  validate__bmoon_view(b.mut_view())
+}
+
+///|
+pub fn validate__bmoon_view(b : MutArrayView[Byte]) -> Unit raise {
   let stack : Array[Kind] = []
   let mut at : UInt64 = 0UL
   let mut state : State = State::Value
   while true {
-    let t = scan(@runtime.to_byte_array(b), at)
+    let t = scan__bmoon_view(@runtime.to_byte_view(@runtime.to_byte_view(b)), at)
     at = t.end
     let err = Bad::Bad(at=t.start)
     match state {
@@ -286,7 +301,7 @@ pub fn validate(b : Array[Byte]) -> Unit raise {
         }
         stack.truncate(((@runtime.len(stack) - 1UL)).to_int())
       }
-      Colon => {
+      State::Colon => {
         if (t.kind != Colon) {
           raise err
         }
@@ -295,7 +310,7 @@ pub fn validate(b : Array[Byte]) -> Unit raise {
       }
       State::Key | State::FirstKey => {
         if (t.kind == String) {
-          state = Colon
+          state = State::Colon
           continue
         }
         if ((state != State::FirstKey) || (t.kind != Kind::EndObject)) {
@@ -305,7 +320,7 @@ pub fn validate(b : Array[Byte]) -> Unit raise {
       }
       State::Value | State::FirstItem => {
         match t.kind {
-          Object | Array => {
+          Kind::Object | Kind::Array => {
             if (@runtime.len(stack) >= 1048576UL) {
               raise err
             }
@@ -323,7 +338,7 @@ pub fn validate(b : Array[Byte]) -> Unit raise {
             continue
           }
           Kind::EndArray if (state == State::FirstItem) => stack.truncate(((@runtime.len(stack) - 1UL)).to_int())
-          Null | True | False | Number | String => {
+          Kind::Null | Kind::True | Kind::False | Kind::Number | Kind::String => {
             ()
           }
           _ => raise err
@@ -360,32 +375,42 @@ fn escaped_unit(out : @runtime.BytesBuf, u : UInt16) -> Unit {
 
 ///|
 pub fn quote_latin1(out : @runtime.BytesBuf, s : Array[Byte]) -> Unit {
+  quote_latin1__bmoon_view(out, s.mut_view())
+}
+
+///|
+pub fn quote_latin1__bmoon_view(out : @runtime.BytesBuf, s : MutArrayView[Byte]) -> Unit {
   out.push_byte(34)
   let mut start : UInt64 = 0UL
   for i in 0UL..<@runtime.len(s) {
     let c = s[(i).to_int()]
-    if ((((c >= (32 : Byte)) && (c < (128 : Byte))) && (c != (34 : Byte))) && (c != (92 : Byte))) {
+    if ((c >= (32 : Byte)) && (c < (128 : Byte)) && (c != (34 : Byte)) && (c != (92 : Byte))) {
       continue
     }
     if (start < i) {
-      @runtime.push_bytes(out, @runtime.slice(s, (start).to_int(), (i).to_int()))
+      @runtime.push_bytes(out, s.mut_view(start=@runtime.to_i32(start), end=@runtime.to_i32(i)))
     }
     if (c < (128 : Byte)) {
       escaped_unit(out, @runtime.to_u16(c))
     } else {
-      out.push_byte(((0xc0 : Byte) | (c >> 6)))
-      out.push_byte(((0x80 : Byte) | (c & (63 : Byte))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0xc0) | @runtime.to_i32((c >> @runtime.to_i32(6))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32((@runtime.to_u8(@runtime.to_i32(c) & @runtime.to_i32(63)))))))
     }
     start = (i + 1UL)
   }
   if (start < @runtime.len(s)) {
-    @runtime.push_bytes(out, @runtime.slice_from(s, (start).to_int()))
+    @runtime.push_bytes(out, s.mut_view(start=@runtime.to_i32(start)))
   }
   out.push_byte(34)
 }
 
 ///|
 pub fn quote(out : @runtime.BytesBuf, s : Array[UInt16]) -> Unit {
+  quote__bmoon_view(out, s.mut_view())
+}
+
+///|
+pub fn quote__bmoon_view(out : @runtime.BytesBuf, s : MutArrayView[UInt16]) -> Unit {
   out.push_byte(34)
   let mut i : UInt64 = 0UL
   while (i < @runtime.len(s)) {
@@ -396,21 +421,21 @@ pub fn quote(out : @runtime.BytesBuf, s : Array[UInt16]) -> Unit {
     } else if (u < 128) {
       out.push_byte(@runtime.to_u8(u))
     } else if (u < 2048) {
-      out.push_byte(((0xc0 : Byte) | @runtime.to_u8((u >> 6))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8((u & 63))))
-    } else if ((@runtime.utf16_is_high_surrogate(u) && (i < @runtime.len(s))) && @runtime.utf16_is_low_surrogate(s[(i).to_int()])) {
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0xc0) | @runtime.to_i32(@runtime.to_u8((u >> @runtime.to_i32(6)))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8((@runtime.to_u16(@runtime.to_i32(u) & @runtime.to_i32(63))))))))
+    } else if (@runtime.utf16_is_high_surrogate(u) && (i < @runtime.len(s)) && @runtime.utf16_is_low_surrogate(s[(i).to_int()])) {
       let cp = @runtime.utf16_surrogate_scalar(u, s[(i).to_int()])
       i += 1UL
-      out.push_byte(((0xf0 : Byte) | @runtime.to_u8((cp >> 18))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8(((cp >> 12) & 63))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8(((cp >> 6) & 63))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8((cp & 63))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0xf0) | @runtime.to_i32(@runtime.to_u8((cp >> @runtime.to_i32(18)))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8(((cp >> @runtime.to_i32(12)) & 63))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8(((cp >> @runtime.to_i32(6)) & 63))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8((cp & 63))))))
     } else if ((u >= 0xd800) && (u <= 0xdfff)) {
       escaped_unit(out, u)
     } else {
-      out.push_byte(((0xe0 : Byte) | @runtime.to_u8((u >> 12))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8(((u >> 6) & 63))))
-      out.push_byte(((0x80 : Byte) | @runtime.to_u8((u & 63))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0xe0) | @runtime.to_i32(@runtime.to_u8((u >> @runtime.to_i32(12)))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8((@runtime.to_u16(@runtime.to_i32((u >> @runtime.to_i32(6))) & @runtime.to_i32(63))))))))
+      out.push_byte((@runtime.to_u8(@runtime.to_i32(0x80) | @runtime.to_i32(@runtime.to_u8((@runtime.to_u16(@runtime.to_i32(u) & @runtime.to_i32(63))))))))
     }
   }
   out.push_byte(34)

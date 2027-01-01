@@ -8,8 +8,8 @@
     },
     "bmoon": {
       "repo": "f4ah6o/bmoon",
-      "version": "0.1.0",
-      "commit": "181f3544458f91a7aca3435c525d8097c07069a8"
+      "version": "0.1.1",
+      "commit": "026e51616267373d6f26a40fd947196697a9e937"
     }
   },
   "options": {
@@ -25,21 +25,21 @@
   },
   "digests": {
     "generated": {
-      "generated/js/module.mbt": "500d145aeed2fb9aec72053fbe440bfff4ac936c8283e7a8da5b938a827a529f",
+      "generated/js/module.mbt": "e9f07873684bcd856de1a7ee73ce649b711c087af17c730ce9fd587f177896a3",
       "generated/js/moon.pkg": "07ab1796be98c13ced215dc36836686b1aacd823fbf4b7b70960d5d95f9437c3",
-      "generated/js_big/module.mbt": "c213eaff4cdd9a105024915fc16d8adad63e0ce3cd3abd30dbe956447acb15c8",
+      "generated/js_big/module.mbt": "1a49624c97557d0fac795e7609c097be69b19fed5374c8bec938384b1ea5a6b1",
       "generated/js_big/moon.pkg": "10eb14967cddf9d43dd4d27b8e1e0b77fb54f3040bce1001a386a3daee8f4689",
-      "generated/js_date/module.mbt": "3606ad9f39154ecc24aa5c73282318134522c6815f49e7a82e36c9fe81f8fd8f",
+      "generated/js_date/module.mbt": "ba08c5d3a9d664eea8a0d96071613918676fb76e09af9cff6db1a9c053f53f61",
       "generated/js_date/moon.pkg": "10eb14967cddf9d43dd4d27b8e1e0b77fb54f3040bce1001a386a3daee8f4689",
-      "generated/js_json/module.mbt": "62a00fa428394e6fdbc256e79289a3f2c75443f50e416fa4128f60b2df9b793e",
+      "generated/js_json/module.mbt": "cb6ac7152f5c3a03533d446145a63058a790dc1aa5cbbaea83d84122a8e69ad4",
       "generated/js_json/moon.pkg": "b437338b5e41ccfd8a0867335494685c4c9a713fdb01569d9bccde92045f885f",
-      "generated/js_num/module.mbt": "e7644857d428f55c1d2ea5e2d1674f060a54f39bd107e4913ede83646ced98bd",
+      "generated/js_num/module.mbt": "8648ea15d58928fc2d46c944bc6b11a7a128c21d706630c9002ca58b27db320f",
       "generated/js_num/moon.pkg": "b437338b5e41ccfd8a0867335494685c4c9a713fdb01569d9bccde92045f885f",
-      "generated/js_parse/module.mbt": "eab5e21016867ef1bbd895ef3d3c75fa46ac8f1ab75796c624b6158436195a5a",
+      "generated/js_parse/module.mbt": "48414db1fd27691fe2465e38d3d9826e2aa1642cd8674e1ae4e9e191a3256c2d",
       "generated/js_parse/moon.pkg": "293ff1fba09682ba9210fe09a78165dc9a78deb9f71b4353024387ca107fbbef",
-      "generated/js_regexp/module.mbt": "be51c4dc0c21487cf5cf8bc589c1779b13faa107d2ad6bf1231ed4076f5c59d8",
+      "generated/js_regexp/module.mbt": "52d880bbf34aea9dfd8b686d75205dfd2ad71e4ddfe88d26062e0ba2a1ea9418",
       "generated/js_regexp/moon.pkg": "a0d033022239a596256e3bc4f7eb60b68922f6e784c08decbdbeca67157195a6",
-      "generated/js_regexp_data/module.mbt": "a5f648fdf59f79dd09f944fb4dc01e6a1ec07e20cd0d0c184af5761676f329e1",
+      "generated/js_regexp_data/module.mbt": "7d11795a54afc36f65c049e35d7796000dc2a680fb5bc4264edfe9e1c287f0ff",
       "generated/js_regexp_data/moon.pkg": "25047cbfe1157679ba79396f7a36d4eee65da41628b01bd4c7005fb91391d127"
     }
   }

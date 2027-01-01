@@ -691,11 +691,11 @@ pub(all) enum SetOp {
 
 ///|
 pub(open) trait Unit_ {
-  at(Array[Self], UInt64) -> UInt
+  at(MutArrayView[Self], UInt64) -> UInt
   pairs() -> Bool
-  run(Regex, UInt, Array[Self], UInt64, UInt64) -> UInt64
-  find(Array[Self], UInt64, UInt64, UInt) -> UInt64
-  find_text(Array[Self], UInt64, UInt64, Array[UInt16]) -> UInt64
+  run(Regex, UInt, MutArrayView[Self], UInt64, UInt64) -> UInt64
+  find(MutArrayView[Self], UInt64, UInt64, UInt) -> UInt64
+  find_text(MutArrayView[Self], UInt64, UInt64, MutArrayView[UInt16]) -> UInt64
 }
 
 ///|
@@ -716,7 +716,7 @@ pub impl Unit_ for Byte with run(r, class, xs, from, to) {
     @runtime.len(xs)
   }
   let mut i : UInt64 = from
-  let bits : Array[UInt64] = r.bits
+  let bits : MutArrayView[UInt64] = (r.bits.mut_view()).mut_view()
   let row : UInt64 = (@runtime.to_u64(class) * 4UL)
   if ((row + 4UL) > @runtime.len(bits)) {
     return from
@@ -728,7 +728,7 @@ pub impl Unit_ for Byte with run(r, class, xs, from, to) {
   }
   while (i < near) {
     let c : Byte = xs[(i).to_int()]
-    if (((bits[((row + @runtime.to_u64((c >> 6)))).to_int()] >> @runtime.to_i32(@runtime.to_u64((c & (63 : Byte))))) & 1UL) == 0UL) {
+    if (((bits[((row + @runtime.to_u64((c >> @runtime.to_i32(6))))).to_int()] >> @runtime.to_i32(@runtime.to_u64((@runtime.to_u8(@runtime.to_i32(c) & @runtime.to_i32(63)))))) & 1UL) == 0UL) {
       return i
     }
     i += 1UL
@@ -755,7 +755,7 @@ pub impl Unit_ for Byte with run(r, class, xs, from, to) {
   }
   while (i < end) {
     let c : Byte = xs[(i).to_int()]
-    if (((bits[((row + @runtime.to_u64((c >> 6)))).to_int()] >> @runtime.to_i32(@runtime.to_u64((c & (63 : Byte))))) & 1UL) == 0UL) {
+    if (((bits[((row + @runtime.to_u64((c >> @runtime.to_i32(6))))).to_int()] >> @runtime.to_i32(@runtime.to_u64((@runtime.to_u8(@runtime.to_i32(c) & @runtime.to_i32(63)))))) & 1UL) == 0UL) {
       return i
     }
     i += 1UL
@@ -850,7 +850,7 @@ pub impl Unit_ for UInt16 with run(r, class, xs, from, to) {
   } else {
     @runtime.len(xs)
   }
-  let bits : Array[UInt64] = r.bits
+  let bits : MutArrayView[UInt64] = (r.bits.mut_view()).mut_view()
   let row : UInt64 = (@runtime.to_u64(class) * 4UL)
   if ((row + 4UL) > @runtime.len(bits)) {
     return from
@@ -859,7 +859,7 @@ pub impl Unit_ for UInt16 with run(r, class, xs, from, to) {
   while (i < end) {
     let c : UInt = @runtime.to_u32(xs[(i).to_int()])
     if (c < 256U) {
-      if (((bits[((row + @runtime.to_u64((c >> 6)))).to_int()] >> @runtime.to_i32(@runtime.to_u64((c & 63U)))) & 1UL) == 0UL) {
+      if (((bits[((row + @runtime.to_u64((c >> @runtime.to_i32(6))))).to_int()] >> @runtime.to_i32(@runtime.to_u64((c & 63U)))) & 1UL) == 0UL) {
         return i
       }
     } else if !in_wide(r, class, c) {
@@ -945,10 +945,10 @@ const MAX_CODE : UInt64 = 4_000_000
 const NONE : UInt = 0xFFFF_FFFF
 
 ///|
-let c_MAX_STACK : UInt64 = (1 << 23)
+let c_MAX_STACK : UInt64 = (1 << @runtime.to_i32(23))
 
 ///|
-let c_MAX_SEEN : UInt64 = (1 << 30)
+let c_MAX_SEEN : UInt64 = (1 << @runtime.to_i32(30))
 
 ///|
 const EOF : UInt = 0xFFFF_FFFF
@@ -976,6 +976,11 @@ pub const END : UInt = 0x110000
 
 ///|
 pub fn compile(pattern : Array[UInt16], flags : String) -> Regex raise {
+  return compile__bmoon_view(pattern.mut_view(), flags)
+}
+
+///|
+pub fn compile__bmoon_view(pattern : MutArrayView[UInt16], flags : String) -> Regex raise {
   let f : Flags = parse_flags(flags)
   let tree : Tree = parse(pattern, (f.unicode || f.unicode_sets), f.unicode_sets, f.ignore_case, f.multiline, f.dot_all)
   generate(tree, f)
@@ -983,6 +988,11 @@ pub fn compile(pattern : Array[UInt16], flags : String) -> Regex raise {
 
 ///|
 pub fn check(pattern : Array[UInt16], flags : String) -> Unit raise {
+  check__bmoon_view(pattern.mut_view(), flags)
+}
+
+///|
+pub fn check__bmoon_view(pattern : MutArrayView[UInt16], flags : String) -> Unit raise {
   let f : Flags = parse_flags(flags)
   let _ = parse(pattern, (f.unicode || f.unicode_sets), f.unicode_sets, f.ignore_case, f.multiline, f.dot_all)
 }
@@ -999,7 +1009,7 @@ pub fn Regex::weight(r : Regex) -> UInt64 {
 ///|
 pub fn parse_flags(flags : String) -> Flags raise {
   let f : Flags = Flags::{ indices: false, global: false, ignore_case: false, multiline: false, dot_all: false, unicode: false, unicode_sets: false, sticky: false }
-  let b : Array[Byte] = @runtime.to_byte_array(flags)
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(flags))
   for i in 0UL..<@runtime.len(b) {
     let again : Bool = match b[(i).to_int()] {
       100 => { let _old = f.indices; f.indices = true; _old }
@@ -1024,14 +1034,14 @@ pub fn parse_flags(flags : String) -> Flags raise {
 
 ///|
 fn generate(t : Tree, flags : Flags) -> Regex raise {
-  let r : Regex = Regex::{ flags: flags._bmoon_copy(), group_count: t.groups, group_names: [], code: [], regs: ((t.groups + 1U) * 2U), loops: [], text: [], refs: [], tries: [], bits: [], shuffle: [], wide: [], ranges: [], tables: [], canon_from: [], canon_to: [], seek: Seek::Every, seek_from: 0U, seek_len: 0U, seek_class: 0U, seek_end: true, need: EOF, lead: 0U, memo: [], spots: [], live: [], slots: 0UL }
+  let r : Regex = Regex::{ flags: flags._bmoon_copy(), group_count: t.groups, group_names: [], code: [], regs: ((t.groups + 1U) * 2U), loops: [], text: ([] : Array[UInt16]), refs: [], tries: [], bits: [], shuffle: ([] : Array[Byte]), wide: [], ranges: [], tables: ([] : Array[Byte]), canon_from: [], canon_to: [], seek: Seek::Every, seek_from: 0U, seek_len: 0U, seek_class: 0U, seek_end: true, need: EOF, lead: 0U, memo: [], spots: [], live: [], slots: 0UL }
   for s in t.sets {
-    let _ = add_class(r, s)
+    let _ = add_class(r, (s).mut_view())
   }
   let g : Gen = Gen::{ empty: nullable(t), live: [], memo: !t.backrefs, unicode: t.unicode }
   let root : UInt = @runtime.to_u32((@runtime.len(t.nodes) - 1UL))
   gen(r, g, t, root, false)
-  ignore(emit(r, Inst::{ op: Match, flags: 0, a: 0, b: 0, c: 0 }))
+  ignore(emit(r, Inst::{ op: Op::Match, flags: 0, a: 0, b: 0, c: 0 }))
   if (@runtime.len(r.code) > MAX_CODE) {
     refuse("Regular expression too large", 0UL)
   }
@@ -1041,8 +1051,8 @@ fn generate(t : Tree, flags : Flags) -> Regex raise {
   })) {
     r.canon_from = t.cases.from
     r.canon_to = t.cases.to
-  } else if ((t.backrefs && !t.has_cases) && r.code.any(fn(i) {
-    (((i.op == BackRef) || (i.op == NameRef)) && ((i.flags & F_ON) != (0 : Byte)))
+  } else if (t.backrefs && !t.has_cases && r.code.any(fn(i) {
+    (((i.op == BackRef) || (i.op == NameRef)) && ((@runtime.to_u8(@runtime.to_i32(i.flags) & @runtime.to_i32(F_ON))) != (0 : Byte)))
   })) {
     let m : CaseMap = load_case_map(t.unicode)
     r.canon_from = m.from
@@ -1075,8 +1085,8 @@ fn nullable(t : Tree) -> Array[Bool] {
   let out : Array[Bool] = Array::new(capacity=(@runtime.len(t.nodes)).to_int())
   for n in t.nodes {
     let e : Bool = match n.kind {
-      Char | Pair | Set | Strings => false
-      Seq => {
+      Kind::Char | Kind::Pair | Kind::Set | Kind::Strings => false
+      Kind::Seq => {
         let mut all : Bool = true
         for i in n.a..<(n.a + n.b) {
           all = (all && out[(@runtime.to_u64(t.kids[(@runtime.to_u64(i)).to_int()])).to_int()])
@@ -1104,8 +1114,8 @@ fn anchored(t : Tree) -> Array[Bool] {
   let out : Array[Bool] = Array::new(capacity=(@runtime.len(t.nodes)).to_int())
   for n in t.nodes {
     let e : Bool = match n.kind {
-      Bol => ((n.flags & F_ON) == (0 : Byte))
-      Seq => out[(@runtime.to_u64(t.kids[(@runtime.to_u64(n.a)).to_int()])).to_int()]
+      Kind::Bol => ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_ON))) == (0 : Byte))
+      Kind::Seq => out[(@runtime.to_u64(t.kids[(@runtime.to_u64(n.a)).to_int()])).to_int()]
       Kind::Alt => {
         let mut all : Bool = true
         for i in n.a..<(n.a + n.b) {
@@ -1123,7 +1133,7 @@ fn anchored(t : Tree) -> Array[Bool] {
 }
 
 ///|
-fn add_class(r : Regex, s : Array[UInt]) -> UInt {
+fn add_class(r : Regex, s : MutArrayView[UInt]) -> UInt {
   let bits : FixedArray[UInt64] = [0, 0, 0, 0]
   let mut i : UInt64 = 0UL
   while (((i + 1UL) < @runtime.len(s)) && (s[(i).to_int()] < 256U)) {
@@ -1133,7 +1143,7 @@ fn add_class(r : Regex, s : Array[UInt]) -> UInt {
       256U
     }
     for c in s[(i).to_int()]..<hi {
-      bits[(@runtime.to_u64((c >> 6))).to_int()] = (bits[(@runtime.to_u64((c >> 6))).to_int()] | (1UL << @runtime.to_i32((c & 63U))))
+      bits[(@runtime.to_u64((c >> @runtime.to_i32(6)))).to_int()] = (bits[(@runtime.to_u64((c >> @runtime.to_i32(6)))).to_int()] | (1UL << @runtime.to_i32((c & 63U))))
     }
     i += 2UL
   }
@@ -1153,7 +1163,7 @@ fn add_class(r : Regex, s : Array[UInt]) -> UInt {
   let to : UInt = @runtime.to_u32(@runtime.len(r.ranges))
   let kind : Byte = if (to == from) {
     (0 : Byte)
-  } else if (((to == (from + 2U)) && (r.ranges[(@runtime.to_u64(from)).to_int()] == 256U)) && (r.ranges[((@runtime.to_u64(from) + 1UL)).to_int()] == END)) {
+  } else if ((to == (from + 2U)) && (r.ranges[(@runtime.to_u64(from)).to_int()] == 256U) && (r.ranges[((@runtime.to_u64(from) + 1UL)).to_int()] == END)) {
     (1 : Byte)
   } else {
     (2 : Byte)
@@ -1172,8 +1182,8 @@ fn push_class(r : Regex, bits : FixedArray[UInt64], wide : Wide) -> UInt {
         let mut m : Byte = (0 : Byte)
         for hi in 0UL..<8UL {
           let c : UInt64 = (((half * 128UL) + (hi * 16UL)) + lo)
-          if (((bits[((c >> 6)).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL) == 1UL) {
-            m = (m | (1 << @runtime.to_i32(@runtime.to_u8(hi))))
+          if (((bits[((c >> @runtime.to_i32(6))).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL) == 1UL) {
+            m = (m | ((1 : Byte) << @runtime.to_i32(@runtime.to_u8(hi))))
           }
         }
         r.shuffle.push(m)
@@ -1185,7 +1195,7 @@ fn push_class(r : Regex, bits : FixedArray[UInt64], wide : Wide) -> UInt {
 }
 
 ///|
-fn needs_points(g : Gen, s : Array[UInt]) -> Bool {
+fn needs_points(g : Gen, s : MutArrayView[UInt]) -> Bool {
   if (!g.unicode || s.is_empty()) {
     return false
   }
@@ -1203,14 +1213,14 @@ fn needs_points(g : Gen, s : Array[UInt]) -> Bool {
 ///|
 fn one_class(r : Regex, g : Gen, t : Tree, n : Node) -> OneClass {
   match n.kind {
-    Set => OneClass::{ ok: true, class: n.a, points: needs_points(g, t.sets[(@runtime.to_u64(n.a)).to_int()]) }
-    Char => {
+    Kind::Set => OneClass::{ ok: true, class: n.a, points: needs_points(g, (t.sets[(@runtime.to_u64(n.a)).to_int()]).mut_view()) }
+    Kind::Char => {
       let s : FixedArray[UInt] = [n.a, (n.a + 1U)]
-      OneClass::{ ok: true, class: add_class(r, Array::from_fixed_array(s)), points: needs_points(g, Array::from_fixed_array(s)) }
+      OneClass::{ ok: true, class: add_class(r, (s).mut_view()), points: needs_points(g, (s).mut_view()) }
     }
-    Pair => {
+    Kind::Pair => {
       let s : FixedArray[UInt] = [n.a, (n.a + 1U), n.b, (n.b + 1U)]
-      OneClass::{ ok: true, class: add_class(r, Array::from_fixed_array(s)), points: needs_points(g, Array::from_fixed_array(s)) }
+      OneClass::{ ok: true, class: add_class(r, (s).mut_view()), points: needs_points(g, (s).mut_view()) }
     }
     _ => OneClass::{ ok: false, class: 0U, points: false }
   }
@@ -1224,7 +1234,7 @@ fn is_plain(g : Gen, c : UInt) -> Bool {
 ///|
 fn push_units(v : Array[UInt16], c : UInt) -> Unit {
   if (c >= 0x10000U) {
-    v.push(@runtime.to_u16((0xD7C0U + (c >> 10))))
+    v.push(@runtime.to_u16((0xD7C0U + (c >> @runtime.to_i32(10)))))
     v.push(@runtime.to_u16((0xDC00U + (c & 0x3FFU))))
   } else {
     v.push(@runtime.to_u16(c))
@@ -1238,38 +1248,38 @@ fn gen(r : Regex, g : Gen, t : Tree, id : UInt, back : Bool) -> Unit {
   }
   let n : Node = (t.nodes[(@runtime.to_u64(id)).to_int()])._bmoon_copy()
   match n.kind {
-    Empty => {
+    Kind::Empty => {
       ()
     }
-    Char => {
+    Kind::Char => {
       if !is_plain(g, n.a) {
         gen_one(r, g, t, n, back)
       } else {
-        let units : Array[UInt16] = []
+        let units : Array[UInt16] = ([] : Array[UInt16])
         push_units(units, n.a)
-        gen_text(r, units, back)
+        gen_text(r, (units).mut_view(), back)
       }
     }
-    Pair => {
+    Kind::Pair => {
       if ((back || !is_plain(g, n.a)) || !is_plain(g, n.b)) {
         gen_one(r, g, t, n, back)
       } else {
-        let _ = emit(r, Inst::{ op: Pair, a: n.a, b: n.b, flags: 0, c: 0 })
+        let _ = emit(r, Inst::{ op: Op::Pair, a: n.a, b: n.b, flags: 0, c: 0 })
       }
     }
-    Set => gen_one(r, g, t, n, back)
-    Strings => {
+    Kind::Set => gen_one(r, g, t, n, back)
+    Kind::Strings => {
       let a : UInt = @runtime.to_u32(@runtime.len(r.tries))
       r.tries.push(build_trie(t.strings[(@runtime.to_u64(n.a)).to_int()], back))
-      let pc = emit(r, Inst::{ op: Strings, a, flags: (n.flags | (if back {
+      let pc = emit(r, Inst::{ op: Op::Strings, a, flags: (n.flags | (if back {
         F_BEHIND
       } else {
         (0 : Byte)
       })), b: 0, c: 0 })
       remember(r, g, pc)
     }
-    Seq => {
-      let run : Array[UInt16] = []
+    Kind::Seq => {
+      let run : Array[UInt16] = ([] : Array[UInt16])
       for k in 0U..<n.b {
         let i : UInt = if back {
           (((n.a + n.b) - 1U) - k)
@@ -1278,15 +1288,15 @@ fn gen(r : Regex, g : Gen, t : Tree, id : UInt, back : Bool) -> Unit {
         }
         let kid : UInt = t.kids[(@runtime.to_u64(i)).to_int()]
         let m : Node = (t.nodes[(@runtime.to_u64(kid)).to_int()])._bmoon_copy()
-        if ((!back && (m.kind == Char)) && is_plain(g, m.a)) {
+        if (!back && (m.kind == Char) && is_plain(g, m.a)) {
           push_units(run, m.a)
           continue
         }
-        gen_text(r, run, back)
+        gen_text(r, (run).mut_view(), back)
         run.clear()
         gen(r, g, t, kid, back)
       }
-      gen_text(r, run, back)
+      gen_text(r, (run).mut_view(), back)
     }
     Kind::Alt => {
       let ends : Array[UInt] = []
@@ -1320,28 +1330,28 @@ fn gen(r : Regex, g : Gen, t : Tree, id : UInt, back : Bool) -> Unit {
         1U
       })), flags: 0, b: 0, c: 0 })
     }
-    BackRef => {
-      let _ = emit(r, Inst::{ op: BackRef, a: n.a, flags: (n.flags | (if back {
+    Kind::BackRef => {
+      let _ = emit(r, Inst::{ op: Op::BackRef, a: n.a, flags: (n.flags | (if back {
         F_BEHIND
       } else {
         (0 : Byte)
       })), b: 0, c: 0 })
     }
-    NameRef => {
+    Kind::NameRef => {
       let a : UInt = @runtime.to_u32(@runtime.len(r.refs))
       for x in t.named_groups {
         if (x.name == t.names[(@runtime.to_u64(n.a)).to_int()]) {
           r.refs.push(x.group)
         }
       }
-      let _ = emit(r, Inst::{ op: NameRef, a, b: (@runtime.to_u32(@runtime.len(r.refs)) - a), flags: (n.flags | (if back {
+      let _ = emit(r, Inst::{ op: Op::NameRef, a, b: (@runtime.to_u32(@runtime.len(r.refs)) - a), flags: (n.flags | (if back {
         F_BEHIND
       } else {
         (0 : Byte)
       })), c: 0 })
     }
-    Look => {
-      let not : Bool = ((n.flags & F_NOT) != (0 : Byte))
+    Kind::Look => {
+      let not : Bool = ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_NOT))) != (0 : Byte))
       let height : UInt = new_reg(r)
       let place : UInt = if not {
         0U
@@ -1349,12 +1359,12 @@ fn gen(r : Regex, g : Gen, t : Tree, id : UInt, back : Bool) -> Unit {
         new_reg(r)
       }
       let at : UInt = emit(r, Inst::{ op: if not {
-        Not
+        Op::Not
       } else {
-        Look
+        Op::Look
       }, a: height, b: place, flags: 0, c: 0 })
       let memo : Bool = { let _old = g.memo; g.memo = false; _old }
-      gen(r, g, t, n.a, ((n.flags & F_BEHIND) != (0 : Byte)))
+      gen(r, g, t, n.a, ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_BEHIND))) != (0 : Byte)))
       g.memo = memo
       let _ = emit(r, Inst::{ op: if not {
         Op::NotEnd
@@ -1364,28 +1374,28 @@ fn gen(r : Regex, g : Gen, t : Tree, id : UInt, back : Bool) -> Unit {
       r.code[(@runtime.to_u64(at)).to_int()].c = here(r)
     }
     Kind::Repeat => gen_repeat(r, g, t, n, back)
-    Bol => {
-      let _ = emit(r, Inst::{ op: if ((n.flags & F_ON) != (0 : Byte)) {
+    Kind::Bol => {
+      let _ = emit(r, Inst::{ op: if ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_ON))) != (0 : Byte)) {
         Op::BolLine
       } else {
-        Bol
+        Op::Bol
       }, flags: 0, a: 0, b: 0, c: 0 })
     }
-    Eol => {
-      let _ = emit(r, Inst::{ op: if ((n.flags & F_ON) != (0 : Byte)) {
+    Kind::Eol => {
+      let _ = emit(r, Inst::{ op: if ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_ON))) != (0 : Byte)) {
         Op::EolLine
       } else {
-        Eol
+        Op::Eol
       }, flags: 0, a: 0, b: 0, c: 0 })
     }
-    EolFinal => {
-      let _ = emit(r, Inst::{ op: EolFinal, flags: 0, a: 0, b: 0, c: 0 })
+    Kind::EolFinal => {
+      let _ = emit(r, Inst::{ op: Op::EolFinal, flags: 0, a: 0, b: 0, c: 0 })
     }
-    Word => {
-      let _ = emit(r, Inst::{ op: Word, flags: n.flags, a: 0, b: 0, c: 0 })
+    Kind::Word => {
+      let _ = emit(r, Inst::{ op: Op::Word, flags: n.flags, a: 0, b: 0, c: 0 })
     }
-    NotWord => {
-      let _ = emit(r, Inst::{ op: NotWord, flags: n.flags, a: 0, b: 0, c: 0 })
+    Kind::NotWord => {
+      let _ = emit(r, Inst::{ op: Op::NotWord, flags: n.flags, a: 0, b: 0, c: 0 })
     }
   }
 }
@@ -1408,7 +1418,7 @@ fn gen_one(r : Regex, g : Gen, t : Tree, n : Node, back : Bool) -> Unit {
 }
 
 ///|
-fn gen_text(r : Regex, units : Array[UInt16], back : Bool) -> Unit {
+fn gen_text(r : Regex, units : MutArrayView[UInt16], back : Bool) -> Unit {
   if units.is_empty() {
     return
   }
@@ -1421,14 +1431,14 @@ fn gen_text(r : Regex, units : Array[UInt16], back : Bool) -> Unit {
     return
   }
   if (@runtime.len(units) == 1UL) {
-    let _ = emit(r, Inst::{ op: Char, a: @runtime.to_u32(units[0]), flags: 0, b: 0, c: 0 })
+    let _ = emit(r, Inst::{ op: Op::Char, a: @runtime.to_u32(units[0]), flags: 0, b: 0, c: 0 })
     return
   }
   let a : UInt = @runtime.to_u32(@runtime.len(r.text))
   for u in units {
     r.text.push(u)
   }
-  let _ = emit(r, Inst::{ op: Text, a, b: @runtime.to_u32(@runtime.len(units)), flags: 0, c: 0 })
+  let _ = emit(r, Inst::{ op: Op::Text, a, b: @runtime.to_u32(@runtime.len(units)), flags: 0, c: 0 })
 }
 
 ///|
@@ -1441,7 +1451,7 @@ fn gen_repeat(r : Regex, g : Gen, t : Tree, n : Node, back : Bool) -> Unit {
   if ((least == 1U) && (most == 1U)) {
     return gen(r, g, t, n.a, back)
   }
-  let lazy_ : Bool = ((n.flags & F_LAZY) != (0 : Byte))
+  let lazy_ : Bool = ((@runtime.to_u8(@runtime.to_i32(n.flags) & @runtime.to_i32(F_LAZY))) != (0 : Byte))
   if !back {
     let k : OneClass = one_class(r, g, t, t.nodes[(@runtime.to_u64(n.a)).to_int()])
     if (k.ok && ((!lazy_ || !k.points) || ((most == INF) && (least <= 1U)))) {
@@ -1480,7 +1490,7 @@ fn gen_repeat(r : Regex, g : Gen, t : Tree, n : Node, back : Bool) -> Unit {
     let _ = emit(r, Inst::{ op: Op::Jump, a: split, flags: 0, b: 0, c: 0 })
     return aim(r, split, (split + 1U), here(r), lazy_)
   }
-  if (((most == INF) && (least == 1U)) && !empty) {
+  if ((most == INF) && (least == 1U) && !empty) {
     let top : UInt = here(r)
     gen_body(r, g, t, n, back, false, 0U, groups)
     let split : UInt = emit(r, Inst::{ op: Op::Split, c: EOF, flags: 0, a: 0, b: 0 })
@@ -1557,8 +1567,8 @@ fn remember(r : Regex, g : Gen, at : UInt) -> Unit {
     } else {
       size = (size * @runtime.to_u64(l.dim))
     }
-    if (size > (1UL << 32)) {
-      size = (1UL << 32)
+    if (size > (1UL << @runtime.to_i32(32))) {
+      size = (1UL << @runtime.to_i32(32))
     }
   }
   r.spots.push(Spot::{ base: r.slots, from, to: @runtime.to_u32(@runtime.len(r.live)), checks })
@@ -1571,14 +1581,18 @@ fn build_trie(strs : Array[Array[UInt]], back : Bool) -> Trie {
   let t : Trie = Trie::{ nodes: [], chars: [], to: [] }
   let all : Array[Array[UInt]] = strs.copy()
   if back {
-    for s in all {
-      s.rev_in_place()
+    {
+      let _bmoon_iter = all
+      for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+        let s = _bmoon_iter[_bmoon_i]
+        s.rev_in_place()
+      }
     }
     sort_strings(all)
   }
-  let from : Array[UInt64] = [0]
+  let from : Array[UInt64] = [0UL]
   let to : Array[UInt64] = [@runtime.len(all)]
-  let deep : Array[UInt64] = [0]
+  let deep : Array[UInt64] = [0UL]
   let mut i : UInt64 = 0UL
   while (i < @runtime.len(from)) {
     let mut lo : UInt64 = from[(i).to_int()]
@@ -1616,7 +1630,7 @@ fn first_new(work : UInt) -> First {
 ///|
 fn first_unit(f : First, c : UInt) -> Unit {
   if (c < 256U) {
-    f.bits[(@runtime.to_u64((c >> 6))).to_int()] = (f.bits[(@runtime.to_u64((c >> 6))).to_int()] | (1UL << @runtime.to_i32((c & 63U))))
+    f.bits[(@runtime.to_u64((c >> @runtime.to_i32(6)))).to_int()] = (f.bits[(@runtime.to_u64((c >> @runtime.to_i32(6)))).to_int()] | (1UL << @runtime.to_i32((c & 63U))))
   } else {
     f.other = true
   }
@@ -1658,14 +1672,14 @@ fn first_from(f : First, r : Regex, from : UInt) -> Unit {
     seen.push(pc)
     let i : Inst = (r.code[(@runtime.to_u64(pc)).to_int()])._bmoon_copy()
     match i.op {
-      Char => first_unit(f, i.a)
-      Pair => {
+      Op::Char => first_unit(f, i.a)
+      Op::Pair => {
         first_unit(f, i.a)
         first_unit(f, i.b)
       }
-      Set | Op::Point => first_class(f, r, i.a)
-      Text => first_unit(f, @runtime.to_u32(r.text[(@runtime.to_u64(i.a)).to_int()]))
-      Op::Save | Op::Clear | Op::Moved | Op::MovedCount | Op::Zero | Op::Enter | Bol | Op::BolLine | Word | NotWord => {
+      Op::Set | Op::Point => first_class(f, r, i.a)
+      Op::Text => first_unit(f, @runtime.to_u32(r.text[(@runtime.to_u64(i.a)).to_int()]))
+      Op::Save | Op::Clear | Op::Moved | Op::MovedCount | Op::Zero | Op::Enter | Op::Bol | Op::BolLine | Op::Word | Op::NotWord => {
         todo.push((pc + 1U))
       }
       Op::Jump => {
@@ -1686,16 +1700,16 @@ fn first_from(f : First, r : Regex, from : UInt) -> Unit {
           todo.push((pc + 1U))
         }
       }
-      Eol => {
+      Op::Eol => {
         f.end = true
       }
-      Op::EolLine | EolFinal => {
+      Op::EolLine | Op::EolFinal => {
         first_unit(f, 10U)
         first_unit(f, 13U)
         f.other = true
         f.end = true
       }
-      Look | Not => {
+      Op::Look | Op::Not => {
         todo.push(i.c)
       }
       _ => {
@@ -1712,7 +1726,7 @@ fn plan(r : Regex, t : Tree, root : UInt) -> Unit {
     let i : Inst = (r.code[(pc).to_int()])._bmoon_copy()
     if ((i.op == Op::Run) || (i.op == Op::RunLazy)) {
       plan_run(r, @runtime.to_u32(pc), i)
-    } else if (((i.op == Op::Split) && !behind[(pc).to_int()]) && (@runtime.len(r.tables) < (258UL * 256UL))) {
+    } else if ((i.op == Op::Split) && !behind[(pc).to_int()] && (@runtime.len(r.tables) < (258UL * 256UL))) {
       let a : First = first_new(64U)
       let b : First = first_new(64U)
       first_from(a, r, i.a)
@@ -1745,7 +1759,7 @@ fn inside_behind(r : Regex) -> Array[Bool] {
       let mut back : Bool = false
       for k in pc..<@runtime.to_u64(i.c) {
         let j : Inst = (r.code[(k).to_int()])._bmoon_copy()
-        back = ((((back || (j.op == Op::CharBack)) || (j.op == Op::SetBack)) || (j.op == Op::PointBack)) || ((j.flags & F_BEHIND) != (0 : Byte)))
+        back = ((((back || (j.op == Op::CharBack)) || (j.op == Op::SetBack)) || (j.op == Op::PointBack)) || ((@runtime.to_u8(@runtime.to_i32(j.flags) & @runtime.to_i32(F_BEHIND))) != (0 : Byte)))
       }
       if back {
         until = i.c
@@ -1791,12 +1805,12 @@ fn plan_run(r : Regex, pc : UInt, i : Inst) -> Unit {
   let bits : FixedArray[UInt64] = [r.bits[(at).to_int()], r.bits[((at + 1UL)).to_int()], r.bits[((at + 2UL)).to_int()], r.bits[((at + 3UL)).to_int()]]
   let mut wide : Wide = (r.wide[(@runtime.to_u64(l.class)).to_int()])._bmoon_copy()
   if (unit < 256U) {
-    bits[(@runtime.to_u64((unit >> 6))).to_int()] = (bits[(@runtime.to_u64((unit >> 6))).to_int()] & @runtime.bit_not((1UL << @runtime.to_i32((unit & 63U)))))
+    bits[(@runtime.to_u64((unit >> @runtime.to_i32(6)))).to_int()] = (bits[(@runtime.to_u64((unit >> @runtime.to_i32(6)))).to_int()] & @runtime.bit_not((1UL << @runtime.to_i32((unit & 63U)))))
   } else {
     let from : UInt64 = @runtime.to_u64(wide.from)
-    let some : Array[UInt] = @runtime.slice(r.ranges, (from).to_int(), (@runtime.to_u64(wide.to)).to_int()).copy()
+    let some : Array[UInt] = r.ranges.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(@runtime.to_u64(wide.to))).to_owned()
     let one : FixedArray[UInt] = [unit, (unit + 1U)]
-    let less : Array[UInt] = set_op(some, Array::from_fixed_array(one), SetOp::Minus)
+    let less : Array[UInt] = set_op((some).mut_view(), (one).mut_view(), SetOp::Minus)
     let start : UInt = @runtime.to_u32(@runtime.len(r.ranges))
     for x in less {
       r.ranges.push(x)
@@ -1822,8 +1836,8 @@ fn plan_split(r : Regex, pc : UInt64, a : First, b : First) -> Unit {
   }
   r.code[(pc).to_int()].c = @runtime.to_u32(@runtime.len(r.tables))
   for c in 0UL..<256UL {
-    let x : UInt64 = ((a.bits[((c >> 6)).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL)
-    let y : UInt64 = ((b.bits[((c >> 6)).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL)
+    let x : UInt64 = ((a.bits[((c >> @runtime.to_i32(6))).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL)
+    let y : UInt64 = ((b.bits[((c >> @runtime.to_i32(6))).to_int()] >> @runtime.to_i32((c & 63UL))) & 1UL)
     r.tables.push(@runtime.to_u8((x + (y * 2UL))))
   }
   r.tables.push(((if a.other {
@@ -1849,7 +1863,7 @@ fn plan_split(r : Regex, pc : UInt64, a : First, b : First) -> Unit {
 ///|
 fn plan_seek(r : Regex) -> Unit {
   let from : UInt = @runtime.to_u32(@runtime.len(r.text))
-  let units : Array[UInt16] = []
+  let units : Array[UInt16] = ([] : Array[UInt16])
   let mut pc : UInt64 = 0UL
   while true {
     let i : Inst = (r.code[(pc).to_int()])._bmoon_copy()
@@ -1867,7 +1881,7 @@ fn plan_seek(r : Regex) -> Unit {
       }
       continue
     }
-    if (((units.is_empty() && ((i.op == Op::Run) || (i.op == Op::RunLazy))) && (r.loops[(@runtime.to_u64(i.a)).to_int()].most == INF)) && (r.slots > 0UL)) {
+    if (units.is_empty() && ((i.op == Op::Run) || (i.op == Op::RunLazy)) && (r.loops[(@runtime.to_u64(i.a)).to_int()].most == INF) && (r.slots > 0UL)) {
       r.lead = (i.a + 1U)
     }
     break
@@ -1922,8 +1936,8 @@ fn plan_need(r : Regex, t : Tree, id : UInt, best : Ref[UInt], depth : UInt) -> 
   }
   let n : Node = (t.nodes[(@runtime.to_u64(id)).to_int()])._bmoon_copy()
   match n.kind {
-    Char => {
-      if ((n.a >= 0x10000U) || (((r.flags.unicode || r.flags.unicode_sets) && (n.a >= 0xD800U)) && (n.a < 0xE000U))) {
+    Kind::Char => {
+      if ((n.a >= 0x10000U) || ((r.flags.unicode || r.flags.unicode_sets) && (n.a >= 0xD800U) && (n.a < 0xE000U))) {
         return
       }
       let c : UInt = n.a
@@ -1943,7 +1957,7 @@ fn plan_need(r : Regex, t : Tree, id : UInt, best : Ref[UInt], depth : UInt) -> 
         r.need = c
       }
     }
-    Seq => {
+    Kind::Seq => {
       if (n.b > 64U) {
         return
       }
@@ -1970,11 +1984,21 @@ pub fn Scratch::new() -> Scratch {
 
 ///|
 pub fn[T : Unit_] Regex::exec(r : Regex, input : Array[T], start : UInt64, caps : Array[Int64], scratch : Scratch, budget : UInt64) -> Outcome {
-  search(r, input, start, r.flags.sticky, caps, scratch, budget)
+  return Regex::exec__bmoon_view(r, input.mut_view(), start, caps, scratch, budget)
+}
+
+///|
+pub fn[T : Unit_] Regex::exec__bmoon_view(r : Regex, input : MutArrayView[T], start : UInt64, caps : Array[Int64], scratch : Scratch, budget : UInt64) -> Outcome {
+  search__bmoon_view(r, input, start, r.flags.sticky, caps, scratch, budget)
 }
 
 ///|
 pub fn[T : Unit_] search(r : Regex, input : Array[T], start : UInt64, sticky : Bool, caps : Array[Int64], s : Scratch, budget : UInt64) -> Outcome {
+  return search__bmoon_view(r, input.mut_view(), start, sticky, caps, s, budget)
+}
+
+///|
+pub fn[T : Unit_] search__bmoon_view(r : Regex, input : MutArrayView[T], start : UInt64, sticky : Bool, caps : Array[Int64], s : Scratch, budget : UInt64) -> Outcome {
   let n : UInt64 = @runtime.len(input)
   if (start > n) {
     return Outcome::NoMatch
@@ -1987,7 +2011,7 @@ pub fn[T : Unit_] search(r : Regex, input : Array[T], start : UInt64, sticky : B
   if (points && splits_pair(input, at)) {
     at -= 1UL
   }
-  if (((@runtime.len(r.code) == 2UL) && (r.group_count == 0U)) && (budget >= 6UL)) {
+  if ((@runtime.len(r.code) == 2UL) && (r.group_count == 0U) && (budget >= 6UL)) {
     let i = (r.code[0])._bmoon_copy()
     if (i.op == Char) {
       if !sticky {
@@ -2000,7 +2024,7 @@ pub fn[T : Unit_] search(r : Regex, input : Array[T], start : UInt64, sticky : B
     }
     if ((i.op == Text) && (i.b <= 64U)) {
       let a = @runtime.to_u64(i.a)
-      let want : Array[UInt16] = @runtime.slice(r.text, (a).to_int(), ((a + @runtime.to_u64(i.b))).to_int())
+      let want : MutArrayView[UInt16] = (r.text.mut_view(start=@runtime.to_i32(a), end=@runtime.to_i32((a + @runtime.to_u64(i.b))))).mut_view()
       if sticky {
         if !same_text(input, at, want) {
           return Outcome::NoMatch
@@ -2055,7 +2079,7 @@ pub fn[T : Unit_] search(r : Regex, input : Array[T], start : UInt64, sticky : B
     let end : Byte = attempt(r, input, @runtime.to_u32(at), s)
     if (end == (1 : Byte)) {
       fill(r, s, caps)
-      return Match
+      return Outcome::Match
     }
     if (end == (2 : Byte)) {
       return Outcome::Budget
@@ -2109,15 +2133,20 @@ fn fill(r : Regex, s : Scratch, caps : Array[Int64]) -> Unit {
 
 ///|
 pub fn[T : Unit_] Regex::skip_misses(r : Regex, xs : Array[T], from : UInt64, to : UInt64) -> UInt64 {
+  return Regex::skip_misses__bmoon_view(r, xs.mut_view(), from, to)
+}
+
+///|
+pub fn[T : Unit_] Regex::skip_misses__bmoon_view(r : Regex, xs : MutArrayView[T], from : UInt64, to : UInt64) -> UInt64 {
   match r.seek {
     Seek::Unit => T::find(xs, from, to, r.seek_from)
-    Class => T::run(r, r.seek_class, xs, from, to)
+    Seek::Class => T::run(r, r.seek_class, xs, from, to)
     _ => from
   }
 }
 
 ///|
-fn[T : Unit_] candidate(r : Regex, xs : Array[T], from : UInt64, points : Bool) -> UInt64 {
+fn[T : Unit_] candidate(r : Regex, xs : MutArrayView[T], from : UInt64, points : Bool) -> UInt64 {
   let n : UInt64 = @runtime.len(xs)
   let mut at : UInt64 = from
   match r.seek {
@@ -2139,10 +2168,10 @@ fn[T : Unit_] candidate(r : Regex, xs : Array[T], from : UInt64, points : Bool) 
         at += 1UL
       } nobreak { abort("unreachable") }
     }
-    Text => {
+    Seek::Text => {
       let a : UInt64 = @runtime.to_u64(r.seek_from)
       while true {
-        at = T::find_text(xs, at, n, @runtime.slice(r.text, (a).to_int(), ((a + @runtime.to_u64(r.seek_len))).to_int()))
+        at = T::find_text(xs, at, n, r.text.mut_view(start=@runtime.to_i32(a), end=@runtime.to_i32((a + @runtime.to_u64(r.seek_len)))))
         if (at >= n) {
           return (n + 1UL)
         }
@@ -2152,7 +2181,7 @@ fn[T : Unit_] candidate(r : Regex, xs : Array[T], from : UInt64, points : Bool) 
         at += 1UL
       } nobreak { abort("unreachable") }
     }
-    Class => {
+    Seek::Class => {
       while true {
         at = T::run(r, r.seek_class, xs, at, n)
         if (at >= n) {
@@ -2193,9 +2222,9 @@ fn refuel(s : Scratch, r : Regex) -> Int64 {
   if (s.full || (s.left == 0UL)) {
     return 0
   }
-  if ((!s.memo && (r.slots > 0UL)) && (r.slots <= (c_MAX_SEEN / s.span))) {
+  if (!s.memo && (r.slots > 0UL) && (r.slots <= (c_MAX_SEEN / s.span))) {
     s.memo = true
-    let words : UInt64 = (((r.slots * s.span) + 63UL) >> 6)
+    let words : UInt64 = (((r.slots * s.span) + 63UL) >> @runtime.to_i32(6))
     if (@runtime.len(s.seen) < words) {
       s.seen = Array::make((words).to_int(), 0)
     }
@@ -2203,10 +2232,10 @@ fn refuel(s : Scratch, r : Regex) -> Int64 {
       s.seen[(i).to_int()] = 0UL
     }
   }
-  let more : UInt64 = if (s.left < (1UL << 40)) {
+  let more : UInt64 = if (s.left < (1UL << @runtime.to_i32(40))) {
     s.left
   } else {
-    (1UL << 40)
+    (1UL << @runtime.to_i32(40))
   }
   s.left -= more
   @runtime.to_i64(more)
@@ -2238,7 +2267,7 @@ fn seen(r : Regex, s : Scratch, pc : UInt, at : UInt64, fresh : Bool) -> Bool {
   }
   slot = ((p.base + (slot * @runtime.to_u64((p.checks + 1U)))) + still)
   let bit : UInt64 = ((slot * s.span) + (at - s.base))
-  let w : UInt64 = (bit >> 6)
+  let w : UInt64 = (bit >> @runtime.to_i32(6))
   let m : UInt64 = (1UL << @runtime.to_i32((bit & 63UL)))
   let old : UInt64 = s.seen[(w).to_int()]
   if ((old & m) != 0UL) {
@@ -2263,21 +2292,21 @@ fn is_line_end(c : UInt) -> Bool {
 }
 
 ///|
-fn[T : Unit_] at_word_edge(xs : Array[T], at : UInt64, folded : Bool) -> Bool {
+fn[T : Unit_] at_word_edge(xs : MutArrayView[T], at : UInt64, folded : Bool) -> Bool {
   let a : Bool = ((at > 0UL) && is_word(T::at(xs, (at - 1UL)), folded))
   let b : Bool = ((at < @runtime.len(xs)) && is_word(T::at(xs, at), folded))
   (a != b)
 }
 
 ///|
-fn[T : Unit_] again(r : Regex, xs : Array[T], s : Scratch, g : UInt, at : UInt64, flags : Byte, fuel : Ref[Int64]) -> UInt {
+fn[T : Unit_] again(r : Regex, xs : MutArrayView[T], s : Scratch, g : UInt, at : UInt64, flags : Byte, fuel : Ref[Int64]) -> UInt {
   let from : UInt = s.regs[(@runtime.to_u64((g * 2U))).to_int()]
   let to : UInt = s.regs[(@runtime.to_u64(((g * 2U) + 1U))).to_int()]
   if (((from == NONE) || (to == NONE)) || (to <= from)) {
     return @runtime.to_u32(at)
   }
   let n : UInt64 = @runtime.to_u64((to - from))
-  let back : Bool = ((flags & F_BEHIND) != (0 : Byte))
+  let back : Bool = ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(F_BEHIND))) != (0 : Byte))
   if (if back {
     (at < n)
   } else {
@@ -2290,14 +2319,14 @@ fn[T : Unit_] again(r : Regex, xs : Array[T], s : Scratch, g : UInt, at : UInt64
   } else {
     at
   }
-  fuel.val -= if ((flags & F_ON) == (0 : Byte)) {
-    @runtime.to_i64((n >> 4))
+  fuel.val -= if ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(F_ON))) == (0 : Byte)) {
+    @runtime.to_i64((n >> @runtime.to_i32(4)))
   } else {
     @runtime.to_i64(n)
   }
   let b : UInt64 = @runtime.to_u64(from)
   let points : Bool = (T::pairs() && (r.flags.unicode || r.flags.unicode_sets))
-  if ((flags & F_ON) == (0 : Byte)) {
+  if ((@runtime.to_u8(@runtime.to_i32(flags) & @runtime.to_i32(F_ON))) == (0 : Byte)) {
     for i in 0UL..<n {
       if (T::at(xs, (a + i)) != T::at(xs, (b + i))) {
         return NONE
@@ -2316,7 +2345,7 @@ fn[T : Unit_] again(r : Regex, xs : Array[T], s : Scratch, g : UInt, at : UInt64
       } else {
         T::at(xs, (a + i))
       }
-      if ((c != d) && (canon(r.canon_from, r.canon_to, c) != canon(r.canon_from, r.canon_to, d))) {
+      if ((c != d) && (canon((r.canon_from).mut_view(), (r.canon_to).mut_view(), c) != canon((r.canon_from).mut_view(), (r.canon_to).mut_view(), d))) {
         return NONE
       }
       i += if points {
@@ -2338,10 +2367,10 @@ fn[T : Unit_] again(r : Regex, xs : Array[T], s : Scratch, g : UInt, at : UInt64
 }
 
 ///|
-fn[T : Unit_] strings(r : Regex, xs : Array[T], s : Scratch, from : UInt64, i : Inst, pc : UInt, start : UInt, fuel : Ref[Int64]) -> UInt64 {
+fn[T : Unit_] strings(r : Regex, xs : MutArrayView[T], s : Scratch, from : UInt64, i : Inst, pc : UInt, start : UInt, fuel : Ref[Int64]) -> UInt64 {
   let t : Trie = r.tries[(@runtime.to_u64(i.a)).to_int()]
-  let back : Bool = ((i.flags & F_BEHIND) != (0 : Byte))
-  let fold : Bool = ((i.flags & F_ON) != (0 : Byte))
+  let back : Bool = ((@runtime.to_u8(@runtime.to_i32(i.flags) & @runtime.to_i32(F_BEHIND))) != (0 : Byte))
+  let fold : Bool = ((@runtime.to_u8(@runtime.to_i32(i.flags) & @runtime.to_i32(F_ON))) != (0 : Byte))
   let mut sp : UInt64 = from
   let mut at : UInt64 = @runtime.to_u64(start)
   let mut node : TrieNode = (t.nodes[0])._bmoon_copy()
@@ -2351,7 +2380,7 @@ fn[T : Unit_] strings(r : Regex, xs : Array[T], s : Scratch, from : UInt64, i : 
       if ((sp >= @runtime.len(s.stack)) && !grow(s, sp, 1UL)) {
         return sp
       }
-      s.stack[(sp).to_int()] = Frame::{ kind: Try, pc, a: @runtime.to_u32(at), b: 0U }
+      s.stack[(sp).to_int()] = Frame::{ kind: Kept::Try, pc, a: @runtime.to_u32(at), b: 0U }
       sp += 1UL
     }
     if (if back {
@@ -2372,12 +2401,12 @@ fn[T : Unit_] strings(r : Regex, xs : Array[T], s : Scratch, from : UInt64, i : 
       (at + width(c))
     }
     if fold {
-      c = canon(r.canon_from, r.canon_to, c)
+      c = canon((r.canon_from).mut_view(), (r.canon_to).mut_view(), c)
     }
     let mut lo : UInt64 = @runtime.to_u64(node.from)
     let mut hi : UInt64 = @runtime.to_u64(node.to)
     while (lo < hi) {
-      let mid : UInt64 = ((lo + hi) >> 1)
+      let mid : UInt64 = ((lo + hi) >> @runtime.to_i32(1))
       if (t.chars[(mid).to_int()] < c) {
         lo = (mid + 1UL)
       } else {
@@ -2405,7 +2434,7 @@ fn commit(s : Scratch, from : UInt64, sp : UInt64) -> UInt64 {
 }
 
 ///|
-fn[T : Unit_] last_of(xs : Array[T], lo : UInt, hi : UInt, c : UInt) -> UInt {
+fn[T : Unit_] last_of(xs : MutArrayView[T], lo : UInt, hi : UInt, c : UInt) -> UInt {
   let mut i : UInt = hi
   while (i > lo) {
     i -= 1U
@@ -2417,8 +2446,8 @@ fn[T : Unit_] last_of(xs : Array[T], lo : UInt, hi : UInt, c : UInt) -> UInt {
 }
 
 ///|
-fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> Byte {
-  let code : Array[Inst] = r.code
+fn[T : Unit_] attempt(r : Regex, xs : MutArrayView[T], start : UInt, s : Scratch) -> Byte {
+  let code : MutArrayView[Inst] = (r.code.mut_view()).mut_view()
   let n : UInt = @runtime.to_u32(@runtime.len(xs))
   let points : Bool = T::pairs()
   let mut pc : UInt = 0U
@@ -2440,12 +2469,12 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
     }
     pc += 1U
     let ok : Bool = match i.op {
-      Char => {
+      Op::Char => {
         let yes : Bool = ((at < n) && (T::at(xs, @runtime.to_u64(at)) == i.a))
         at += 1U
         yes
       }
-      Pair => {
+      Op::Pair => {
         let mut yes : Bool = false
         if (at < n) {
           let c : UInt = T::at(xs, @runtime.to_u64(at))
@@ -2454,7 +2483,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         at += 1U
         yes
       }
-      Set => {
+      Op::Set => {
         let yes : Bool = ((at < n) && in_class(r, i.a, T::at(xs, @runtime.to_u64(at))))
         at += 1U
         yes
@@ -2468,10 +2497,10 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         }
         yes
       }
-      Text => {
-        fuel -= @runtime.to_i64((i.b >> 4))
+      Op::Text => {
+        fuel -= @runtime.to_i64((i.b >> @runtime.to_i32(4)))
         let a : UInt64 = @runtime.to_u64(i.a)
-        let yes : Bool = same_text(xs, @runtime.to_u64(at), @runtime.slice(r.text, (a).to_int(), ((a + @runtime.to_u64(i.b))).to_int()))
+        let yes : Bool = same_text(xs, @runtime.to_u64(at), r.text.mut_view(start=@runtime.to_i32(a), end=@runtime.to_i32((a + @runtime.to_u64(i.b)))))
         at += i.b
         yes
       }
@@ -2502,7 +2531,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         true
       }
       Op::Clear => {
-        fuel -= @runtime.to_i64(((i.b - i.a) >> 4))
+        fuel -= @runtime.to_i64(((i.b - i.a) >> @runtime.to_i32(4)))
         if (((sp + @runtime.to_u64((i.b - i.a))) > @runtime.len(s.stack)) && !grow(s, sp, @runtime.to_u64((i.b - i.a)))) {
           return 2
         }
@@ -2536,7 +2565,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         if (s.memo && seen(r, s, (pc - 1U), @runtime.to_u64(at), false)) {
           false
         } else if (way == (3 : Byte)) {
-          s.stack[(sp).to_int()] = Frame::{ kind: Try, pc: i.b, a: at, b: 0U }
+          s.stack[(sp).to_int()] = Frame::{ kind: Kept::Try, pc: i.b, a: at, b: 0U }
           sp += 1UL
           pc = i.a
           true
@@ -2566,7 +2595,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
             if (k >= l.most) {
               pc = l.exit
             } else {
-              s.stack[(sp).to_int()] = Frame::{ kind: Try, pc: if l.lazy_ {
+              s.stack[(sp).to_int()] = Frame::{ kind: Kept::Try, pc: if l.lazy_ {
                 pc
               } else {
                 l.exit
@@ -2616,7 +2645,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
           end = @runtime.to_u32(T::run(r, l.class, xs, @runtime.to_u64(at), @runtime.to_u64(to)))
           count = (end - at)
         }
-        fuel -= (1L + @runtime.to_i64((count >> 4)))
+        fuel -= (1L + @runtime.to_i64((count >> @runtime.to_i32(4))))
         if (count < l.least) {
           false
         } else {
@@ -2628,7 +2657,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
                   yes = false
                 } else {
                   end -= 1U
-                  if ((points && l.points) && splits_pair(xs, @runtime.to_u64(end))) {
+                  if (points && l.points && splits_pair(xs, @runtime.to_u64(end))) {
                     end -= 1U
                   }
                 }
@@ -2657,7 +2686,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
           }
           if (yes && !l.whole) {
             if ((l.next != EOF) && ((end >= n) || (T::at(xs, @runtime.to_u64(end)) != l.next))) {
-              fuel -= @runtime.to_i64(((end - floor) >> 4))
+              fuel -= @runtime.to_i64(((end - floor) >> @runtime.to_i32(4)))
               end = last_of(xs, floor, end, l.next)
               yes = (end != NONE)
             }
@@ -2673,7 +2702,7 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
       Op::RunLazy => {
         let l : Loop = (r.loops[(@runtime.to_u64(i.a)).to_int()])._bmoon_copy()
         let mut floor : UInt64 = @runtime.to_u64(at)
-        fuel -= @runtime.to_i64((@runtime.num_min((n - at), l.least) >> 4))
+        fuel -= @runtime.to_i64((@runtime.num_min((n - at), l.least) >> @runtime.to_i32(4)))
         let to : UInt = if (l.most < (n - at)) {
           (at + l.most)
         } else {
@@ -2715,13 +2744,13 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         }
         yes
       }
-      BackRef => {
+      Op::BackRef => {
         at = { let _ref_6 = Ref(fuel); let _res = again(r, xs, s, i.a, @runtime.to_u64(at), i.flags, _ref_6); fuel = _ref_6.val; _res }
         (at != NONE)
       }
-      NameRef => {
+      Op::NameRef => {
         let mut g : UInt = r.refs[(@runtime.to_u64(i.a)).to_int()]
-        fuel -= @runtime.to_i64((i.b >> 4))
+        fuel -= @runtime.to_i64((i.b >> @runtime.to_i32(4)))
         for k in i.a..<(i.a + i.b) {
           let h : UInt = r.refs[(@runtime.to_u64(k)).to_int()]
           if ((s.regs[(@runtime.to_u64((h * 2U))).to_int()] != NONE) && (s.regs[(@runtime.to_u64(((h * 2U) + 1U))).to_int()] != NONE)) {
@@ -2731,14 +2760,14 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         at = { let _ref_6 = Ref(fuel); let _res = again(r, xs, s, g, @runtime.to_u64(at), i.flags, _ref_6); fuel = _ref_6.val; _res }
         (at != NONE)
       }
-      Bol => (at == 0U)
+      Op::Bol => (at == 0U)
       Op::BolLine => ((at == 0U) || is_line_end(T::at(xs, @runtime.to_u64((at - 1U)))))
-      Eol => (at == n)
+      Op::Eol => (at == n)
       Op::EolLine => ((at == n) || is_line_end(T::at(xs, @runtime.to_u64(at))))
-      EolFinal => (((at == n) || (((n - at) == 1U) && is_line_end(T::at(xs, @runtime.to_u64(at))))) || ((((n - at) == 2U) && (T::at(xs, @runtime.to_u64(at)) == 13)) && (T::at(xs, (@runtime.to_u64(at) + 1UL)) == 10)))
-      Word => at_word_edge(xs, @runtime.to_u64(at), ((i.flags & F_ON) != (0 : Byte)))
-      NotWord => !at_word_edge(xs, @runtime.to_u64(at), ((i.flags & F_ON) != (0 : Byte)))
-      Look => {
+      Op::EolFinal => (((at == n) || (((n - at) == 1U) && is_line_end(T::at(xs, @runtime.to_u64(at))))) || (((n - at) == 2U) && (T::at(xs, @runtime.to_u64(at)) == 13) && (T::at(xs, (@runtime.to_u64(at) + 1UL)) == 10)))
+      Op::Word => at_word_edge(xs, @runtime.to_u64(at), ((@runtime.to_u8(@runtime.to_i32(i.flags) & @runtime.to_i32(F_ON))) != (0 : Byte)))
+      Op::NotWord => !at_word_edge(xs, @runtime.to_u64(at), ((@runtime.to_u8(@runtime.to_i32(i.flags) & @runtime.to_i32(F_ON))) != (0 : Byte)))
+      Op::Look => {
         s.stack[(sp).to_int()] = Frame::{ kind: Kept::Undo, pc: i.a, a: s.regs[(@runtime.to_u64(i.a)).to_int()], b: 0U }
         s.stack[((sp + 1UL)).to_int()] = Frame::{ kind: Kept::Undo, pc: i.b, a: s.regs[(@runtime.to_u64(i.b)).to_int()], b: 0U }
         sp += 2UL
@@ -2751,10 +2780,10 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         at = s.regs[(@runtime.to_u64(i.b)).to_int()]
         true
       }
-      Not => {
+      Op::Not => {
         s.stack[(sp).to_int()] = Frame::{ kind: Kept::Undo, pc: i.a, a: s.regs[(@runtime.to_u64(i.a)).to_int()], b: 0U }
         s.regs[(@runtime.to_u64(i.a)).to_int()] = @runtime.to_u32(sp)
-        s.stack[((sp + 1UL)).to_int()] = Frame::{ kind: Try, pc: i.c, a: at, b: 0U }
+        s.stack[((sp + 1UL)).to_int()] = Frame::{ kind: Kept::Try, pc: i.c, a: at, b: 0U }
         sp += 2UL
         true
       }
@@ -2769,13 +2798,13 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
         }
         false
       }
-      Strings => {
+      Op::Strings => {
         if (!s.memo || !seen(r, s, (pc - 1U), @runtime.to_u64(at), false)) {
           sp = { let _ref_7 = Ref(fuel); let _res = strings(r, xs, s, sp, i, pc, at, _ref_7); fuel = _ref_7.val; _res }
         }
         false
       }
-      Match => {
+      Op::Match => {
         if s.full {
           return 2
         }
@@ -2817,8 +2846,8 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
           if (q == NONE) {
             continue
           }
-          fuel -= @runtime.to_i64(((f.b - q) >> 4))
-        } else if (((points && l.points) && (q > f.a)) && splits_pair(xs, @runtime.to_u64(q))) {
+          fuel -= @runtime.to_i64(((f.b - q) >> @runtime.to_i32(4)))
+        } else if (points && l.points && (q > f.a) && splits_pair(xs, @runtime.to_u64(q))) {
           q -= 1U
         }
         if (q > f.a) {
@@ -2864,12 +2893,12 @@ fn[T : Unit_] attempt(r : Regex, xs : Array[T], start : UInt, s : Scratch) -> By
 }
 
 ///|
-fn[T : Unit_] lazy_stop(r : Regex, xs : Array[T], l : Loop, from : UInt, to : UInt, fuel : Ref[Int64]) -> UInt {
+fn[T : Unit_] lazy_stop(r : Regex, xs : MutArrayView[T], l : Loop, from : UInt, to : UInt, fuel : Ref[Int64]) -> UInt {
   if (l.next == EOF) {
     return from
   }
   let q : UInt64 = T::run(r, l.skip, xs, @runtime.to_u64(from), @runtime.to_u64(to))
-  fuel.val -= @runtime.to_i64(((q - @runtime.to_u64(from)) >> 4))
+  fuel.val -= @runtime.to_i64(((q - @runtime.to_u64(from)) >> @runtime.to_i32(4)))
   if ((q < @runtime.len(xs)) && (T::at(xs, q) == l.next)) {
     @runtime.to_u32(q)
   } else {
@@ -2891,7 +2920,7 @@ fn refuse(message : String, pos : UInt64) -> Unit raise {
 }
 
 ///|
-fn peek(src : Array[UInt16], at : UInt64) -> UInt {
+fn peek(src : MutArrayView[UInt16], at : UInt64) -> UInt {
   if (at < @runtime.len(src)) {
     @runtime.to_u32(src[(at).to_int()])
   } else {
@@ -2917,12 +2946,12 @@ fn hex_value(c : UInt) -> UInt {
 }
 
 ///|
-fn point(src : Array[UInt16], at : UInt64, pairs : Bool) -> UInt {
+fn point(src : MutArrayView[UInt16], at : UInt64, pairs : Bool) -> UInt {
   let c : UInt = peek(src, at)
-  if ((pairs && (c >= 0xD800U)) && (c < 0xDC00U)) {
+  if (pairs && (c >= 0xD800U) && (c < 0xDC00U)) {
     let d : UInt = peek(src, (at + 1UL))
     if ((d >= 0xDC00U) && (d < 0xE000U)) {
-      return ((0x10000U + ((c - 0xD800U) << 10)) + (d - 0xDC00U))
+      return ((0x10000U + ((c - 0xD800U) << @runtime.to_i32(10))) + (d - 0xDC00U))
     }
   }
   c
@@ -2938,7 +2967,7 @@ fn width(c : UInt) -> UInt64 {
 }
 
 ///|
-fn count_groups(src : Array[UInt16], nested : Bool) -> Counted {
+fn count_groups(src : MutArrayView[UInt16], nested : Bool) -> Counted {
   let mut n : UInt = 0U
   let mut named : Bool = false
   let mut depth : UInt64 = 0UL
@@ -2972,7 +3001,7 @@ fn count_groups(src : Array[UInt16], nested : Bool) -> Counted {
 }
 
 ///|
-fn parse(src : Array[UInt16], unicode : Bool, sets_mode : Bool, icase : Bool, multiline : Bool, dotall : Bool) -> Tree raise {
+fn parse(src : MutArrayView[UInt16], unicode : Bool, sets_mode : Bool, icase : Bool, multiline : Bool, dotall : Bool) -> Tree raise {
   if (@runtime.len(src) > 1_048_576UL) {
     refuse("Regular expression too large", 0UL)
   }
@@ -3015,7 +3044,7 @@ fn list(p : Tree, kind : Kind, items : Array[UInt]) -> UInt {
     return items[0]
   }
   if items.is_empty() {
-    return add(p, Node::{ kind: Empty, flags: 0, a: 0, b: 0, c: 0, d: 0, e: 0 })
+    return add(p, Node::{ kind: Kind::Empty, flags: 0, a: 0, b: 0, c: 0, d: 0, e: 0 })
   }
   let a : UInt = @runtime.to_u32(@runtime.len(p.kids))
   for x in items {
@@ -3025,7 +3054,7 @@ fn list(p : Tree, kind : Kind, items : Array[UInt]) -> UInt {
 }
 
 ///|
-fn disjunction(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
+fn disjunction(p : Tree, src : MutArrayView[UInt16], depth : UInt) -> UInt raise {
   if (depth > MAX_DEPTH) {
     refuse("Regular expression too large", p.at)
   }
@@ -3058,7 +3087,7 @@ fn disjunction(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
 }
 
 ///|
-fn term(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
+fn term(p : Tree, src : MutArrayView[UInt16], depth : UInt) -> UInt raise {
   let from : UInt64 = p.at
   let before : UInt = p.groups
   let c : UInt = point(src, p.at, p.unicode)
@@ -3105,7 +3134,7 @@ fn term(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
       } else {
         (0 : Byte)
       }))
-      node = add(p, Node::{ kind: Look, flags, a: body, b: (before + 1U), c: (p.groups + 1U), d: 0, e: 0 })
+      node = add(p, Node::{ kind: Kind::Look, flags, a: body, b: (before + 1U), c: (p.groups + 1U), d: 0, e: 0 })
       if (behind || p.unicode) {
         let q : UInt = peek(src, p.at)
         if ((((q == 42U) || (q == 43U)) || (q == 63U)) || ((q == 123U) && interval(src, p.at).ok)) {
@@ -3165,13 +3194,13 @@ fn term(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
 }
 
 ///|
-fn decimal(src : Array[UInt16], from : UInt64) -> Number {
+fn decimal(src : MutArrayView[UInt16], from : UInt64) -> Number {
   let mut n : UInt64 = 0UL
   let mut at : UInt64 = from
   while is_digit(peek(src, at)) {
     n = ((n * 10UL) + @runtime.to_u64((src[(at).to_int()] - 48)))
-    if (n > (1UL << 53)) {
-      n = (1UL << 53)
+    if (n > (1UL << @runtime.to_i32(53))) {
+      n = (1UL << @runtime.to_i32(53))
     }
     at += 1UL
   }
@@ -3179,7 +3208,7 @@ fn decimal(src : Array[UInt16], from : UInt64) -> Number {
 }
 
 ///|
-fn interval(src : Array[UInt16], at : UInt64) -> Interval {
+fn interval(src : MutArrayView[UInt16], at : UInt64) -> Interval {
   let none : Interval = Interval::{ ok: false, least: 0UL, most: 0UL, end: at }
   if (peek(src, at) != 123U) {
     return (none)._bmoon_copy()
@@ -3208,7 +3237,7 @@ fn interval(src : Array[UInt16], at : UInt64) -> Interval {
 }
 
 ///|
-fn quantifier(p : Tree, src : Array[UInt16], node : UInt, before : UInt) -> UInt raise {
+fn quantifier(p : Tree, src : MutArrayView[UInt16], node : UInt, before : UInt) -> UInt raise {
   let c : UInt = peek(src, p.at)
   let mut least : UInt64 = 0UL
   let mut most : UInt64 = @runtime.u64_max
@@ -3254,7 +3283,7 @@ fn quantifier(p : Tree, src : Array[UInt16], node : UInt, before : UInt) -> UInt
 }
 
 ///|
-fn close(p : Tree, src : Array[UInt16]) -> Unit raise {
+fn close(p : Tree, src : MutArrayView[UInt16]) -> Unit raise {
   if (peek(src, p.at) != 41U) {
     refuse("Unterminated group", p.at)
   }
@@ -3262,7 +3291,7 @@ fn close(p : Tree, src : Array[UInt16]) -> Unit raise {
 }
 
 ///|
-fn group(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
+fn group(p : Tree, src : MutArrayView[UInt16], depth : UInt) -> UInt raise {
   p.at += 1UL
   if (peek(src, p.at) != 63U) {
     p.groups += 1U
@@ -3338,7 +3367,7 @@ fn group(p : Tree, src : Array[UInt16], depth : UInt) -> UInt raise {
 }
 
 ///|
-fn capture(p : Tree, src : Array[UInt16], depth : UInt, index : UInt) -> UInt raise {
+fn capture(p : Tree, src : MutArrayView[UInt16], depth : UInt, index : UInt) -> UInt raise {
   let body : UInt = disjunction(p, src, (depth + 1U))
   close(p, src)
   add(p, Node::{ kind: Kind::Group, a: index, b: body, flags: 0, c: 0, d: 0, e: 0 })
@@ -3356,7 +3385,7 @@ fn name_id(p : Tree, name : String) -> UInt {
 }
 
 ///|
-fn group_name(p : Tree, src : Array[UInt16]) -> String raise {
+fn group_name(p : Tree, src : MutArrayView[UInt16]) -> String raise {
   let from : UInt64 = p.at
   let mut name : String = ""
   let mut starts : Array[UInt] = []
@@ -3390,7 +3419,7 @@ fn group_name(p : Tree, src : Array[UInt16]) -> String raise {
           None => []
         }
       }
-      set_has(starts, c)
+      set_has((starts).mut_view(), c)
     } else {
       if parts.is_empty() {
         parts = match property_set("ID_Continue", "", false) {
@@ -3398,7 +3427,7 @@ fn group_name(p : Tree, src : Array[UInt16]) -> String raise {
           None => []
         }
       }
-      (((c == 0x200CU) || (c == 0x200DU)) || set_has(parts, c))
+      (((c == 0x200CU) || (c == 0x200DU)) || set_has((parts).mut_view(), c))
     }
     if !ok {
       refuse("Invalid capture group name", from)
@@ -3414,7 +3443,7 @@ fn is_letter(c : UInt) -> Bool {
 }
 
 ///|
-fn unicode_escape(p : Tree, src : Array[UInt16], braces : Bool) -> UInt {
+fn unicode_escape(p : Tree, src : MutArrayView[UInt16], braces : Bool) -> UInt {
   let from : UInt64 = p.at
   if (braces && (peek(src, p.at) == 123U)) {
     let mut c : UInt = 0U
@@ -3439,18 +3468,18 @@ fn unicode_escape(p : Tree, src : Array[UInt16], braces : Bool) -> UInt {
     return EOF
   }
   p.at += 4UL
-  if ((((braces && (c >= 0xD800U)) && (c < 0xDC00U)) && (peek(src, p.at) == 92U)) && (peek(src, (p.at + 1UL)) == 117U)) {
+  if (braces && (c >= 0xD800U) && (c < 0xDC00U) && (peek(src, p.at) == 92U) && (peek(src, (p.at + 1UL)) == 117U)) {
     let d : UInt = hex_digits(src, (p.at + 2UL), 4UL)
-    if (((d != EOF) && (d >= 0xDC00U)) && (d < 0xE000U)) {
+    if ((d != EOF) && (d >= 0xDC00U) && (d < 0xE000U)) {
       p.at = (from + 10UL)
-      return ((0x10000U + ((c - 0xD800U) << 10)) + (d - 0xDC00U))
+      return ((0x10000U + ((c - 0xD800U) << @runtime.to_i32(10))) + (d - 0xDC00U))
     }
   }
   c
 }
 
 ///|
-fn hex_digits(src : Array[UInt16], at : UInt64, n : UInt64) -> UInt {
+fn hex_digits(src : MutArrayView[UInt16], at : UInt64, n : UInt64) -> UInt {
   let mut c : UInt = 0U
   for i in 0UL..<n {
     let d : UInt = hex_value(peek(src, (at + i)))
@@ -3463,7 +3492,7 @@ fn hex_digits(src : Array[UInt16], at : UInt64, n : UInt64) -> UInt {
 }
 
 ///|
-fn octal(p : Tree, src : Array[UInt16]) -> UInt {
+fn octal(p : Tree, src : MutArrayView[UInt16]) -> UInt {
   let mut c : UInt = 0U
   let mut n : UInt64 = 0UL
   while true {
@@ -3478,7 +3507,7 @@ fn octal(p : Tree, src : Array[UInt16]) -> UInt {
 }
 
 ///|
-fn character_escape(p : Tree, src : Array[UInt16], in_class : Bool) -> UInt raise {
+fn character_escape(p : Tree, src : MutArrayView[UInt16], in_class : Bool) -> UInt raise {
   let c : UInt = point(src, p.at, p.unicode)
   if (c == EOF) {
     refuse("\\ at end of pattern", p.at)
@@ -3502,7 +3531,7 @@ fn character_escape(p : Tree, src : Array[UInt16], in_class : Bool) -> UInt rais
   }
   if (c == 99U) {
     let d : UInt = peek(src, p.at)
-    if ((d != EOF) && (is_letter(d) || ((in_class && !p.unicode) && (is_digit(d) || (d == 95U))))) {
+    if ((d != EOF) && (is_letter(d) || (in_class && !p.unicode && (is_digit(d) || (d == 95U))))) {
       p.at += 1UL
       return (d & 31U)
     }
@@ -3571,7 +3600,7 @@ fn is_syntax(c : UInt) -> Bool {
 }
 
 ///|
-fn atom_escape(p : Tree, src : Array[UInt16]) -> UInt raise {
+fn atom_escape(p : Tree, src : MutArrayView[UInt16]) -> UInt raise {
   p.at += 1UL
   let from : UInt64 = p.at
   let c : UInt = peek(src, p.at)
@@ -3584,7 +3613,7 @@ fn atom_escape(p : Tree, src : Array[UInt16]) -> UInt raise {
     if (n.n <= @runtime.to_u64(p.total)) {
       p.at = n.at
       p.backrefs = true
-      return add(p, Node::{ kind: BackRef, flags: if p.icase {
+      return add(p, Node::{ kind: Kind::BackRef, flags: if p.icase {
         F_ON
       } else {
         (0 : Byte)
@@ -3608,7 +3637,7 @@ fn atom_escape(p : Tree, src : Array[UInt16]) -> UInt raise {
     spend(p, (@runtime.len(p.names) + @runtime.len(p.visible)))
     let id : UInt = name_id(p, name)
     p.backrefs = true
-    return add(p, Node::{ kind: NameRef, flags: if p.icase {
+    return add(p, Node::{ kind: Kind::NameRef, flags: if p.icase {
       F_ON
     } else {
       (0 : Byte)
@@ -3621,7 +3650,7 @@ fn atom_escape(p : Tree, src : Array[UInt16]) -> UInt raise {
 ///|
 fn set_node(p : Tree, s : Array[UInt]) -> UInt {
   if ((@runtime.len(s) == 2UL) && (s[1] == (s[0] + 1U))) {
-    return add(p, Node::{ kind: Char, a: s[0], flags: 0, b: 0, c: 0, d: 0, e: 0 })
+    return add(p, Node::{ kind: Kind::Char, a: s[0], flags: 0, b: 0, c: 0, d: 0, e: 0 })
   }
   let n : UInt64 = @runtime.len(p.sets)
   for i in 0UL..<n {
@@ -3629,11 +3658,11 @@ fn set_node(p : Tree, s : Array[UInt]) -> UInt {
       break
     }
     if ((@runtime.len(p.sets[(i).to_int()]) == @runtime.len(s)) && (p.sets[(i).to_int()] == s)) {
-      return add(p, Node::{ kind: Set, a: @runtime.to_u32(i), flags: 0, b: 0, c: 0, d: 0, e: 0 })
+      return add(p, Node::{ kind: Kind::Set, a: @runtime.to_u32(i), flags: 0, b: 0, c: 0, d: 0, e: 0 })
     }
   }
   p.sets.push(s)
-  add(p, Node::{ kind: Set, a: @runtime.to_u32(n), flags: 0, b: 0, c: 0, d: 0, e: 0 })
+  add(p, Node::{ kind: Kind::Set, a: @runtime.to_u32(n), flags: 0, b: 0, c: 0, d: 0, e: 0 })
 }
 
 ///|
@@ -3647,20 +3676,20 @@ fn load_cases(p : Tree) -> Unit {
 ///|
 fn char_node(p : Tree, c : UInt) -> UInt {
   if !p.icase {
-    return add(p, Node::{ kind: Char, a: c, flags: 0, b: 0, c: 0, d: 0, e: 0 })
+    return add(p, Node::{ kind: Kind::Char, a: c, flags: 0, b: 0, c: 0, d: 0, e: 0 })
   }
   if (c < 128U) {
     if !is_letter(c) {
-      return add(p, Node::{ kind: Char, a: c, flags: 0, b: 0, c: 0, d: 0, e: 0 })
+      return add(p, Node::{ kind: Kind::Char, a: c, flags: 0, b: 0, c: 0, d: 0, e: 0 })
     }
     let l : UInt = (c | 32U)
     if (!p.unicode || ((l != 107U) && (l != 115U))) {
-      return add(p, Node::{ kind: Pair, a: (l - 32U), b: l, flags: 0, c: 0, d: 0, e: 0 })
+      return add(p, Node::{ kind: Kind::Pair, a: (l - 32U), b: l, flags: 0, c: 0, d: 0, e: 0 })
     }
-    return set_node(p, case_closure_ascii([c, (c + 1U)], true))
+    return set_node(p, case_closure_ascii([c, (c + 1U)].mut_view(), true))
   }
   load_cases(p)
-  let to : UInt = canon(p.cases.from, p.cases.to, c)
+  let to : UInt = canon((p.cases.from).mut_view(), (p.cases.to).mut_view(), c)
   let same : Array[UInt] = [c, to]
   for i in 0UL..<@runtime.len(p.cases.to) {
     if (p.cases.to[(i).to_int()] == to) {
@@ -3668,8 +3697,8 @@ fn char_node(p : Tree, c : UInt) -> UInt {
     }
   }
   let s : Array[UInt] = set_of_points(same)
-  if ((((@runtime.len(s) == 4UL) && (s[1] == (s[0] + 1U))) && (s[3] == (s[2] + 1U))) && (s[2] < 0xD800U)) {
-    return add(p, Node::{ kind: Pair, a: s[0], b: s[2], flags: 0, c: 0, d: 0, e: 0 })
+  if ((@runtime.len(s) == 4UL) && (s[1] == (s[0] + 1U)) && (s[3] == (s[2] + 1U)) && (s[2] < 0xD800U)) {
+    return add(p, Node::{ kind: Kind::Pair, a: s[0], b: s[2], flags: 0, c: 0, d: 0, e: 0 })
   }
   set_node(p, s)
 }
@@ -3680,7 +3709,7 @@ fn closed(p : Tree, s : Array[UInt]) -> Array[UInt] {
     return s
   }
   if (s[((@runtime.len(s) - 1UL)).to_int()] <= 128U) {
-    return case_closure_ascii(s, p.unicode)
+    return case_closure_ascii((s).mut_view(), p.unicode)
   }
   load_cases(p)
   case_closure(p.cases, s)
@@ -3711,7 +3740,7 @@ fn class_node(p : Tree, c : ClassSet) -> UInt {
     if p.icase {
       load_cases(p)
     }
-    alts.push(add(p, Node::{ kind: Strings, a, flags: if p.icase {
+    alts.push(add(p, Node::{ kind: Kind::Strings, a, flags: if p.icase {
       F_ON
     } else {
       (0 : Byte)
@@ -3722,7 +3751,7 @@ fn class_node(p : Tree, c : ClassSet) -> UInt {
     alts.push(set_node(p, set))
   }
   if empty {
-    alts.push(add(p, Node::{ kind: Empty, flags: 0, a: 0, b: 0, c: 0, d: 0, e: 0 }))
+    alts.push(add(p, Node::{ kind: Kind::Empty, flags: 0, a: 0, b: 0, c: 0, d: 0, e: 0 }))
   }
   list(p, Kind::Alt, alts)
 }
@@ -3762,7 +3791,7 @@ fn class_letter(p : Tree, c : UInt) -> Bool {
 }
 
 ///|
-fn class_escape(p : Tree, src : Array[UInt16], in_class : Bool) -> ClassSet raise {
+fn class_escape(p : Tree, src : MutArrayView[UInt16], in_class : Bool) -> ClassSet raise {
   let c : UInt = peek(src, p.at)
   p.at += 1UL
   let out : ClassSet = ClassSet::{ set: [], strs: [], may: false }
@@ -3792,28 +3821,32 @@ fn class_escape(p : Tree, src : Array[UInt16], in_class : Bool) -> ClassSet rais
 
 ///|
 fn complement(p : Tree, s : Array[UInt]) -> Array[UInt] {
-  let out : Array[UInt] = set_not(s)
+  let out : Array[UInt] = set_not((s).mut_view())
   if (!p.sets_mode || !p.icase) {
     return out
   }
   load_cases(p)
   let gone : Array[UInt] = p.cases.from.copy()
-  set_op(out, set_of_points(gone), SetOp::Minus)
+  set_op((out).mut_view(), (set_of_points(gone)).mut_view(), SetOp::Minus)
 }
 
 ///|
 fn fold_class(p : Tree, c : ClassSet) -> Unit {
   load_cases(p)
-  c.set = canon_set(p.cases, c.set)
-  for s in c.strs {
-    for i in 0UL..<@runtime.len(s) {
-      s[(i).to_int()] = canon(p.cases.from, p.cases.to, s[(i).to_int()])
+  c.set = canon_set(p.cases, (c.set).mut_view())
+  {
+    let _bmoon_iter = c.strs
+    for _bmoon_i in 0..<@runtime.len(_bmoon_iter).to_int() {
+      let s = _bmoon_iter[_bmoon_i]
+      for i in 0UL..<@runtime.len(s) {
+        s[(i).to_int()] = canon((p.cases.from).mut_view(), (p.cases.to).mut_view(), s[(i).to_int()])
+      }
     }
   }
 }
 
 ///|
-fn property(p : Tree, src : Array[UInt16], not : Bool, in_class : Bool, out : ClassSet) -> Unit raise {
+fn property(p : Tree, src : MutArrayView[UInt16], not : Bool, in_class : Bool, out : ClassSet) -> Unit raise {
   let bad : String = if in_class {
     "Invalid property name in character class"
   } else {
@@ -3866,7 +3899,7 @@ fn property(p : Tree, src : Array[UInt16], not : Bool, in_class : Bool, out : Cl
 }
 
 ///|
-fn class(p : Tree, src : Array[UInt16]) -> UInt raise {
+fn class(p : Tree, src : MutArrayView[UInt16]) -> UInt raise {
   if p.sets_mode {
     let c : ClassSet = class_v(p, src, 0U)
     return class_node(p, c)
@@ -3918,24 +3951,24 @@ fn class(p : Tree, src : Array[UInt16]) -> UInt raise {
   }
   p.at += 1UL
   s = closed(p, s)
-  set_node(p, if not {
-    set_not(s)
+  set_node(p, (if not {
+    set_not((s).mut_view()).mut_view()
   } else {
-    s
-  })
+    s.mut_view()
+  }).to_owned())
 }
 
 ///|
 fn add_atom(s : Ref[Array[UInt]], a : Atom) -> Unit {
   if a.is_set {
-    s.val = set_op(s.val, a.set, SetOp::Or)
+    s.val = set_op((s.val).mut_view(), (a.set).mut_view(), SetOp::Or)
   } else {
     set_add(s, a.c, a.c)
   }
 }
 
 ///|
-fn class_atom(p : Tree, src : Array[UInt16]) -> Atom raise {
+fn class_atom(p : Tree, src : MutArrayView[UInt16]) -> Atom raise {
   let c : UInt = point(src, p.at, p.unicode)
   p.at += width(c)
   if (c != 92U) {
@@ -3978,7 +4011,7 @@ fn is_class_punctuator(c : UInt) -> Bool {
 }
 
 ///|
-fn class_char(p : Tree, src : Array[UInt16]) -> UInt raise {
+fn class_char(p : Tree, src : MutArrayView[UInt16]) -> UInt raise {
   let from : UInt64 = p.at
   let c : UInt = point(src, p.at, true)
   if (c == EOF) {
@@ -4008,7 +4041,7 @@ fn class_char(p : Tree, src : Array[UInt16]) -> UInt raise {
 }
 
 ///|
-fn class_operand(p : Tree, src : Array[UInt16], depth : UInt) -> Operand raise {
+fn class_operand(p : Tree, src : MutArrayView[UInt16], depth : UInt) -> Operand raise {
   let c : UInt = peek(src, p.at)
   if (c == 91U) {
     p.at += 1UL
@@ -4030,7 +4063,7 @@ fn class_operand(p : Tree, src : Array[UInt16], depth : UInt) -> Operand raise {
 }
 
 ///|
-fn class_strings(p : Tree, src : Array[UInt16]) -> ClassSet raise {
+fn class_strings(p : Tree, src : MutArrayView[UInt16]) -> ClassSet raise {
   let out : ClassSet = ClassSet::{ set: [], strs: [], may: false }
   let now : Array[UInt] = []
   while true {
@@ -4059,7 +4092,7 @@ fn class_strings(p : Tree, src : Array[UInt16]) -> ClassSet raise {
 }
 
 ///|
-fn class_v(p : Tree, src : Array[UInt16], depth : UInt) -> ClassSet raise {
+fn class_v(p : Tree, src : MutArrayView[UInt16], depth : UInt) -> ClassSet raise {
   if (depth > MAX_DEPTH) {
     refuse("Regular expression too large", p.at)
   }
@@ -4124,7 +4157,7 @@ fn class_v(p : Tree, src : Array[UInt16], depth : UInt) -> ClassSet raise {
       if p.icase {
         fold_class(p, range)
       }
-      out.set = set_op(out.set, range.set, SetOp::Or)
+      out.set = set_op((out.set).mut_view(), (range.set).mut_view(), SetOp::Or)
       first = false
       continue
     }
@@ -4151,7 +4184,7 @@ fn combine(p : Tree, a : ClassSet, o : Operand, op : SetOp) -> Unit {
       fold_class(p, b)
     }
   }
-  a.set = set_op(a.set, b.set, op)
+  a.set = set_op((a.set).mut_view(), (b.set).mut_view(), op)
   if (op == Or) {
     a.may = (a.may || b.may)
     for s in b.strs {
@@ -4181,7 +4214,7 @@ fn combine(p : Tree, a : ClassSet, o : Operand, op : SetOp) -> Unit {
 
 ///|
 fn in_bits(r : Regex, class : UInt, c : UInt) -> Bool {
-  (((r.bits[(@runtime.to_u64(((class * 4U) + (c >> 6)))).to_int()] >> @runtime.to_i32((c & 63U))) & 1UL) != 0UL)
+  (((r.bits[(@runtime.to_u64(((class * 4U) + (c >> @runtime.to_i32(6))))).to_int()] >> @runtime.to_i32((c & 63U))) & 1UL) != 0UL)
 }
 
 ///|
@@ -4199,14 +4232,14 @@ fn in_wide(r : Regex, class : UInt, c : UInt) -> Bool {
   if (w.kind < (2 : Byte)) {
     return (w.kind == (1 : Byte))
   }
-  let b : Array[UInt] = r.ranges
+  let b : MutArrayView[UInt] = (r.ranges.mut_view()).mut_view()
   let mut lo : UInt64 = @runtime.to_u64(w.from)
   let mut hi : UInt64 = @runtime.to_u64(w.to)
   if (hi > @runtime.len(b)) {
     return false
   }
   while (lo < hi) {
-    let mid : UInt64 = ((lo + hi) >> 1)
+    let mid : UInt64 = ((lo + hi) >> @runtime.to_i32(1))
     if (b[(mid).to_int()] <= c) {
       lo = (mid + 1UL)
     } else {
@@ -4217,7 +4250,7 @@ fn in_wide(r : Regex, class : UInt, c : UInt) -> Bool {
 }
 
 ///|
-fn[T : Unit_] same_text(xs : Array[T], at : UInt64, want : Array[UInt16]) -> Bool {
+fn[T : Unit_] same_text(xs : MutArrayView[T], at : UInt64, want : MutArrayView[UInt16]) -> Bool {
   if ((at + @runtime.len(want)) > @runtime.len(xs)) {
     return false
   }
@@ -4230,41 +4263,41 @@ fn[T : Unit_] same_text(xs : Array[T], at : UInt64, want : Array[UInt16]) -> Boo
 }
 
 ///|
-fn[T : Unit_] point_at(xs : Array[T], i : UInt64) -> UInt {
+fn[T : Unit_] point_at(xs : MutArrayView[T], i : UInt64) -> UInt {
   let c : UInt = T::at(xs, i)
-  if (((T::pairs() && (c >= 0xD800U)) && (c < 0xDC00U)) && ((i + 1UL) < @runtime.len(xs))) {
+  if (T::pairs() && (c >= 0xD800U) && (c < 0xDC00U) && ((i + 1UL) < @runtime.len(xs))) {
     let d : UInt = T::at(xs, (i + 1UL))
     if ((d >= 0xDC00U) && (d < 0xE000U)) {
-      return ((0x10000U + ((c - 0xD800U) << 10)) + (d - 0xDC00U))
+      return ((0x10000U + ((c - 0xD800U) << @runtime.to_i32(10))) + (d - 0xDC00U))
     }
   }
   c
 }
 
 ///|
-fn[T : Unit_] point_before(xs : Array[T], i : UInt64) -> UInt {
+fn[T : Unit_] point_before(xs : MutArrayView[T], i : UInt64) -> UInt {
   let d : UInt = T::at(xs, (i - 1UL))
-  if (((T::pairs() && (d >= 0xDC00U)) && (d < 0xE000U)) && (i >= 2UL)) {
+  if (T::pairs() && (d >= 0xDC00U) && (d < 0xE000U) && (i >= 2UL)) {
     let c : UInt = T::at(xs, (i - 2UL))
     if ((c >= 0xD800U) && (c < 0xDC00U)) {
-      return ((0x10000U + ((c - 0xD800U) << 10)) + (d - 0xDC00U))
+      return ((0x10000U + ((c - 0xD800U) << @runtime.to_i32(10))) + (d - 0xDC00U))
     }
   }
   d
 }
 
 ///|
-fn[T : Unit_] splits_pair(xs : Array[T], i : UInt64) -> Bool {
+fn[T : Unit_] splits_pair(xs : MutArrayView[T], i : UInt64) -> Bool {
   if ((!T::pairs() || (i == 0UL)) || (i >= @runtime.len(xs))) {
     return false
   }
   let c : UInt = T::at(xs, (i - 1UL))
   let d : UInt = T::at(xs, i)
-  ((((c >= 0xD800U) && (c < 0xDC00U)) && (d >= 0xDC00U)) && (d < 0xE000U))
+  ((c >= 0xD800U) && (c < 0xDC00U) && (d >= 0xDC00U) && (d < 0xE000U))
 }
 
 ///|
-fn[T : Unit_] run_points(r : Regex, class : UInt, xs : Array[T], from : UInt64, least : UInt, most : UInt) -> Points {
+fn[T : Unit_] run_points(r : Regex, class : UInt, xs : MutArrayView[T], from : UInt64, least : UInt, most : UInt) -> Points {
   let mut i : UInt64 = from
   let mut n : UInt = 0U
   let mut floor : UInt64 = from
@@ -4284,11 +4317,11 @@ fn[T : Unit_] run_points(r : Regex, class : UInt, xs : Array[T], from : UInt64, 
 
 ///|
 fn re(pattern : String, flags : String) -> Regex raise {
-  compile(@runtime.utf16_utf8_to_utf16(pattern), flags)
+  compile__bmoon_view((@runtime.utf16_utf8_to_utf16(pattern)).mut_view(), flags)
 }
 
 ///|
-fn check_match(pattern : String, flags : String, text : String, expected : Array[Int64]) -> Unit raise {
+fn check_match(pattern : String, flags : String, text : String, expected : MutArrayView[Int64]) -> Unit raise {
   let r = re(pattern, flags)
   let caps : Array[Int64] = []
   let s = Scratch::new()
@@ -4298,30 +4331,30 @@ fn check_match(pattern : String, flags : String, text : String, expected : Array
   } else {
     Outcome::Match
   }
-  if !((r.exec(units, 0UL, caps, s, STEPS) == want)) { abort("assertion failed: (r.exec(units, 0UL, caps, s, STEPS) == want)") }
+  if !((r.exec__bmoon_view((units).mut_view(), 0UL, caps, s, STEPS) == want)) { abort("assertion failed: (r.exec__bmoon_view((units).mut_view(), 0UL, caps, s, STEPS) == want)") }
   if (want == Match) {
-    if !((caps == expected)) { abort("assertion failed: (caps == expected)") }
+    if !(((caps).mut_view() == expected)) { abort("assertion failed: ((caps).mut_view() == expected)") }
   }
-  let bytes : Array[Byte] = []
+  let bytes : Array[Byte] = ([] : Array[Byte])
   for c in units {
     if (c > 255) {
       return
     }
     bytes.push(@runtime.to_u8(c))
   }
-  if !((r.exec(bytes, 0UL, caps, s, STEPS) == want)) { abort("assertion failed: (r.exec(bytes, 0UL, caps, s, STEPS) == want)") }
+  if !((r.exec__bmoon_view((bytes).mut_view(), 0UL, caps, s, STEPS) == want)) { abort("assertion failed: (r.exec__bmoon_view((bytes).mut_view(), 0UL, caps, s, STEPS) == want)") }
   if (want == Match) {
-    if !((caps == expected)) { abort("assertion failed: (caps == expected)") }
+    if !(((caps).mut_view() == expected)) { abort("assertion failed: ((caps).mut_view() == expected)") }
   }
 }
 
 ///|
-fn warm_match(r : Regex, text : Array[Byte], caps : Array[Int64], s : Scratch) -> Outcome {
-  r.exec(text, 0UL, caps, s, STEPS)
+fn warm_match(r : Regex, text : MutArrayView[Byte], caps : Array[Int64], s : Scratch) -> Outcome {
+  r.exec__bmoon_view(text, 0UL, caps, s, STEPS)
 }
 
 ///|
-fn set_op(a : Array[UInt], b : Array[UInt], op : SetOp) -> Array[UInt] {
+fn set_op(a : MutArrayView[UInt], b : MutArrayView[UInt], op : SetOp) -> Array[UInt] {
   let out : Array[UInt] = Array::new(capacity=((@runtime.len(a) + @runtime.len(b))).to_int())
   let mut i : UInt64 = 0UL
   let mut j : UInt64 = 0UL
@@ -4351,8 +4384,8 @@ fn set_op(a : Array[UInt], b : Array[UInt], op : SetOp) -> Array[UInt] {
     let in_a : Bool = ((i & 1UL) == 1UL)
     let in_b : Bool = ((j & 1UL) == 1UL)
     let next : Bool = match op {
-      Or => (in_a || in_b)
-      And => (in_a && in_b)
+      SetOp::Or => (in_a || in_b)
+      SetOp::And => (in_a && in_b)
       SetOp::Minus => (in_a && !in_b)
       SetOp::Xor => (in_a != in_b)
     }
@@ -4365,9 +4398,9 @@ fn set_op(a : Array[UInt], b : Array[UInt], op : SetOp) -> Array[UInt] {
 }
 
 ///|
-fn set_not(a : Array[UInt]) -> Array[UInt] {
+fn set_not(a : MutArrayView[UInt]) -> Array[UInt] {
   let whole : FixedArray[UInt] = [0U, END]
-  set_op(a, Array::from_fixed_array(whole), SetOp::Xor)
+  set_op(a, (whole).mut_view(), SetOp::Xor)
 }
 
 ///|
@@ -4383,15 +4416,15 @@ fn set_add(s : Ref[Array[UInt]], lo : UInt, hi : UInt) -> Unit {
     return
   }
   let one : FixedArray[UInt] = [lo, (hi + 1U)]
-  s.val = set_op(s.val, Array::from_fixed_array(one), SetOp::Or)
+  s.val = set_op((s.val).mut_view(), (one).mut_view(), SetOp::Or)
 }
 
 ///|
-fn set_has(s : Array[UInt], c : UInt) -> Bool {
+fn set_has(s : MutArrayView[UInt], c : UInt) -> Bool {
   let mut lo : UInt64 = 0UL
   let mut hi : UInt64 = @runtime.len(s)
   while (lo < hi) {
-    let mid : UInt64 = ((lo + hi) >> 1)
+    let mid : UInt64 = ((lo + hi) >> @runtime.to_i32(1))
     if (s[(mid).to_int()] <= c) {
       lo = (mid + 1UL)
     } else {
@@ -4418,7 +4451,7 @@ fn set_of_points(points : Array[UInt]) -> Array[UInt] {
 }
 
 ///|
-fn varint(d : Array[Byte], from : UInt64) -> Varint {
+fn varint(d : MutArrayView[Byte], from : UInt64) -> Varint {
   let mut n : UInt = 0U
   let mut shift : UInt = 0U
   let mut at : UInt64 = from
@@ -4435,12 +4468,12 @@ fn varint(d : Array[Byte], from : UInt64) -> Varint {
 }
 
 ///|
-fn inversion(d : Array[Byte]) -> Array[UInt] {
+fn inversion(d : MutArrayView[Byte]) -> Array[UInt] {
   let out : Array[UInt] = []
   let mut at : UInt64 = 0UL
   let mut c : UInt = 0U
   while (at < @runtime.len(d)) {
-    let v : Varint = varint(@runtime.to_byte_array(d), at)
+    let v : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), at)
     c += v.n
     out.push(c)
     at = v.at
@@ -4450,7 +4483,7 @@ fn inversion(d : Array[Byte]) -> Array[UInt] {
 
 ///|
 fn category_set(mask : UInt) -> Array[UInt] {
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.GC)
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_GC))
   let out : Array[UInt] = []
   if (mask == 0U) {
     return out
@@ -4461,9 +4494,9 @@ fn category_set(mask : UInt) -> Array[UInt] {
   while (at < @runtime.len(d)) {
     let b : UInt = @runtime.to_u32(d[(at).to_int()])
     at += 1UL
-    let mut n : UInt = (b >> 5)
+    let mut n : UInt = (b >> @runtime.to_i32(5))
     if (n == 0U) {
-      let v : Varint = varint(@runtime.to_byte_array(d), at)
+      let v : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), at)
       n = (v.n + 8U)
       at = v.at
     }
@@ -4482,13 +4515,13 @@ fn category_set(mask : UInt) -> Array[UInt] {
 
 ///|
 fn script_set(index : UInt64, extended : Bool) -> Array[UInt] {
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.SCRIPT)
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_SCRIPT))
   let out : Array[UInt] = []
   let mut at : UInt64 = 0UL
   let mut c : UInt = 0U
   while (at < @runtime.len(d)) {
     let hit : Bool = (@runtime.to_u64(d[(at).to_int()]) == index)
-    let v : Varint = varint(@runtime.to_byte_array(d), (at + 1UL))
+    let v : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), (at + 1UL))
     at = v.at
     if hit {
       out.push(c)
@@ -4499,13 +4532,13 @@ fn script_set(index : UInt64, extended : Bool) -> Array[UInt] {
   if !extended {
     return out
   }
-  let e : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.SCRIPT_EXT)
+  let e : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_SCRIPT_EXT))
   at = 0UL
   for i in 0UL..<(index + 1UL) {
-    let v : Varint = varint(@runtime.to_byte_array(e), at)
+    let v : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(e)), at)
     let end : UInt64 = (v.at + @runtime.to_u64(v.n))
     if (i == index) {
-      return set_op(out, inversion(@runtime.to_byte_array(@runtime.slice(e, (v.at).to_int(), (end).to_int()))), SetOp::Xor)
+      return set_op((out).mut_view(), (inversion(@runtime.to_byte_view(@runtime.to_byte_view(e.mut_view(start=@runtime.to_i32(v.at), end=@runtime.to_i32(end)))))).mut_view(), SetOp::Xor)
     }
     at = end
   }
@@ -4514,19 +4547,19 @@ fn script_set(index : UInt64, extended : Bool) -> Array[UInt] {
 
 ///|
 fn binary_set(index : UInt64) -> Array[UInt] {
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.BINARY)
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_BINARY))
   let mut at : UInt64 = 0UL
   for i in 0UL..<(index + 1UL) {
     let base : UInt64 = @runtime.to_u64(d[(at).to_int()])
-    let mask : Varint = varint(@runtime.to_byte_array(d), (at + 1UL))
-    let n : Varint = varint(@runtime.to_byte_array(d), mask.at)
+    let mask : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), (at + 1UL))
+    let n : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), mask.at)
     let end : UInt64 = (n.at + @runtime.to_u64(n.n))
     if (i == index) {
-      let s : Array[UInt] = set_op(category_set(mask.n), inversion(@runtime.to_byte_array(@runtime.slice(d, (n.at).to_int(), (end).to_int()))), SetOp::Xor)
+      let s : Array[UInt] = set_op((category_set(mask.n)).mut_view(), (inversion(@runtime.to_byte_view(@runtime.to_byte_view(d.mut_view(start=@runtime.to_i32(n.at), end=@runtime.to_i32(end)))))).mut_view(), SetOp::Xor)
       return if (base == 0UL) {
         s
       } else {
-        set_op(s, binary_set((base - 1UL)), SetOp::Xor)
+        set_op((s).mut_view(), (binary_set((base - 1UL))).mut_view(), SetOp::Xor)
       }
     }
     at = end
@@ -4536,8 +4569,8 @@ fn binary_set(index : UInt64) -> Array[UInt] {
 
 ///|
 fn name_index(list : String, name : String) -> UInt64? {
-  let b : Array[Byte] = @runtime.to_byte_array(list)
-  let want : Array[Byte] = @runtime.to_byte_array(name)
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(list))
+  let want : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(name))
   let mut index : UInt64 = 0UL
   let mut from : UInt64 = 0UL
   if (@runtime.len(want) == 0UL) {
@@ -4546,7 +4579,7 @@ fn name_index(list : String, name : String) -> UInt64? {
   for i in 0UL..<@runtime.len(b) {
     let c : Byte = b[(i).to_int()]
     if ((c == (124 : Byte)) || (c == (59 : Byte))) {
-      if (((i - from) == @runtime.len(want)) && (@runtime.slice(b, (from).to_int(), (i).to_int()) == want)) {
+      if (((i - from) == @runtime.len(want)) && (b.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)) == want)) {
         return Option::Some(index)
       }
       from = (i + 1UL)
@@ -4560,8 +4593,8 @@ fn name_index(list : String, name : String) -> UInt64? {
 
 ///|
 fn category_mask(name : String) -> UInt {
-  let b : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.GC_NAMES)
-  let want : Array[Byte] = @runtime.to_byte_array(name)
+  let b : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.GC_NAMES))
+  let want : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(name))
   let mut from : UInt64 = 0UL
   let mut hit : Bool = false
   let mut mask : UInt = 0U
@@ -4569,7 +4602,7 @@ fn category_mask(name : String) -> UInt {
   for i in 0UL..<@runtime.len(b) {
     let c : Byte = b[(i).to_int()]
     if (c == (61 : Byte)) {
-      hit = (((@runtime.len(want) > 0UL) && ((i - from) == @runtime.len(want))) && (@runtime.slice(b, (from).to_int(), (i).to_int()) == want))
+      hit = ((@runtime.len(want) > 0UL) && ((i - from) == @runtime.len(want)) && (b.mut_view(start=@runtime.to_i32(from), end=@runtime.to_i32(i)) == want))
       digits = true
       mask = 0U
     } else if (c == (59 : Byte)) {
@@ -4597,7 +4630,7 @@ fn property_set(name : String, value : String, has_value : Bool) -> Array[UInt]?
       }
     }
     let extended : Bool = ((name == "Script_Extensions") || (name == "scx"))
-    if ((!extended && (name != "Script")) && (name != "sc")) {
+    if (!extended && (name != "Script") && (name != "sc")) {
       return Option::None
     }
     return match name_index(@js_regexp_data.SCRIPT_NAMES, value) {
@@ -4617,8 +4650,8 @@ fn property_set(name : String, value : String, has_value : Bool) -> Array[UInt]?
 
 ///|
 fn emoji_basic(out : ClassSet) -> Unit {
-  out.set = set_op(out.set, inversion(@runtime.to_byte_array(@js_regexp_data.BASIC_EMOJI)), SetOp::Or)
-  let two : Array[UInt] = inversion(@runtime.to_byte_array(@js_regexp_data.BASIC_EMOJI_VS))
+  out.set = set_op((out.set).mut_view(), (inversion(@runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_BASIC_EMOJI)))).mut_view(), SetOp::Or)
+  let two : Array[UInt] = inversion(@runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_BASIC_EMOJI_VS)))
   let mut i : UInt64 = 0UL
   while ((i + 1UL) < @runtime.len(two)) {
     for c in two[(i).to_int()]..<two[((i + 1UL)).to_int()] {
@@ -4630,7 +4663,7 @@ fn emoji_basic(out : ClassSet) -> Unit {
 
 ///|
 fn emoji_keycap(out : ClassSet) -> Unit {
-  let keys : Bytes = b"#*0123456789"
+  let keys : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(b"#*0123456789"))
   for k in keys {
     out.strs.push([@runtime.to_u32(k), 0xFE0FU, 0x20E3U])
   }
@@ -4638,7 +4671,7 @@ fn emoji_keycap(out : ClassSet) -> Unit {
 
 ///|
 fn emoji_modifier(out : ClassSet) -> Unit {
-  let bases : Array[UInt] = inversion(@runtime.to_byte_array(@js_regexp_data.MODIFIER_BASE))
+  let bases : Array[UInt] = inversion(@runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_MODIFIER_BASE)))
   let mut i : UInt64 = 0UL
   while ((i + 1UL) < @runtime.len(bases)) {
     for c in bases[(i).to_int()]..<bases[((i + 1UL)).to_int()] {
@@ -4652,7 +4685,7 @@ fn emoji_modifier(out : ClassSet) -> Unit {
 
 ///|
 fn emoji_flag(out : ClassSet) -> Unit {
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.FLAGS)
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_FLAGS))
   let mut i : UInt64 = 0UL
   while ((i + 1UL) < @runtime.len(d)) {
     out.strs.push([(0x1F1A5U + @runtime.to_u32(d[(i).to_int()])), (0x1F1A5U + @runtime.to_u32(d[((i + 1UL)).to_int()]))])
@@ -4662,10 +4695,10 @@ fn emoji_flag(out : ClassSet) -> Unit {
 
 ///|
 fn emoji_tag(out : ClassSet) -> Unit {
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.TAGS)
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_TAGS))
   let mut i : UInt64 = 0UL
   while ((i + 5UL) <= @runtime.len(d)) {
-    let s : Array[UInt] = [0x1F3F4]
+    let s : Array[UInt] = [0x1F3F4U]
     for k in 0UL..<5UL {
       s.push((0xE0000U + @runtime.to_u32(d[((i + k)).to_int()])))
     }
@@ -4677,13 +4710,13 @@ fn emoji_tag(out : ClassSet) -> Unit {
 
 ///|
 fn emoji_zwj(out : ClassSet) -> Unit {
-  let letters : Array[UInt] = inversion(@runtime.to_byte_array(@js_regexp_data.ZWJ_ALPHABET))
-  let d : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.ZWJ)
+  let letters : Array[UInt] = inversion(@runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_ZWJ_ALPHABET)))
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_ZWJ))
   let now : Array[UInt] = []
   let mut at : UInt64 = 0UL
   while (at < @runtime.len(d)) {
     let head : UInt64 = @runtime.to_u64(d[(at).to_int()])
-    now.truncate(((head >> 4)).to_int())
+    now.truncate(((head >> @runtime.to_i32(4))).to_int())
     at += 1UL
     for _ in 0UL..<(head & 15UL) {
       now.push(letters[(@runtime.to_u64(d[(at).to_int()])).to_int()])
@@ -4725,33 +4758,33 @@ fn property_strings(name : String, out : ClassSet) -> Bool {
 ///|
 fn load_case_map(unicode : Bool) -> CaseMap {
   let m : CaseMap = CaseMap::{ from: Array::new(capacity=(1600).to_int()), to: Array::new(capacity=(1600).to_int()) }
-  let fold : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.FOLD)
-  let upper : Array[Byte] = @runtime.to_byte_array(@js_regexp_data.UPPER)
+  let fold : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_FOLD))
+  let upper : MutArrayView[Byte] = @runtime.to_byte_view(@runtime.to_byte_view(@js_regexp_data.c_UPPER))
   let n : UInt64 = if unicode {
     @runtime.len(fold)
   } else {
     @runtime.len(upper)
   }
-  let d : Array[Byte] = if unicode {
-    fold
+  let d : MutArrayView[Byte] = @runtime.to_byte_view(if unicode {
+    @runtime.to_byte_view(fold)
   } else {
-    upper
-  }
+    @runtime.to_byte_view(upper)
+  })
   let mut at : UInt64 = 0UL
   let mut c : UInt = 0U
   while (at < n) {
-    let a : Varint = varint(@runtime.to_byte_array(d), at)
-    let k : Varint = varint(@runtime.to_byte_array(d), a.at)
-    let z : Varint = varint(@runtime.to_byte_array(d), k.at)
+    let a : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), at)
+    let k : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), a.at)
+    let z : Varint = varint(@runtime.to_byte_view(@runtime.to_byte_view(d)), k.at)
     at = z.at
     c += a.n
     let stride : UInt = (1U + (k.n & 1U))
     let delta : UInt = if ((z.n & 1U) == 0U) {
-      (z.n >> 1)
+      (z.n >> @runtime.to_i32(1))
     } else {
-      (0U - ((z.n + 1U) >> 1))
+      (0U - ((z.n + 1U) >> @runtime.to_i32(1)))
     }
-    for i in 0U..<(k.n >> 1) {
+    for i in 0U..<(k.n >> @runtime.to_i32(1)) {
       let x : UInt = (c + (i * stride))
       m.from.push(x)
       m.to.push((x + delta))
@@ -4761,18 +4794,18 @@ fn load_case_map(unicode : Bool) -> CaseMap {
 }
 
 ///|
-fn canon(from : Array[UInt], to : Array[UInt], c : UInt) -> UInt {
+fn canon(from : MutArrayView[UInt], to : MutArrayView[UInt], c : UInt) -> UInt {
   let mut lo : UInt64 = 0UL
   let mut hi : UInt64 = @runtime.len(from)
   while (lo < hi) {
-    let mid : UInt64 = ((lo + hi) >> 1)
+    let mid : UInt64 = ((lo + hi) >> @runtime.to_i32(1))
     if (from[(mid).to_int()] < c) {
       lo = (mid + 1UL)
     } else {
       hi = mid
     }
   }
-  if (((lo < @runtime.len(from)) && (from[(lo).to_int()] == c)) && (lo < @runtime.len(to))) {
+  if ((lo < @runtime.len(from)) && (from[(lo).to_int()] == c) && (lo < @runtime.len(to))) {
     to[(lo).to_int()]
   } else {
     c
@@ -4780,7 +4813,7 @@ fn canon(from : Array[UInt], to : Array[UInt], c : UInt) -> UInt {
 }
 
 ///|
-fn canon_set(m : CaseMap, s : Array[UInt]) -> Array[UInt] {
+fn canon_set(m : CaseMap, s : MutArrayView[UInt]) -> Array[UInt] {
   let targets : Array[UInt] = []
   let gone : Array[UInt] = []
   let mut k : UInt64 = 0UL
@@ -4795,13 +4828,13 @@ fn canon_set(m : CaseMap, s : Array[UInt]) -> Array[UInt] {
     }
   }
   if gone.is_empty() {
-    return s.copy()
+    return s.to_owned()
   }
-  set_op(set_op(s, set_of_points(gone), SetOp::Minus), set_of_points(targets), SetOp::Or)
+  set_op((set_op(s, (set_of_points(gone)).mut_view(), SetOp::Minus)).mut_view(), (set_of_points(targets)).mut_view(), SetOp::Or)
 }
 
 ///|
-fn case_delta(m : CaseMap, s : Array[UInt], first_only : Bool) -> Array[UInt] {
+fn case_delta(m : CaseMap, s : MutArrayView[UInt], first_only : Bool) -> Array[UInt] {
   let mut changes : Array[UInt] = []
   let mut k : UInt64 = 0UL
   for i in 0UL..<@runtime.len(m.from) {
@@ -4825,20 +4858,20 @@ fn case_delta(m : CaseMap, s : Array[UInt], first_only : Bool) -> Array[UInt] {
 
 ///|
 fn case_closure(m : CaseMap, s : Array[UInt]) -> Array[UInt] {
-  if case_delta(m, s, true).is_empty() {
+  if case_delta(m, (s).mut_view(), true).is_empty() {
     return s
   }
-  let c = canon_set(m, s)
-  let changes = case_delta(m, c, false)
+  let c = canon_set(m, (s).mut_view())
+  let changes = case_delta(m, (c).mut_view(), false)
   if changes.is_empty() {
     return c
   }
-  set_op(c, changes, SetOp::Xor)
+  set_op((c).mut_view(), (changes).mut_view(), SetOp::Xor)
 }
 
 ///|
-fn case_closure_ascii(s : Array[UInt], unicode : Bool) -> Array[UInt] {
-  let mut out : Array[UInt] = s.copy()
+fn case_closure_ascii(s : MutArrayView[UInt], unicode : Bool) -> Array[UInt] {
+  let mut out : Array[UInt] = s.to_owned()
   for c in 65U..<(90U + 1U) {
     let upper : Bool = set_has(s, c)
     let lower : Bool = set_has(s, (c + 32U))
@@ -4853,10 +4886,10 @@ fn case_closure_ascii(s : Array[UInt], unicode : Bool) -> Array[UInt] {
     { let _ref_0 = Ref(out); let _res = set_add(_ref_0, other, other); out = _ref_0.val; _res }
   }
   if unicode {
-    if set_has(out, 115U) {
+    if set_has((out).mut_view(), 115U) {
       { let _ref_0 = Ref(out); let _res = set_add(_ref_0, 0x17FU, 0x17FU); out = _ref_0.val; _res }
     }
-    if set_has(out, 107U) {
+    if set_has((out).mut_view(), 107U) {
       { let _ref_0 = Ref(out); let _res = set_add(_ref_0, 0x212AU, 0x212AU); out = _ref_0.val; _res }
     }
   }
