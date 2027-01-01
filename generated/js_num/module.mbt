@@ -1014,7 +1014,7 @@ pub fn from_text(t : Array[Byte]) -> Double {
     let mut v : UInt = 0U
     let mut i = a
     while (i < b) {
-      let d = (t[(i).to_int()] - 48)
+      let d = (t[(i).to_int()] - (48 : Byte))
       if (d > (9 : Byte)) {
         break
       }
@@ -1703,7 +1703,7 @@ pub fn cbrt(x : Double) -> Double {
   }
   let r = ((t * t) * (t / x))
   t = (t * ((1.87595182427177009643 + (r * (-1.88497979543377169875 + (r * 1.621429720105354466140)))) + (((r * r) * r) * (-0.758397934778766047437 + (r * 0.145996192886612446982)))))
-  t = @runtime.f64_from_bits(((t.reinterpret_as_uint64() + 0x8000_0000) & 0xFFFF_FFFF_C000_0000UL))
+  t = @runtime.f64_from_bits(((t.reinterpret_as_uint64() + 0x8000_0000UL) & 0xFFFF_FFFF_C000_0000UL))
   let s = (t * t)
   let mut q = (x / s)
   let w = (t + t)
@@ -2500,7 +2500,7 @@ pub fn pow(x : Double, y : Double) -> Double {
   let topx = (ix >> 52)
   let topy = ((iy >> 52) & 0x7FFUL)
   let mut negate = false
-  if (((topx - 1) >= 0x7FEUL) || ((topy - 0x3BE) >= 0x80UL)) {
+  if (((topx - 1UL) >= 0x7FEUL) || ((topy - 0x3BEUL) >= 0x80UL)) {
     if (y == 0.0) {
       return 1.0
     }
@@ -2538,7 +2538,7 @@ pub fn pow(x : Double, y : Double) -> Double {
       negate = (kind == 1U)
       ix = (ix & 0x7FFF_FFFF_FFFF_FFFFUL)
     }
-    if ((topy - 0x3BE) >= 0x80UL) {
+    if ((topy - 0x3BEUL) >= 0x80UL) {
       let mut r : Double = 1.0
       if ((ax != 1.0) && (topy >= 0x3BEUL)) {
         r = if ((ax > 1.0) == (y > 0.0)) {
@@ -2560,10 +2560,10 @@ pub fn pow(x : Double, y : Double) -> Double {
       }
     }
     if ((ix >> 52) == 0UL) {
-      ix = ((ax * 4503599627370496.0).reinterpret_as_uint64() - (52 << 52))
+      ix = ((ax * 4503599627370496.0).reinterpret_as_uint64() - (52UL << 52))
     }
   }
-  let tmp = (ix - 0x3FE6_9555_0000_0000)
+  let tmp = (ix - 0x3FE6_9555_0000_0000UL)
   let i = (((tmp >> 45) & 127UL) * 3UL)
   let kd = @runtime.to_f64((@runtime.to_i64(tmp) >> 52))
   let z = @runtime.f64_from_bits((ix - (tmp & 0xFFF0_0000_0000_0000UL)))
@@ -2586,7 +2586,7 @@ pub fn pow(x : Double, y : Double) -> Double {
   let el = fma(y, tail, fma(hi, y, -eh))
   let abstop = ((eh.reinterpret_as_uint64() >> 52) & 0x7FFUL)
   let mut special = false
-  if ((abstop - 0x3C9) >= 0x3FUL) {
+  if ((abstop - 0x3C9UL) >= 0x3FUL) {
     if (abstop < 0x3C9UL) {
       return if negate {
         -((1.0 + eh))
@@ -2629,10 +2629,10 @@ pub fn pow(x : Double, y : Double) -> Double {
 ///|
 fn pow_special(tmp : Double, sbits : UInt64, ki : UInt64) -> Double {
   if ((ki & 0x8000_0000UL) == 0UL) {
-    let scale = @runtime.f64_from_bits((sbits - (1009 << 52)))
+    let scale = @runtime.f64_from_bits((sbits - (1009UL << 52)))
     return (5.486124068793689e303 * fma(scale, tmp, scale))
   }
-  let b = (sbits + (1022 << 52))
+  let b = (sbits + (1022UL << 52))
   let scale = @runtime.f64_from_bits(b)
   let mut y = fma(scale, tmp, scale)
   if (y.abs() < 1.0) {

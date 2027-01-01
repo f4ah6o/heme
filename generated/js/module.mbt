@@ -5377,6 +5377,17 @@ pub fn store_big(rt : Runtime, n : BigInt) -> Value {
     return rt.new_bigint(@runtime.bigint_is_neg(n), [@runtime.bigint_to_u64_wrapping(n.abs())])
   }
   let s = @runtime.bigint_to_str_radix(n, 16)
+  let _bmoon_sb_s_2 : Array[Byte] = {
+      let mut _bmoon_asc = true
+      let _bmoon_sn = s.length()
+      for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+          if s.code_unit_at(_bmoon_u).to_int() > 0x7f {
+              _bmoon_asc = false
+              break
+          }
+      }
+      if _bmoon_asc { [] } else { @runtime.bytes_of_str(s) }
+  }
   let limbs : Array[UInt64] = []
   let mut i = @runtime.len(s)
   let begin : UInt64 = if @runtime.bigint_is_neg(n) {
@@ -5388,7 +5399,7 @@ pub fn store_big(rt : Runtime, n : BigInt) -> Value {
     let j = @runtime.num_max(begin, @runtime.saturating_sub(i, 16))
     let mut word : UInt64 = 0UL
     for k in j..<i {
-      let c = @runtime.str_byte(s, (k).to_int())
+      let c = (if _bmoon_sb_s_2.length() == 0 { s.code_unit_at((k).to_int()).to_byte() } else { _bmoon_sb_s_2[(k).to_int()] })
       word = ((word << 4) | @runtime.to_u64(if (c <= (57 : Byte)) {
         (c - (48 : Byte))
       } else {
@@ -8370,7 +8381,11 @@ fn template_object(rt : Runtime, unit : UInt, node : UInt) -> Value {
   for o in [raw, cooked] {
     rt.stop_extending(o.ix())
     rt.lock_elems(o.ix(), true)
-    rt.heap[(o.ix()).to_int()] = (rt.heap[(o.ix()).to_int()] | HF_FIXED_LENGTH)
+    {
+      let _bmoon_lhs_arr = rt.heap
+      let _bmoon_lhs_idx = (o.ix()).to_int()
+      _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | HF_FIXED_LENGTH)
+    }
   }
   (cooked)._bmoon_copy()
 }
@@ -13777,7 +13792,11 @@ fn closure(rt : Runtime, number : UInt, env : Value) -> Value {
   rt.set_hidden(f, 0U, Value::raw(@runtime.to_u64(number)))
   rt.set_hidden(f, 1U, env)
   rt.set_hidden(f, 4U, name)
-  rt.heap[(f.ix()).to_int()] = (rt.heap[(f.ix()).to_int()] | HF_LAZY)
+  {
+    let _bmoon_lhs_arr = rt.heap
+    let _bmoon_lhs_idx = (f.ix()).to_int()
+    _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | HF_LAZY)
+  }
   (f)._bmoon_copy()
 }
 
@@ -16386,6 +16405,17 @@ fn ic_char(ch : UInt) -> String {
 ///|
 fn ic_weights(c : IC, input : String) -> ICWeights {
   let s = @runtime.unorm_nfc(input)
+  let _bmoon_sb_s_0 : Array[Byte] = {
+      let mut _bmoon_asc = true
+      let _bmoon_sn = s.length()
+      for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+          if s.code_unit_at(_bmoon_u).to_int() > 0x7f {
+              _bmoon_asc = false
+              break
+          }
+      }
+      if _bmoon_asc { [] } else { @runtime.bytes_of_str(s) }
+  }
   let alphabet = @runtime.str_split(ic_order(c.id), "|")
   let native = ic_native_order(c.id)
   let aliases : Array[UInt] = []
@@ -16434,17 +16464,17 @@ fn ic_weights(c : IC, input : String) -> ICWeights {
     if ((cp >= 48U) && (cp <= 57U)) {
       if numeric {
         skip = at
-        while (((skip < @runtime.len(s)) && (@runtime.str_byte(s, (skip).to_int()) >= (48 : Byte))) && (@runtime.str_byte(s, (skip).to_int()) <= (57 : Byte))) {
+        while (((skip < @runtime.len(s)) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) >= (48 : Byte))) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((skip).to_int()).to_byte() } else { _bmoon_sb_s_0[(skip).to_int()] }) <= (57 : Byte))) {
           skip += 1UL
         }
         let mut start = pos
-        while (((start + 1UL) < skip) && (@runtime.str_byte(s, (start).to_int()) == (48 : Byte))) {
+        while (((start + 1UL) < skip) && ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((start).to_int()).to_byte() } else { _bmoon_sb_s_0[(start).to_int()] }) == (48 : Byte))) {
           start += 1UL
         }
         w.primary.push(200)
         w.primary.push(@runtime.to_u32((skip - start)))
         for j in start..<skip {
-          w.primary.push(@runtime.to_u32(@runtime.str_byte(s, (j).to_int())))
+          w.primary.push(@runtime.to_u32((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((j).to_int()).to_byte() } else { _bmoon_sb_s_0[(j).to_int()] })))
         }
       } else {
         w.primary.push((200U + cp))
@@ -16487,7 +16517,7 @@ fn ic_weights(c : IC, input : String) -> ICWeights {
       accent = 64U
     }
     if (at < @runtime.len(s)) {
-      let next = (@runtime.str_byte(s, (at).to_int()) | (32 : Byte))
+      let next = ((if _bmoon_sb_s_0.length() == 0 { s.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_s_0[(at).to_int()] }) | (32 : Byte))
       if ((((c.id == 9UL) || (c.id == 10UL)) && (lower == "a")) && (next == (97 : Byte))) {
         lower = "å"
         skip = (at + 1UL)
@@ -18580,6 +18610,17 @@ fn ic_date_parts(c : IC, t : Int64) -> Array[ICPart] {
     _ => d.hour
   }
   let spec = ic(c, "_pattern")
+  let _bmoon_sb_spec_8 : Array[Byte] = {
+      let mut _bmoon_asc = true
+      let _bmoon_sn = spec.length()
+      for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+          if spec.code_unit_at(_bmoon_u).to_int() > 0x7f {
+              _bmoon_asc = false
+              break
+          }
+      }
+      if _bmoon_asc { [] } else { @runtime.bytes_of_str(spec) }
+  }
   let nu = ic(c, "numberingSystem")
   let data = @runtime.str_split(ic_skeletons(c.id), "|")
   let names = @runtime.str_split(ic_months(c.id), "|")
@@ -18594,7 +18635,7 @@ fn ic_date_parts(c : IC, t : Int64) -> Array[ICPart] {
     if ((pos + 1UL) >= @runtime.len(spec)) {
       break
     }
-    let tok = @runtime.str_byte(spec, ((pos + 1UL)).to_int())
+    let tok = (if _bmoon_sb_spec_8.length() == 0 { spec.code_unit_at(((pos + 1UL)).to_int()).to_byte() } else { _bmoon_sb_spec_8[((pos + 1UL)).to_int()] })
     i = (pos + 2UL)
     let k = match tok {
       119 | 87 | 118 => "weekday"
@@ -18649,7 +18690,7 @@ fn ic_date_parts(c : IC, t : Int64) -> Array[ICPart] {
           while ((idx > 0UL) && (periods[(idx).to_int()] == "")) {
             idx -= 1UL
           }
-          @runtime.blood_clone(periods[(idx).to_int()])
+          periods[(idx).to_int()]
         }
       }
       101 => {
@@ -20446,7 +20487,7 @@ fn ic_duration(rt : Runtime, c : IC, x : Value, parts : Bool) -> Value raise {
     }
     let d = TpDuration::{ parts: FixedArray::make((10).to_int(), 0.0) }
     let mut any = false
-    for i in [3UL, 4, 8, 7, 5, 1, 9, 6, 2, 0] {
+    for i in [3UL, 4UL, 8UL, 7UL, 5UL, 1UL, 9UL, 6UL, 2UL, 0UL] {
       let v = rt.get_str(x, c_IC_DURATION[(i).to_int()])
       if v.is_undefined() {
         continue
@@ -20629,9 +20670,20 @@ fn ic_magnitude(c : IC, power : Int64) -> (Int64, String) {
       index += 13UL
     }
     let spec = @runtime.str_split(ic_compact(c.id), "|")[(index).to_int()]
+    let _bmoon_sb_spec_2 : Array[Byte] = {
+        let mut _bmoon_asc = true
+        let _bmoon_sn = spec.length()
+        for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+            if spec.code_unit_at(_bmoon_u).to_int() > 0x7f {
+                _bmoon_asc = false
+                break
+            }
+        }
+        if _bmoon_asc { [] } else { @runtime.bytes_of_str(spec) }
+    }
     if (spec != "") {
       let mut i : UInt64 = 0UL
-      while (((i < @runtime.len(spec)) && (@runtime.str_byte(spec, (i).to_int()) >= (48 : Byte))) && (@runtime.str_byte(spec, (i).to_int()) <= (57 : Byte))) {
+      while (((i < @runtime.len(spec)) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) >= (48 : Byte))) && ((if _bmoon_sb_spec_2.length() == 0 { spec.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_spec_2[(i).to_int()] }) <= (57 : Byte))) {
         i += 1UL
       }
       return (try {
@@ -21901,11 +21953,22 @@ pub fn json_message(b : Array[Byte]) -> String {
       } else {
         ""
       }
+      let _bmoon_sb_word_4 : Array[Byte] = {
+          let mut _bmoon_asc = true
+          let _bmoon_sn = word.length()
+          for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+              if word.code_unit_at(_bmoon_u).to_int() > 0x7f {
+                  _bmoon_asc = false
+                  break
+              }
+          }
+          if _bmoon_asc { [] } else { @runtime.bytes_of_str(word) }
+      }
       if word.is_empty() {
         return json_token_message(@runtime.to_byte_array(b), i)
       }
       let mut at : UInt64 = 0UL
-      while (((at < @runtime.len(word)) && (i < @runtime.len(b))) && (b[(i).to_int()] == @runtime.str_byte(word, (at).to_int()))) {
+      while (((at < @runtime.len(word)) && (i < @runtime.len(b))) && (b[(i).to_int()] == (if _bmoon_sb_word_4.length() == 0 { word.code_unit_at((at).to_int()).to_byte() } else { _bmoon_sb_word_4[(at).to_int()] }))) {
         i += 1UL
         at += 1UL
       }
@@ -30222,7 +30285,11 @@ pub fn Runtime::proto_of(rt : Runtime, o : UInt) -> Value raise {
 ///|
 pub fn Runtime::pin_host_prototype(rt : Runtime, v : Value) -> Unit {
   if (rt.class_of(v) == CLASS_HOST) {
-    rt.heap[(v.ix()).to_int()] = (rt.heap[(v.ix()).to_int()] | c_HF_HOST_FIXED_PROTO)
+    {
+      let _bmoon_lhs_arr = rt.heap
+      let _bmoon_lhs_idx = (v.ix()).to_int()
+      _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | c_HF_HOST_FIXED_PROTO)
+    }
   }
 }
 
@@ -31560,7 +31627,7 @@ pub fn Runtime::close(rt : Runtime) -> Unit {
 
 ///|
 fn uninitialized(host : @runtime.WebHost[@js_parse.Program, ScriptCache]) -> Runtime {
-  Runtime::{ private_slots: Map::new(), regexp_cache: RegExpCache::new(), host: host, ret: (c_UNDEFINED)._bmoon_copy(), exc: (c_EMPTY)._bmoon_copy(), new_target: (c_UNDEFINED)._bmoon_copy(), desc: Desc::data(c_UNDEFINED, 0U), keys: [], stack: [], top: 0U, base: 0U, pc: 0U, frames: [], code: [], consts: [], funcs: [], units: [], scope_infos: [], epoch: 1U, depth: 0U, max_depth: 200U, max_stack: 1048576U, fuel: 0, deadline_ns: 0UL, terminated: false, mods: [], realm: 0U, intrinsics: Array::makei((@runtime.to_u64(INTRINSICS)).to_int(), fn(_) { (c_UNDEFINED)._bmoon_copy() }), realms: [], heap: [(@runtime.to_u64(KIND_LIST) << 32), 0], bump: 2U, bump_end: 2U, free_lists: Array::make((33).to_int(), 0), runs: [], latin: [], wide: [], buffers: [], free_buffers: [], buffer_bytes: 0UL, atoms: Array::make((512).to_int(), 0), atom_count: 0UL, shapes: [], tables: [], transitions: Array::makei((128).to_int(), fn(_) { (Transition::{ from: 0U, to: 0U, key: 0UL, flags: 0U })._bmoon_copy() }), transition_count: 0UL, index_protos: false, scratch: [], no_gc: 0U, gc_due: false, debt: 0UL, gc_at: 4194304UL, gc_min: 4194304UL, live_bytes: 0UL, heap_limit: 268435456UL, out_of_memory: false, gc_count: 0UL, gc_ns: 0UL, marks: [], weak: [], kept: Set::new(), live_chars: [], live_wide: [], roots: [], serial: (@runtime.to_u32((@runtime.perf_now_ns() / 1024UL)) | 1U), free_roots: [], jobs: [], next_job: 0UL, unhandled: [], exotic_mod: ExoticMod::{ f: no_exotic }, symbol_registry: [], random: 0UL, wasm: Store::{ realms: [], modules: [], instances: [], mem: [], tables: [], globals: [], tags: [], functions: Map::new() }, peer_heaps: [], call_positions: [], sites: [], handlers: [], coverage_hits: [], sync_hook: Option::None, module_loader: Option::None, modules: ModuleMap::{ waiting: Map::new(), entries: [], ids: Map::new(), referrers: Map::new(), by_unit: Map::new(), source_objects: Map::new(), binary: Map::new(), sources: Map::new(), parsed: Map::new(), dispatcher: NIL }, absent: 0, recursion_guard: false, native_limit: 92, nesting: 0, origin_row: 0, origin_column: 0, core_mods: 0, quick: [], mod_next: 0xFFFF_FFFF, worlds: false, entry: Entry::{ level: 0, young: 0, from: 0, to: 0, latin: 0, wide: 0, handed: 0, clock: 0 }, young: [], handed: 0, sifted_from: 0, sifted_to: 0, open: false, weighed: 0, unweighed: 0, gc_size: 0, over: false, trimmed_pressure: false, asked: false, read_heap: 0, read_rss: 0, gc_stress: false, full_due: false, metadata_bytes: 0, shed_at: SYNTAX_KEPT, promise_mod: 0, response_cells: Map::new(), response_epoch: 0, class_mod: 0, count_jobs: false, job_then: 0, job_assimilate: 0, job_call: 0, joining: [], made: c_UNDEFINED, thrown: c_UNDEFINED, thrown_at: Option::None, made_at: 0, date_zone: @js_date.Zone::utc() }
+  Runtime::{ private_slots: Map::new(), regexp_cache: RegExpCache::new(), host: host, ret: (c_UNDEFINED)._bmoon_copy(), exc: (c_EMPTY)._bmoon_copy(), new_target: (c_UNDEFINED)._bmoon_copy(), desc: Desc::data(c_UNDEFINED, 0U), keys: [], stack: [], top: 0U, base: 0U, pc: 0U, frames: [], code: [], consts: [], funcs: [], units: [], scope_infos: [], epoch: 1U, depth: 0U, max_depth: 200U, max_stack: 1048576U, fuel: 0, deadline_ns: 0UL, terminated: false, mods: [], realm: 0U, intrinsics: Array::makei((@runtime.to_u64(INTRINSICS)).to_int(), fn(_) { (c_UNDEFINED)._bmoon_copy() }), realms: [], heap: [(@runtime.to_u64(KIND_LIST) << 32), 0UL], bump: 2U, bump_end: 2U, free_lists: Array::make((33).to_int(), 0), runs: [], latin: [], wide: [], buffers: [], free_buffers: [], buffer_bytes: 0UL, atoms: Array::make((512).to_int(), 0), atom_count: 0UL, shapes: [], tables: [], transitions: Array::makei((128).to_int(), fn(_) { (Transition::{ from: 0U, to: 0U, key: 0UL, flags: 0U })._bmoon_copy() }), transition_count: 0UL, index_protos: false, scratch: [], no_gc: 0U, gc_due: false, debt: 0UL, gc_at: 4194304UL, gc_min: 4194304UL, live_bytes: 0UL, heap_limit: 268435456UL, out_of_memory: false, gc_count: 0UL, gc_ns: 0UL, marks: [], weak: [], kept: Set::new(), live_chars: [], live_wide: [], roots: [], serial: (@runtime.to_u32((@runtime.perf_now_ns() / 1024UL)) | 1U), free_roots: [], jobs: [], next_job: 0UL, unhandled: [], exotic_mod: ExoticMod::{ f: no_exotic }, symbol_registry: [], random: 0UL, wasm: Store::{ realms: [], modules: [], instances: [], mem: [], tables: [], globals: [], tags: [], functions: Map::new() }, peer_heaps: [], call_positions: [], sites: [], handlers: [], coverage_hits: [], sync_hook: Option::None, module_loader: Option::None, modules: ModuleMap::{ waiting: Map::new(), entries: [], ids: Map::new(), referrers: Map::new(), by_unit: Map::new(), source_objects: Map::new(), binary: Map::new(), sources: Map::new(), parsed: Map::new(), dispatcher: NIL }, absent: 0, recursion_guard: false, native_limit: 92, nesting: 0, origin_row: 0, origin_column: 0, core_mods: 0, quick: [], mod_next: 0xFFFF_FFFF, worlds: false, entry: Entry::{ level: 0, young: 0, from: 0, to: 0, latin: 0, wide: 0, handed: 0, clock: 0 }, young: [], handed: 0, sifted_from: 0, sifted_to: 0, open: false, weighed: 0, unweighed: 0, gc_size: 0, over: false, trimmed_pressure: false, asked: false, read_heap: 0, read_rss: 0, gc_stress: false, full_due: false, metadata_bytes: 0, shed_at: SYNTAX_KEPT, promise_mod: 0, response_cells: Map::new(), response_epoch: 0, class_mod: 0, count_jobs: false, job_then: 0, job_assimilate: 0, job_call: 0, joining: [], made: c_UNDEFINED, thrown: c_UNDEFINED, thrown_at: Option::None, made_at: 0, date_zone: @js_date.Zone::utc() }
 }
 
 ///|
@@ -32671,13 +32738,24 @@ fn rx_groups(rt : Runtime, r : @js_regexp.Regex, items : Array[Value]) -> Value 
 ///|
 fn rx_hex(b : StrBuf, c : UInt, n : UInt) -> Unit {
   let digits : String = "0123456789abcdef"
+  let _bmoon_sb_digits_0 : Array[Byte] = {
+      let mut _bmoon_asc = true
+      let _bmoon_sn = digits.length()
+      for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+          if digits.code_unit_at(_bmoon_u).to_int() > 0x7f {
+              _bmoon_asc = false
+              break
+          }
+      }
+      if _bmoon_asc { [] } else { @runtime.bytes_of_str(digits) }
+  }
   b.push_ascii(if (n == 2U) {
     "\\x"
   } else {
     "\\u"
   })
   for i in 0U..<n {
-    b.push_unit(@runtime.to_u32(@runtime.str_byte(digits, (@runtime.to_u64(((c >> @runtime.to_i32((((n - 1U) - i) * 4U))) & 15U))).to_int())))
+    b.push_unit(@runtime.to_u32((if _bmoon_sb_digits_0.length() == 0 { digits.code_unit_at((@runtime.to_u64(((c >> @runtime.to_i32((((n - 1U) - i) * 4U))) & 15U))).to_int()).to_byte() } else { _bmoon_sb_digits_0[(@runtime.to_u64(((c >> @runtime.to_i32((((n - 1U) - i) * 4U))) & 15U))).to_int()] })))
   }
 }
 
@@ -33586,7 +33664,11 @@ pub fn Runtime::new_symbol(rt : Runtime, description : Value) -> Value {
 ///|
 pub fn Runtime::new_private_name(rt : Runtime, description : Value) -> Key {
   let s = rt.new_symbol(description)
-  rt.heap[(s.ix()).to_int()] = (rt.heap[(s.ix()).to_int()] | HF_PRIVATE)
+  {
+    let _bmoon_lhs_arr = rt.heap
+    let _bmoon_lhs_idx = (s.ix()).to_int()
+    _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | HF_PRIVATE)
+  }
   Key::{ bits: s.bits }
 }
 
@@ -35430,10 +35512,21 @@ fn codec_call(rt : Runtime, id : UInt, a : Args) -> Value raise {
     })._bmoon_copy()
     if (id == 4U) {
       let text = rt.to_utf8(s)
+      let _bmoon_sb_text_0 : Array[Byte] = {
+          let mut _bmoon_asc = true
+          let _bmoon_sn = text.length()
+          for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+              if text.code_unit_at(_bmoon_u).to_int() > 0x7f {
+                  _bmoon_asc = false
+                  break
+              }
+          }
+          if _bmoon_asc { [] } else { @runtime.bytes_of_str(text) }
+      }
       let v = typed_alloc(rt, rt.proto((P_INT8_ARRAY + 1U)), 1U, @runtime.len(text))
       let index = rt.hidden(rt.hidden(v, 0U), 0U).ix()
       for i in 0UL..<@runtime.len(text) {
-        rt.buffers[(index).to_int()][(i).to_int()] = @runtime.str_byte(text, (i).to_int())
+        rt.buffers[(index).to_int()][(i).to_int()] = (if _bmoon_sb_text_0.length() == 0 { text.code_unit_at((i).to_int()).to_byte() } else { _bmoon_sb_text_0[(i).to_int()] })
       }
       return (v)._bmoon_copy()
     }
@@ -35677,7 +35770,7 @@ fn legacy_escape(rt : Runtime, x : Value, encode : Bool) -> Value raise {
         escape_octet(b, u)
       } else {
         b.push_ascii("%u")
-        for sh in [12U, 8, 4, 0] {
+        for sh in [12U, 8U, 4U, 0U] {
           b.push_unit(@runtime.to_u32(@runtime.str_byte("0123456789ABCDEF", (@runtime.to_u64(((u >> @runtime.to_i32(sh)) & 15U))).to_int())))
         }
       }
@@ -35730,7 +35823,11 @@ fn install_temporal(rt : Runtime) -> Unit {
   rt.set_tag(ns, "Temporal")
   rt.define_global("Temporal", ns)
   rt.set_intrinsic((TP_PROTO + 8U), ns)
-  rt.heap[(ns.ix()).to_int()] = (rt.heap[(ns.ix()).to_int()] | HF_LAZY)
+  {
+    let _bmoon_lhs_arr = rt.heap
+    let _bmoon_lhs_idx = (ns.ix()).to_int()
+    _bmoon_lhs_arr[_bmoon_lhs_idx] = (_bmoon_lhs_arr[_bmoon_lhs_idx] | HF_LAZY)
+  }
   rt.install(rt.proto(P_DATE), m, [Def::{ name: "toTemporalInstant", id: 899U, len: 0, kind: Method, safe: false, flags: 5 }])
 }
 
@@ -36328,9 +36425,20 @@ fn tp_fraction(ns : Int64, count : Int64) -> String {
     return ""
   }
   let digits = tp_pad((ns % TP_SEC), 9UL)
+  let _bmoon_sb_digits_1 : Array[Byte] = {
+      let mut _bmoon_asc = true
+      let _bmoon_sn = digits.length()
+      for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+          if digits.code_unit_at(_bmoon_u).to_int() > 0x7f {
+              _bmoon_asc = false
+              break
+          }
+      }
+      if _bmoon_asc { [] } else { @runtime.bytes_of_str(digits) }
+  }
   let mut n : UInt64 = 9UL
   if (count < 0L) {
-    while ((n != 0UL) && (@runtime.str_byte(digits, ((n - 1UL)).to_int()) == (48 : Byte))) {
+    while ((n != 0UL) && ((if _bmoon_sb_digits_1.length() == 0 { digits.code_unit_at(((n - 1UL)).to_int()).to_byte() } else { _bmoon_sb_digits_1[((n - 1UL)).to_int()] }) == (48 : Byte))) {
       n -= 1UL
     }
   } else {
@@ -36866,7 +36974,7 @@ fn tp_era(d : TpDate) -> (String, Int64) {
     }
   }
   if ((c == TP_CAL_JAPANESE) && (y >= 1873L)) {
-    let start = [18730101L, 19120730, 19261225, 19890108, 20190501]
+    let start = [18730101L, 19120730L, 19261225L, 19890108L, 20190501L]
     let stamp = (((y * 10000L) + (d.m * 100L)) + d.d)
     let mut i : UInt = 4U
     while (stamp < start[(i).to_int()]) {
@@ -37177,7 +37285,7 @@ fn tp_duration_fields(rt : Runtime, o : Value, initial : TpDuration) -> TpDurati
   }
   let d = initial
   let mut any = false
-  for i in [3U, 4, 8, 7, 5, 1, 9, 6, 2, 0] {
+  for i in [3U, 4U, 8U, 7U, 5U, 1U, 9U, 6U, 2U, 0U] {
     let v = rt.get_str(o, c_TP_UNITS[(i).to_int()])
     if !v.is_undefined() {
       let n = rt.to_number(v)
@@ -38384,6 +38492,17 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
       return Option::None
     }
     let name = @runtime.slice(text, (from).to_int(), ((s.i - 1UL)).to_int())
+    let _bmoon_sb_name_4 : Array[Byte] = {
+        let mut _bmoon_asc = true
+        let _bmoon_sn = name.length()
+        for _bmoon_u = 0; _bmoon_u < _bmoon_sn; _bmoon_u = _bmoon_u + 1 {
+            if name.code_unit_at(_bmoon_u).to_int() > 0x7f {
+                _bmoon_asc = false
+                break
+            }
+        }
+        if _bmoon_asc { [] } else { @runtime.bytes_of_str(name) }
+    }
     if name.starts_with("u-ca=") {
       if (calendar && (critical || first_critical)) {
         return Option::None
@@ -38412,7 +38531,7 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
         return Option::None
       }
       for j in 0UL..<eq {
-        let c = @runtime.str_byte(name, (j).to_int())
+        let c = (if _bmoon_sb_name_4.length() == 0 { name.code_unit_at((j).to_int()).to_byte() } else { _bmoon_sb_name_4[(j).to_int()] })
         if (((c != (95 : Byte)) && !(((c >= (97 : Byte)) && (c <= (122 : Byte))))) && !(((j != 0UL) && (((c >= (48 : Byte)) && (c <= (57 : Byte))) || (c == (45 : Byte)))))) {
           return Option::None
         }
@@ -38428,8 +38547,8 @@ fn tp_parse(text : String, k : UInt) -> TpParsed? {
         }
       } else {
         for j in 0UL..<@runtime.len(name) {
-          let c = @runtime.str_byte(name, (j).to_int())
-          if (((j == 0UL) || (@runtime.str_byte(name, ((j - 1UL)).to_int()) == (47 : Byte))) && ((c == (47 : Byte)) || ((c >= (48 : Byte)) && (c <= (57 : Byte))))) {
+          let c = (if _bmoon_sb_name_4.length() == 0 { name.code_unit_at((j).to_int()).to_byte() } else { _bmoon_sb_name_4[(j).to_int()] })
+          if (((j == 0UL) || ((if _bmoon_sb_name_4.length() == 0 { name.code_unit_at(((j - 1UL)).to_int()).to_byte() } else { _bmoon_sb_name_4[((j - 1UL)).to_int()] }) == (47 : Byte))) && ((c == (47 : Byte)) || ((c >= (48 : Byte)) && (c <= (57 : Byte))))) {
             return Option::None
           }
           if (((!(((c >= (97 : Byte)) && (c <= (122 : Byte)))) && !(((c >= (65 : Byte)) && (c <= (90 : Byte))))) && !(((c >= (48 : Byte)) && (c <= (57 : Byte))))) && !((c is (47 | 95 | 45 | 43 | 46)))) {
@@ -38471,7 +38590,7 @@ fn tp_calendar(rt : Runtime, v : Value) -> UInt raise {
     return 0
   }
   if !v.is_string() {
-    for k in [1U, 3, 4, 5, 6] {
+    for k in [1U, 3U, 4U, 5U, 6U] {
       if rt.is_state(v, (TP_STATE + k)) {
         return tp_load(rt, v).cal
       }
@@ -38482,7 +38601,7 @@ fn tp_calendar(rt : Runtime, v : Value) -> UInt raise {
   if (tp_cal_id(@runtime.text_ascii_lower(name)) is Option::Some(id)) {
     return id
   }
-  for kind in [1U, 4, 5, 0, 2] {
+  for kind in [1U, 4U, 5U, 0U, 2U] {
     if (tp_parse(name, kind) is Option::Some(parsed)) {
       if (tp_cal_id(parsed.calendar) is Option::Some(id)) {
         return id
@@ -38683,7 +38802,7 @@ fn tp_fields(rt : Runtime, k : UInt, bag : Value, opts : Value, initial : TpTime
   let has_date = (k != 2U)
   let has_time = (((k == 2U) || (k == 3U)) || (k == 6U))
   let mut offset : Int64? = Option::None
-  for field in [6U, 12, 0, 4, 3, 1, 7, 8, 5, 9, 2, 10, 11] {
+  for field in [6U, 12U, 0U, 4U, 3U, 1U, 7U, 8U, 5U, 9U, 2U, 10U, 11U] {
     if (field == 12U) {
       if tp_has_era(cal) {
         tp_read_era(rt, bag, f)

@@ -31,6 +31,8 @@ jobs:
         run: |
           set -euo pipefail
           bash -n scripts/regenerate.sh
+          node --check scripts/release_version.mjs
+          node --check scripts/audit_mooncakes_package.mjs
           node -e "JSON.parse(require('fs').readFileSync('upstream.lock', 'utf8'))"
           test -z "$(git status --porcelain)"
 
@@ -40,10 +42,10 @@ jobs:
           ./scripts/regenerate.sh --verify-only
           test -z "$(git status --porcelain)"
 
-  engine-and-consumer:
-    name: test runtime, engine & external consumer (native, js, wasm-gc)
+  release-tooling-and-package-audit:
+    name: release script tests & Mooncakes package audit
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -55,14 +57,54 @@ jobs:
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
 
-      - name: Check and test runtime (native, js, wasm-gc)
+      - name: Test release scripts
+        run: node --test scripts/release_version_test.mjs
+
+      - name: Verify version references
+        run: node scripts/release_version.mjs verify
+
+      - name: Update dependencies and audit Mooncakes package contents
         run: |
           set -euo pipefail
-          moon version --all
-          moon check runtime --deny-warn
-          moon test runtime --target native
-          moon test runtime --target js
-          moon test runtime --target wasm-gc
+          moon update
+          if ! moon package --list > /tmp/package-list.txt 2>&1; then
+            cat /tmp/package-list.txt
+            exit 1
+          fi
+          cat /tmp/package-list.txt
+          node scripts/audit_mooncakes_package.mjs /tmp/package-list.txt
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "Dirty git status after moon update/package audit:"
+            echo "${status}"
+            exit 1
+          fi
+
+  engine-and-consumer:
+    name: test engine & external consumer (native, js, wasm-gc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Update MoonBit dependencies
+        run: |
+          set -euo pipefail
+          moon update
+          status="$(git status --porcelain)"
+          if [ -n "${status}" ]; then
+            echo "Dirty git status after moon update:"
+            echo "${status}"
+            exit 1
+          fi
 
       - name: Test f4ah6o/heme/engine (native mandatory + js, wasm-gc)
         run: |
@@ -84,6 +126,7 @@ jobs:
         working-directory: examples/consumer_check
         run: |
           set -euo pipefail
+          moon update
           run_moon() {
             local log="/tmp/heme_consumer.log"
             if ! "$@" > "${log}" 2>&1; then

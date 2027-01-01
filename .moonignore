@@ -1,0 +1,7 @@
+# Development-only files not needed by consumers of f4ah6o/heme.
+/.github/
+/examples/
+/scripts/
+/moon.work
+/_build/
+/target/

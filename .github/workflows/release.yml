@@ -1,0 +1,196 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment (none reuses the current version)
+        type: choice
+        required: true
+        default: patch
+        options: [patch, minor, major, none]
+      dry_run:
+        description: Validate without committing, tagging, releasing, or publishing
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: bump and release f4ah6o/heme
+    if: github.ref == 'refs/heads/main' && github.repository == 'f4ah6o/heme'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+
+      - name: Bump or verify version
+        id: version
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force --quiet
+          git fetch origin main --quiet
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::Checkout is not current origin/main. Re-run the workflow from main."
+            exit 1
+          fi
+          if [ "${BUMP}" = "none" ]; then
+            version="$(node scripts/release_version.mjs verify)"
+          else
+            version="$(node scripts/release_version.mjs bump "${BUMP}")"
+          fi
+          node scripts/release_version.mjs verify >/dev/null
+          tag="v${version}"
+          if [ "${BUMP}" != "none" ] && git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "::error::Tag ${tag} already exists; choose a different bump."
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Release candidate: f4ah6o/heme@${version} (${tag})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          node --test scripts/release_version_test.mjs
+          node scripts/release_version.mjs verify
+          ./scripts/regenerate.sh --verify-only
+          moon update
+          (cd examples/consumer_check && moon update)
+          run_moon() {
+            local log="/tmp/heme_release_step.log"
+            if ! "$@" > "${log}" 2>&1; then
+              awk '/^Error:/{p=1} /^Warning:/{p=0} p{print}' "${log}" | head -n 200
+              tail -n 60 "${log}"
+              exit 1
+            fi
+            grep -v 'Warning:' "${log}" | tail -n 60 || true
+          }
+          run_moon moon test -v engine --target native --release
+          run_moon moon test -v engine --target js --release
+          run_moon moon test -v engine --target wasm-gc --release
+          (
+            cd examples/consumer_check
+            run_moon moon test -v . --target native --release
+            run_moon moon test -v . --target js --release
+            run_moon moon test -v . --target wasm-gc --release
+          )
+          if ! moon package --list > /tmp/package-list.txt 2>&1; then
+            cat /tmp/package-list.txt
+            exit 1
+          fi
+          cat /tmp/package-list.txt
+          node scripts/audit_mooncakes_package.mjs /tmp/package-list.txt
+          status="$(git status --porcelain)"
+          if [ "${BUMP}" != "none" ]; then
+            unexpected="$(printf '%s\n' "${status}" | grep -vE '^ M (moon\.mod|examples/consumer_check/moon\.mod|README\.md)$' || true)"
+          else
+            unexpected="${status}"
+          fi
+          if [ -n "${unexpected}" ]; then
+            echo "::error::Unexpected working tree changes after validation:"
+            echo "${unexpected}"
+            git diff --stat || true
+            exit 1
+          fi
+
+      - name: Report dry run
+        if: ${{ inputs.dry_run }}
+        shell: bash
+        run: echo "Dry run passed. Nothing committed, tagged, released, or published." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit version bump and push to main
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          base_head="$(git rev-parse HEAD)"
+          committed="false"
+          if [ "${BUMP}" != "none" ]; then
+            git add moon.mod examples/consumer_check/moon.mod README.md
+            if git diff --cached --quiet; then
+              echo "No version changes to commit"
+            else
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "chore(release): ${TAG}"
+              committed="true"
+            fi
+          fi
+          remote_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "${remote_main}" != "${base_head}" ]; then
+            echo "::error::main moved while preparing the release (remote ${remote_main}, base ${base_head}). Re-run the workflow."
+            exit 1
+          fi
+          if [ "${committed}" = "true" ]; then
+            git push origin HEAD:main
+          else
+            echo "No version commit to push; remote main matches base_head ${base_head}."
+          fi
+
+      - name: Create tag and GitHub Release
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force --quiet
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            tagged="$(git rev-list -n 1 "refs/tags/${TAG}")"
+            if [ "${tagged}" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Tag ${TAG} points at ${tagged}, not HEAD $(git rev-parse HEAD)"
+              exit 1
+            fi
+            echo "Reusing existing tag ${TAG}"
+          else
+            git tag "${TAG}"
+            git push origin "refs/tags/${TAG}"
+          fi
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Reusing existing GitHub Release ${TAG}"
+          else
+            gh release create "${TAG}" --verify-tag --generate-notes --title "${TAG}"
+          fi
+
+  publish:
+    name: publish f4ah6o/heme
+    needs: release
+    if: ${{ !inputs.dry_run }}
+    uses: ./.github/workflows/publish-mooncakes.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+      ref: refs/tags/${{ needs.release.outputs.tag }}
+    secrets:
+      MOONCAKES_CREDENTIALS_JSON: ${{ secrets.MOONCAKES_CREDENTIALS_JSON }}

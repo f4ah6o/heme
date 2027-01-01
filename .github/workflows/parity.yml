@@ -22,8 +22,13 @@ jobs:
       - name: Run upstream 391 transpiled tests in isolated directory
         run: |
           set -euo pipefail
+          HEME_DIR="$(pwd)"
+          HEME_VERSION=$(node scripts/release_version.mjs current)
           BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
           BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
+          BMOON_VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.version)")
+          BMOON_RUNTIME_PKG=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).options.runtime_pkg)")
+          BMOON_EMIT_MODULES=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).options.emit_modules)")
           BB_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.blood_browser.repo + '.git')")
           BB_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.blood_browser.commit)")
 
@@ -38,12 +43,19 @@ jobs:
           git -C /tmp/blood-browser checkout --detach FETCH_HEAD
 
           mkdir -p /tmp/heme_391/generated
-          cp -r runtime /tmp/heme_391/runtime
-          cat > /tmp/heme_391/moon.mod << 'EOF'
-          name = "f4ah6o/heme"
-          version = "0.1.0"
-          preferred_target = "native"
-          EOF
+          HEME_VERSION="${HEME_VERSION}" BMOON_VERSION="${BMOON_VERSION}" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("/tmp/heme_391/moon.mod", [
+              "name = \"f4ah6o/heme\"",
+              `version = "${process.env.HEME_VERSION}"`,
+              "preferred_target = \"native\"",
+              "",
+              "import {",
+              `  "f4ah6o/bmoon@${process.env.BMOON_VERSION}",`,
+              "}",
+              "",
+            ].join("\n"));
+          '
 
           (cd /tmp/bmoon && \
             BMOON_CORPUS_DIR=/tmp/blood-browser/pkg/engine/js \
@@ -53,11 +65,12 @@ jobs:
             BMOON_MIN_EMITTED_TESTS=391 \
             BMOON_OUT_DIR=/tmp/heme_391/generated \
             BMOON_PKG_PREFIX=f4ah6o/heme/generated \
-            BMOON_RUNTIME_PKG=f4ah6o/heme/runtime \
-            BMOON_EMIT_MODULES=js.regexp.data,js.json,js.num,js.big,js.date,js.regexp,js.parse,js \
+            BMOON_RUNTIME_PKG="${BMOON_RUNTIME_PKG}" \
+            BMOON_EMIT_MODULES="${BMOON_EMIT_MODULES}" \
             moon run tools/corpus_check --target js | tee /tmp/corpus_check_391.log)
 
           cd /tmp/heme_391
+          moon update
           : > /tmp/heme_391_all.log
           for pkg in js_json js_num js_big js_date js_regexp js_parse js; do
             echo "=== Testing generated/${pkg} ==="
@@ -69,6 +82,7 @@ jobs:
           echo "UPSTREAM_391_SUMMARY executed=${EXECUTED} passed=${PASSED} failed=${FAILED}"
           test "${FAILED}" -eq 0
           test "${PASSED}" -ge 391
+          test -z "$(git -C "${HEME_DIR}" status --porcelain)"
 
   differential-240:
     name: parity — Node 24 differential 240 (native, js, wasm-gc, wasm)
@@ -89,6 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           HEME_DIR="$(pwd)"
+          HEME_VERSION=$(node scripts/release_version.mjs current)
           BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
           BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
 
@@ -98,20 +113,28 @@ jobs:
           git -C /tmp/bmoon checkout --detach FETCH_HEAD
 
           mkdir -p /tmp/heme_diff_ws/diff_runner
-          cat > /tmp/heme_diff_ws/moon.work << EOF
-          members = [
-            ".",
-            "${HEME_DIR}",
-          ]
-          EOF
-          cat > /tmp/heme_diff_ws/moon.mod << 'EOF'
-          name = "f4ah6o/heme_diff_runner"
-          version = "0.1.0"
-          import {
-            "f4ah6o/heme@0.1.0",
-          }
-          preferred_target = "native"
-          EOF
+          HEME_DIR="${HEME_DIR}" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("/tmp/heme_diff_ws/moon.work", [
+              "members = [",
+              "  \".\",",
+              `  "${process.env.HEME_DIR}",`,
+              "]",
+              "",
+            ].join("\n"));
+          '
+          HEME_VERSION="${HEME_VERSION}" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("/tmp/heme_diff_ws/moon.mod", [
+              "name = \"f4ah6o/heme_diff_runner\"",
+              "version = \"0.1.0\"",
+              "import {",
+              `  "f4ah6o/heme@${process.env.HEME_VERSION}",`,
+              "}",
+              "preferred_target = \"native\"",
+              "",
+            ].join("\n"));
+          '
           cat > /tmp/heme_diff_ws/diff_runner/moon.pkg << 'EOF'
           import {
             "f4ah6o/heme/engine",
@@ -133,6 +156,7 @@ jobs:
           node /tmp/bmoon/scripts/run_node_ref.mjs /tmp/bmoon/tests/differential/corpus.json /tmp/diff_out/node24.jsonl
 
           cd /tmp/heme_diff_ws
+          moon update
           for target in native js wasm-gc wasm; do
             echo "=== Running differential runner on ${target} ==="
             moon run diff_runner --target "${target}" --release > "/tmp/diff_out/heme_${target}.jsonl" 2> "/tmp/diff_out/heme_${target}.err"
@@ -146,6 +170,7 @@ jobs:
             --wasmgc /tmp/diff_out/heme_wasm-gc.jsonl \
             --wasm /tmp/diff_out/heme_wasm.jsonl \
             --known /tmp/bmoon/tests/differential/known_diffs.json | tee /tmp/diff_out/report.txt
+          test -z "$(git -C "${HEME_DIR}" status --porcelain)"
 
       - name: Upload differential report
         if: always()
@@ -173,6 +198,7 @@ jobs:
         run: |
           set -euo pipefail
           HEME_DIR="$(pwd)"
+          HEME_VERSION=$(node scripts/release_version.mjs current)
           BMOON_REPO=$(node -e "const l=JSON.parse(require('fs').readFileSync('upstream.lock','utf8')); console.log('https://github.com/' + l.upstream.bmoon.repo + '.git')")
           BMOON_COMMIT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('upstream.lock','utf8')).upstream.bmoon.commit)")
 
@@ -182,20 +208,28 @@ jobs:
           git -C /tmp/bmoon checkout --detach FETCH_HEAD
 
           mkdir -p /tmp/heme_cli_ws/cli
-          cat > /tmp/heme_cli_ws/moon.work << EOF
-          members = [
-            ".",
-            "${HEME_DIR}",
-          ]
-          EOF
-          cat > /tmp/heme_cli_ws/moon.mod << 'EOF'
-          name = "f4ah6o/heme_test262_cli"
-          version = "0.1.0"
-          import {
-            "f4ah6o/heme@0.1.0",
-          }
-          preferred_target = "native"
-          EOF
+          HEME_DIR="${HEME_DIR}" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("/tmp/heme_cli_ws/moon.work", [
+              "members = [",
+              "  \".\",",
+              `  "${process.env.HEME_DIR}",`,
+              "]",
+              "",
+            ].join("\n"));
+          '
+          HEME_VERSION="${HEME_VERSION}" node -e '
+            const fs = require("fs");
+            fs.writeFileSync("/tmp/heme_cli_ws/moon.mod", [
+              "name = \"f4ah6o/heme_test262_cli\"",
+              "version = \"0.1.0\"",
+              "import {",
+              `  "f4ah6o/heme@${process.env.HEME_VERSION}",`,
+              "}",
+              "preferred_target = \"native\"",
+              "",
+            ].join("\n"));
+          '
           cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/host_native.mbt /tmp/heme_cli_ws/cli/
           cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/host_stubs.c /tmp/heme_cli_ws/cli/
           cp /tmp/bmoon/packages/bmoon_js/cmd/bmoon_js/main.mbt /tmp/heme_cli_ws/cli/
@@ -218,6 +252,7 @@ jobs:
             fs.writeFileSync(p, s);
           '
 
+          (cd /tmp/heme_cli_ws && moon update)
           (cd /tmp/heme_cli_ws && moon build cli --target native --release)
           BIN=$(find /tmp/heme_cli_ws/_build/native/release/build -maxdepth 5 -type f \( -name 'cli.exe' -o -name 'cli' \) | head -n 1)
           test -x "${BIN}"
@@ -245,6 +280,7 @@ jobs:
 
           cat /tmp/test262-out/summary.json
           node /tmp/bmoon/scripts/check_test262_ratchet.mjs /tmp/test262-out/summary.json /tmp/bmoon/docs/test262/baseline.json
+          test -z "$(git -C "${HEME_DIR}" status --porcelain)"
 
       - name: Upload Test262 report artifacts
         if: always()
