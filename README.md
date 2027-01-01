@@ -3,7 +3,7 @@
 `f4ah6o/heme` is a standalone Pure MoonBit JavaScript engine whose generated packages (`generated/`) are mechanically transpiled from unmodified `context-dot-dev/blood-browser` (`pkg/engine/js`) using `f4ah6o/bmoon`, with public embeddable API `f4ah6o/heme/engine`.
 
 - **Public surface**: import `f4ah6o/heme/engine` (`Engine`, `Context`, `JsValue`, `JsHandle`, `JsError`, `EngineError`). Generated internal packages under `generated/` are not part of the public API.
-- **Runtime dependency**: `runtime/` is not vendored in this repository. `f4ah6o/heme` declares `f4ah6o/bmoon@0.1.1` as a normal MoonBit module dependency and imports its runtime as `f4ah6o/bmoon/runtime` from Mooncakes. If Mooncakes cannot resolve that dependency, the build fails explicitly; there is no vendored fallback.
+- **Runtime dependency**: `runtime/` is not vendored in this repository. `f4ah6o/heme` declares `f4ah6o/bmoon@0.1.2` as a normal MoonBit module dependency and imports its runtime as `f4ah6o/bmoon/runtime` from Mooncakes. If Mooncakes cannot resolve that dependency, the build fails explicitly; there is no vendored fallback.
 - **No consumer-time regeneration**: consumer builds compile committed production packages directly without fetching upstream repositories or running codegen. Only the regeneration scripts check out the pinned upstream sources.
 - **Deterministic regeneration**: `upstream.lock` records the pinned `blood-browser` and `bmoon` commits, the `bmoon` version, generation options, toolchain metadata, and SHA-256 digests of `generated/`. The pinned `bmoon` source is used only for regeneration; generated packages and `engine/` import the runtime from Mooncakes. Verify with `./scripts/regenerate.sh --verify-only` or regenerate with `./scripts/regenerate.sh --write`.
 - **Independent Test262 CI**: `.github/workflows/test262.yml` tests `f4ah6o/heme/engine` directly via the isolated test-only CLI (`tools/test262_cli/`) against pinned `tc39/test262` (`test262/config.json`). The CLI uses heme's Mooncakes dependency on `f4ah6o/bmoon/runtime`; it does not invoke bmoon codegen. PRs run ratchet negative tests and the deterministic 60-case smoke suite (`test262/smoke_cases.txt`); `main` pushes, weekly schedules, and manual dispatches run the full 47,995-case suite with isolated timeout re-verification and case-ID-level regression ratchets.
@@ -14,14 +14,14 @@
 Add heme to a MoonBit module:
 
 ```toml
-# Transitive runtime dependency: f4ah6o/bmoon@0.1.1 (f4ah6o/bmoon/runtime).
+# Transitive runtime dependency: f4ah6o/bmoon@0.1.2 (f4ah6o/bmoon/runtime).
 # Consumers declare only heme; a heme release bump updates only f4ah6o/heme@0.1.1.
 import {
   "f4ah6o/heme@0.1.1",
 }
 ```
 
-The runtime is resolved transitively as `f4ah6o/bmoon@0.1.1` (`f4ah6o/bmoon/runtime`); consumers do not declare `bmoon` directly. Both pins are shown here to document the dependency relationship, and a heme version bump changes only the `f4ah6o/heme@...` pin.
+The runtime is resolved transitively as `f4ah6o/bmoon@0.1.2` (`f4ah6o/bmoon/runtime`); consumers do not declare `bmoon` directly. Both pins are shown here to document the dependency relationship, and a heme version bump changes only the `f4ah6o/heme@...` pin.
 
 ## Regeneration and parity
 
