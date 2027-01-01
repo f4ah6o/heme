@@ -1,8 +1,9 @@
 {
   "schema_version": 2,
   "test262_commit": "3bdf15a6e251c469fea90cc613486b84272785a7",
+  "case_id_sha256": "fed6fbe1b4b7c2549880aec6f1ea3b65ff4d1f5bb4704f554b7e022532c59910",
   "blood_browser_commit": "b19ecb0e0e1c3501ef0f910569a9e6e826faf8fb",
-  "measured_run_id": 52695084210,
+  "measured_run_id": 53127190810,
   "measured_totals": {
     "total": 47995,
     "executed": 47163,
@@ -15,9 +16,18 @@
     "pass_rate_executed": 97.66,
     "pass_rate_total": 95.97
   },
+  "measured_raw_parallel_totals": {
+    "timeout_ms": 1500,
+    "workers": 4,
+    "pass": 46042,
+    "timeout": 19,
+    "isolated_recovered_pass": 17,
+    "isolated_persistent_timeout": 2
+  },
   "min_total": 47995,
   "min_pass": 46048,
   "max_timeout": 13,
+  "max_raw_timeout": 50,
   "max_crash": 0,
   "max_transpiler_shim": 0,
   "category_min_pass": {

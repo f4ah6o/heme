@@ -713,11 +713,7 @@ async function main() {
 
     if (res.status !== "PASS") {
       const caseId = `${res.path}#${res.variant}`;
-      nonPassCases[caseId] = {
-        status: res.status,
-        reason: res.reason || res.skipReason || "",
-        cause: res.cause || "",
-      };
+      nonPassCases[caseId] = res.status;
     }
 
     if (res.status !== "PASS" && res.status !== "NOT_RUN") {
@@ -909,7 +905,7 @@ async function main() {
       sortedNonPass[k] = nonPassCases[k];
     }
     const nonPassDoc = {
-      schema_version: 1,
+      schema_version: 2,
       test262_commit: pinnedCommit,
       case_id_sha256: caseIdSha256,
       total_cases: totals.total,
