@@ -166,8 +166,10 @@ pub struct Context {
   mut instruction_budget : UInt64
   mut timeout_ms : UInt64
   mut host_mod_id : UInt?
+  mut host_str_mod_id : UInt?
   mut host_ctx_slot : Int?
   host_fns : Array[(HostCall) -> JsValue raise HostError]
+  host_str_fns : Array[(String) -> String raise HostError]
   promises : Array[PromiseSlot]
   free_promise_slots : Array[Int]
   host_queue : Array[PendingSettlement]
@@ -254,8 +256,10 @@ fn Context::new_with_runtime(
     instruction_budget: config.instruction_budget,
     timeout_ms: config.timeout_ms,
     host_mod_id: None,
+    host_str_mod_id: None,
     host_ctx_slot: None,
     host_fns: [],
+    host_str_fns: [],
     promises: [],
     free_promise_slots: [],
     host_queue: [],
@@ -342,6 +346,7 @@ fn Context::finalize_dispose(self : Context) -> Unit {
   }
   self.free_root_slots.clear()
   self.host_fns.clear()
+  self.host_str_fns.clear()
   self.release_host_ctx_slot()
   self.promises.clear()
   self.free_promise_slots.clear()
@@ -985,6 +990,96 @@ pub fn Context::call_function(
   try {
     let res = self.rt.call(f_raw, this_raw, raw_args)
     let out = self.from_raw(res)
+    self.in_call_depth = self.in_call_depth - 1
+    match guard_state {
+      Some(gs) => end_limits(gs)
+      None => ()
+    }
+    if self.in_call_depth == 0 && self.dispose_pending {
+      self.finalize_dispose()
+    }
+    out
+  } catch {
+    @js.Throw(v~) => {
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
+      raise EngineError(self.extract_error(v, "<call>"))
+    }
+    err => {
+      self.in_call_depth = self.in_call_depth - 1
+      match guard_state {
+        Some(gs) => end_limits(gs)
+        None => ()
+      }
+      if self.in_call_depth == 0 && self.dispose_pending {
+        self.finalize_dispose()
+      }
+      raise EngineError(unexpected_error(err, "<call>"))
+    }
+  }
+}
+
+///|
+fn Context::raw_to_string_result(self : Context, v : @js.Value) -> String? {
+  if v.is_undefined() {
+    None
+  } else if v.is_null() {
+    Some("null")
+  } else if v.is_bool() {
+    Some(if v.bits == @js.c_TRUE.bits { "true" } else { "false" })
+  } else if v.is_number() {
+    Some(format_number(v.as_num()))
+  } else if v.is_string() {
+    Some(self.rt.to_utf8(v))
+  } else {
+    None
+  }
+}
+
+///|
+/// Call a JavaScript function with string arguments and return the primitive
+/// result as a string without rooting it. Non-string primitive results are
+/// converted to their JavaScript string form; objects, functions, symbols,
+/// BigInts, and undefined yield None. The receiver is undefined (so
+/// non-strict callees observe globalThis).
+pub fn Context::call_function_str(
+  self : Context,
+  callee : JsHandle,
+  args : Array[String],
+) -> String? raise EngineError {
+  self.ensure_alive()
+  let f_raw = self.resolve_handle(callee)
+  if !self.rt.is_callable(f_raw) {
+    raise EngineError({
+      kind: TypeError,
+      name: "TypeError",
+      message: "JsHandle is not callable",
+      filename: "<call>",
+      line: 0,
+      column: 0,
+      stack: "",
+    })
+  }
+  let raw_args : Array[@js.Value] = []
+  for a in args {
+    raw_args.push(self.rt.str(a))
+  }
+  let outermost = self.in_call_depth == 0
+  let guard_state = if outermost {
+    Some(self.begin_limits())
+  } else {
+    None
+  }
+  self.in_call_depth = self.in_call_depth + 1
+  try {
+    let res = self.rt.call(f_raw, @js.c_UNDEFINED, raw_args)
+    let out = self.raw_to_string_result(res)
     self.in_call_depth = self.in_call_depth - 1
     match guard_state {
       Some(gs) => end_limits(gs)

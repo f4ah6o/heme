@@ -486,3 +486,224 @@ test "H2 host_mod dispose breaks Runtime RC cycle and recycles slots across 200 
   assert_eq(active_host_context_count(), base_active)
   assert_true(host_context_slot_capacity() <= base_active + 4)
 }
+
+///|
+test "H3 call_function_str: non-strict receiver, string arguments, and root-free results" {
+  let ctx = Context::new()
+  ignore(
+    ctx.eval(
+      "void (globalThis.strThis = function() { return (this === globalThis ? 'G' : 'X') + ':' + arguments[0]; });\n" +
+      "void (globalThis.strKinds = function(kind) { if (kind === 'undefined') return undefined; if (kind === 'null') return null; if (kind === 'bool') return true; if (kind === 'num') return 42; if (kind === 'str') return 'ok'; return { a: 1 }; });",
+    ),
+  )
+
+  // Non-strict callee receives undefined this, which JS coerces to globalThis
+  let fn_this = match ctx.get_global("strThis") {
+    Function(h) => h
+    _ => abort("expected strThis function")
+  }
+  assert_eq(ctx.call_function_str(fn_this, ["abc"]), Some("G:abc"))
+  assert_eq(ctx.call_function_str(fn_this, []), Some("G:undefined"))
+  assert_eq(ctx.call_function_str(fn_this, ["", "ignored"]), Some("G:"))
+  ctx.release_handle(fn_this)
+
+  // Primitive results convert without rooting; non-primitives and undefined yield None
+  let fn_kinds = match ctx.get_global("strKinds") {
+    Function(h) => h
+    _ => abort("expected strKinds function")
+  }
+  let r_undef : String? = ctx.call_function_str(fn_kinds, ["undefined"])
+  assert_true(r_undef is None)
+  assert_eq(ctx.call_function_str(fn_kinds, ["null"]), Some("null"))
+  assert_eq(ctx.call_function_str(fn_kinds, ["bool"]), Some("true"))
+  assert_eq(ctx.call_function_str(fn_kinds, ["num"]), Some("42"))
+  assert_eq(ctx.call_function_str(fn_kinds, ["str"]), Some("ok"))
+  let r_obj : String? = ctx.call_function_str(fn_kinds, ["obj"])
+  assert_true(r_obj is None)
+  ctx.release_handle(fn_kinds)
+  assert_eq(ctx.active_handle_count(), 0)
+
+  // Non-function handle rejected with TypeError
+  let obj = ctx.new_object()
+  let non_fn_rejected = try {
+    ignore(ctx.call_function_str(obj, []))
+    false
+  } catch {
+    EngineError(e) => e.kind == TypeError
+  }
+  assert_true(non_fn_rejected)
+  ctx.release_handle(obj)
+
+  ctx.dispose()
+}
+
+///|
+test "H3 register_host_string_fn: argument passthrough (empty, UTF-8, missing), coercion, and arity" {
+  let ctx = Context::new()
+  ctx.register_host_string_fn("echoStr", fn(s) { "[" + s + "]" })
+  assert_eq(ctx.active_handle_count(), 0)
+  assert_eq(ctx.eval("echoStr.length"), Number(1.0))
+  assert_eq(ctx.eval("echoStr.name"), String("echoStr"))
+
+  // Empty string, UTF-8, missing argument, and primitive coercions
+  assert_eq(ctx.eval("echoStr('')"), String("[]"))
+  assert_eq(ctx.eval("echoStr('日本語🚀')"), String("[日本語🚀]"))
+  assert_eq(ctx.eval("echoStr()"), String("[]"))
+  assert_eq(ctx.eval("echoStr(undefined)"), String("[]"))
+  assert_eq(ctx.eval("echoStr(null)"), String("[null]"))
+  assert_eq(ctx.eval("echoStr(true)"), String("[true]"))
+  assert_eq(ctx.eval("echoStr(42)"), String("[42]"))
+  assert_eq(ctx.eval("echoStr({ a: 1 })"), String("[{a: 1}]"))
+
+  // Same host function invoked through call_function_str
+  let f = match ctx.get_global("echoStr") {
+    Function(h) => h
+    _ => abort("expected echoStr function")
+  }
+  assert_eq(ctx.call_function_str(f, []), Some("[]"))
+  assert_eq(ctx.call_function_str(f, [""]), Some("[]"))
+  assert_eq(ctx.call_function_str(f, ["日本語🚀"]), Some("[日本語🚀]"))
+  assert_eq(ctx.call_function_str(f, ["", "ignored"]), Some("[]"))
+  ctx.release_handle(f)
+  assert_eq(ctx.active_handle_count(), 0)
+  ctx.dispose()
+}
+
+///|
+test "H3 register_host_string_fn: HostError propagation as JS exception and EngineError" {
+  let ctx = Context::new()
+  ctx.register_host_string_fn("mustBeNonEmpty", fn(s) {
+    if s == "" {
+      raise HostError::ThrowError(RangeError, "string must not be empty")
+    }
+    s
+  })
+  assert_eq(
+    ctx.eval(
+      "(() => { try { mustBeNonEmpty(''); return 'no-throw'; } catch (e) { return (e instanceof RangeError) + ':' + e.message; } })()",
+    ),
+    String("true:string must not be empty"),
+  )
+  assert_eq(ctx.eval("mustBeNonEmpty('ok')"), String("ok"))
+
+  // Uncaught error surfaces as structured EngineError through eval
+  let uncaught_ok = try {
+    ignore(ctx.eval("mustBeNonEmpty('')", filename="host_str_throw.js"))
+    false
+  } catch {
+    EngineError(e) =>
+      e.kind == RangeError && e.message == "string must not be empty"
+  }
+  assert_true(uncaught_ok)
+
+  // ...and through call_function_str
+  let f = match ctx.get_global("mustBeNonEmpty") {
+    Function(h) => h
+    _ => abort("expected mustBeNonEmpty function")
+  }
+  let direct_ok = try {
+    ignore(ctx.call_function_str(f, [""]))
+    false
+  } catch {
+    EngineError(e) =>
+      e.kind == RangeError && e.message == "string must not be empty"
+  }
+  assert_true(direct_ok)
+  ctx.release_handle(f)
+
+  // HostError::ThrowValue propagates arbitrary JS values
+  ctx.register_host_string_fn("throwStrValue", fn(_s) {
+    raise HostError::ThrowValue(String("raw-host-str-sentinel"))
+  })
+  assert_eq(
+    ctx.eval(
+      "(() => { try { throwStrValue('x'); return 'miss'; } catch (e) { return e; } })()",
+    ),
+    String("raw-host-str-sentinel"),
+  )
+  ctx.dispose()
+}
+
+///|
+test "H3 register_host_string_fn: reentrant dispose inside callback is safe" {
+  let base_active = active_host_context_count()
+  let ctx = Context::new()
+  ctx.register_host_string_fn("strSelfDispose", fn(_s) {
+    ctx.dispose()
+    "unreachable"
+  })
+  assert_eq(active_host_context_count(), base_active + 1)
+  let f = match ctx.get_global("strSelfDispose") {
+    Function(h) => h
+    _ => abort("expected strSelfDispose function")
+  }
+  let via_call = try {
+    ignore(ctx.call_function_str(f, ["x"]))
+    false
+  } catch {
+    EngineError(_) => true
+  }
+  assert_true(via_call)
+  assert_true(ctx.is_disposed())
+  assert_eq(active_host_context_count(), base_active)
+  ctx.release_handle(f)
+
+  // Reentrant dispose through JS eval also unwinds cleanly
+  let ctx2 = Context::new()
+  ctx2.register_host_string_fn("strSelfDispose2", fn(_s) {
+    ctx2.dispose()
+    "unreachable"
+  })
+  let via_eval = try {
+    ignore(ctx2.eval("strSelfDispose2('x')"))
+    false
+  } catch {
+    EngineError(_) => true
+  }
+  assert_true(via_eval)
+  assert_true(ctx2.is_disposed())
+  assert_eq(active_host_context_count(), base_active)
+}
+
+///|
+test "H3 register_host_string_fn: 1000 create/register/call/dispose cycles leave no leak" {
+  let base_active = active_host_context_count()
+  for i = 0; i < 1000; i = i + 1 {
+    let ctx = Context::new()
+    ctx.register_host_string_fn("echoCycle", fn(s) { s })
+    let f = match ctx.get_global("echoCycle") {
+      Function(h) => h
+      _ => abort("expected echoCycle function")
+    }
+    assert_eq(ctx.call_function_str(f, ["v"]), Some("v"))
+    ctx.release_handle(f)
+    ctx.dispose()
+  }
+  assert_eq(active_host_context_count(), base_active)
+  assert_true(host_context_slot_capacity() <= base_active + 4)
+}
+
+///|
+test "H3 register_host_string_fn: shares host context slot with regular host functions in either order" {
+  let base_active = active_host_context_count()
+
+  // String function first, regular host function second
+  let ctx = Context::new()
+  ctx.register_host_string_fn("strFirst", fn(s) { "S:" + s })
+  ctx.define_global_function("fnSecond", fn(_call) { String("F") })
+  assert_eq(active_host_context_count(), base_active + 1)
+  assert_eq(ctx.eval("strFirst('a')"), String("S:a"))
+  assert_eq(ctx.eval("fnSecond()"), String("F"))
+  ctx.dispose()
+  assert_eq(active_host_context_count(), base_active)
+
+  // Regular host function first, string function second
+  let ctx2 = Context::new()
+  ctx2.define_global_function("fnFirst", fn(_call) { String("F") })
+  ctx2.register_host_string_fn("strSecond", fn(s) { "S:" + s })
+  assert_eq(active_host_context_count(), base_active + 1)
+  assert_eq(ctx2.eval("fnFirst()"), String("F"))
+  assert_eq(ctx2.eval("strSecond('b')"), String("S:b"))
+  ctx2.dispose()
+  assert_eq(active_host_context_count(), base_active)
+}

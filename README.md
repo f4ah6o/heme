@@ -15,9 +15,9 @@ Add heme to a MoonBit module:
 
 ```toml
 # Transitive runtime dependency: f4ah6o/bmoon@0.1.2 (f4ah6o/bmoon/runtime).
-# Consumers declare only heme; a heme release bump updates only f4ah6o/heme@0.1.2.
+# Consumers declare only heme; a heme release bump updates only f4ah6o/heme@0.1.3.
 import {
-  "f4ah6o/heme@0.1.2",
+  "f4ah6o/heme@0.1.3",
 }
 ```
 

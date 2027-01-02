@@ -3,7 +3,7 @@ name = "f4ah6o/heme_test262_cli"
 version = "0.1.0"
 
 import {
-  "f4ah6o/heme@0.1.2",
+  "f4ah6o/heme@0.1.3",
 }
 
 preferred_target = "native"

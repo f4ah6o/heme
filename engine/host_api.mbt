@@ -194,6 +194,101 @@ fn Context::dispatch_host_fn(
 }
 
 ///|
+fn Context::format_string_arg(self : Context, v : @js.Value) -> String {
+  if v.is_string() {
+    self.rt.to_utf8(v)
+  } else if v.is_undefined() {
+    ""
+  } else if v.is_null() {
+    "null"
+  } else if v.is_bool() {
+    if v.bits == @js.c_TRUE.bits {
+      "true"
+    } else {
+      "false"
+    }
+  } else if v.is_number() {
+    format_number(v.as_num())
+  } else {
+    self.format_raw_depth(v, [], 16)
+  }
+}
+
+///|
+/// Zero-root string dispatch: converts the first argument directly from the
+/// runtime stack without creating handles, this, or borrowed arrays.
+fn Context::dispatch_host_string_fn(
+  self : Context,
+  rt : @js.Runtime,
+  id : UInt,
+  base : UInt,
+  argc : UInt,
+) -> Bool {
+  if self.disposed {
+    return rt.threw(
+      rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+    )
+  }
+  if current_owner_token() != self.owner_token {
+    return rt.threw(
+      rt.new_error(
+        @js.P_ERROR,
+        "JavaScript context accessed from non-owner thread",
+      ),
+    )
+  }
+  let idx = id.reinterpret_as_int()
+  if idx < 0 || idx >= self.host_str_fns.length() {
+    return rt.threw(
+      rt.new_error(@js.P_TYPE_ERROR, "Invalid host function id"),
+    )
+  }
+  let cb = self.host_str_fns[idx]
+  let arg = if argc == 0U {
+    ""
+  } else {
+    let a : @js.Args = { base, argc }
+    self.format_string_arg(rt.arg(a, 0U))
+  }
+  self.in_call_depth = self.in_call_depth + 1
+  try {
+    let result = cb(arg)
+    self.in_call_depth = self.in_call_depth - 1
+    if self.disposed {
+      return rt.threw(
+        rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+      )
+    }
+    rt.ret = rt.str(result)
+    true
+  } catch {
+    HostError::ThrowError(kind, message) => {
+      self.in_call_depth = self.in_call_depth - 1
+      rt.threw(rt.new_error(error_kind_to_proto(kind), message))
+    }
+    HostError::ThrowValue(val) => {
+      self.in_call_depth = self.in_call_depth - 1
+      if self.disposed {
+        return rt.threw(
+          rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+        )
+      }
+      let raw_err = try {
+        self.to_raw(val)
+      } catch {
+        EngineError(err) =>
+          rt.new_error(error_kind_to_proto(err.kind), err.message)
+      }
+      rt.threw(raw_err)
+    }
+    HostError::EngineFailure(err) => {
+      self.in_call_depth = self.in_call_depth - 1
+      rt.threw(rt.new_error(error_kind_to_proto(err.kind), err.message))
+    }
+  }
+}
+
+///|
 let host_ctx_slots : Array[Context?] = []
 
 ///|
@@ -265,6 +360,48 @@ fn host_fn_mod(
 }
 
 ///|
+/// Top-level non-capturing dispatch shim for zero-root host string functions.
+/// Mirrors host_fn_mod: the context slot and unique Context.id live in the
+/// native function's hidden state slots, so the Context -> Runtime -> mods
+/// path never captures the Context.
+fn host_str_fn_mod(
+  rt : @js.Runtime,
+  id : UInt,
+  base : UInt,
+  argc : UInt,
+) -> Bool {
+  let callee = rt.callee({ base, argc })
+  let slot_val = rt.hidden(callee, 2U)
+  let ctx_id_val = rt.hidden(callee, 3U)
+  if !slot_val.is_int() || !ctx_id_val.is_int() {
+    return rt.threw(
+      rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+    )
+  }
+  let slot_id = slot_val.as_int()
+  let expected_ctx_id = ctx_id_val.as_int()
+  if slot_id < 0 || slot_id >= host_ctx_slots.length() {
+    return rt.threw(
+      rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+    )
+  }
+  match host_ctx_slots[slot_id] {
+    Some(ctx) =>
+      if ctx.id != expected_ctx_id {
+        rt.threw(
+          rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+        )
+      } else {
+        ctx.dispatch_host_string_fn(rt, id, base, argc)
+      }
+    None =>
+      rt.threw(
+        rt.new_error(@js.P_ERROR, "JavaScript context has been disposed"),
+      )
+  }
+}
+
+///|
 fn Context::release_host_ctx_slot(self : Context) -> Unit {
   match self.host_ctx_slot {
     Some(slot_id) => {
@@ -277,14 +414,15 @@ fn Context::release_host_ctx_slot(self : Context) -> Unit {
     }
     None => ()
   }
+  self.host_str_mod_id = None
 }
 
 ///|
 fn Context::ensure_host_mod(self : Context) -> (UInt, Int) {
-  match (self.host_mod_id, self.host_ctx_slot) {
-    (Some(m), Some(slot_id)) => (m, slot_id)
-    _ => {
-      let slot_id = match free_host_ctx_slots.pop() {
+  let slot_id = match self.host_ctx_slot {
+    Some(id) => id
+    None => {
+      let id = match free_host_ctx_slots.pop() {
         Some(id) => {
           host_ctx_slots[id] = Some(self)
           id
@@ -295,9 +433,45 @@ fn Context::ensure_host_mod(self : Context) -> (UInt, Int) {
           id
         }
       }
+      self.host_ctx_slot = Some(id)
+      id
+    }
+  }
+  match self.host_mod_id {
+    Some(m) => (m, slot_id)
+    None => {
       let m = self.rt.add_mod({ f: host_fn_mod })
-      self.host_ctx_slot = Some(slot_id)
       self.host_mod_id = Some(m)
+      (m, slot_id)
+    }
+  }
+}
+
+///|
+fn Context::ensure_host_str_mod(self : Context) -> (UInt, Int) {
+  let slot_id = match self.host_ctx_slot {
+    Some(id) => id
+    None => {
+      let id = match free_host_ctx_slots.pop() {
+        Some(id) => {
+          host_ctx_slots[id] = Some(self)
+          id
+        }
+        None => {
+          let id = host_ctx_slots.length()
+          host_ctx_slots.push(Some(self))
+          id
+        }
+      }
+      self.host_ctx_slot = Some(id)
+      id
+    }
+  }
+  match self.host_str_mod_id {
+    Some(m) => (m, slot_id)
+    None => {
+      let m = self.rt.add_mod({ f: host_str_fn_mod })
+      self.host_str_mod_id = Some(m)
       (m, slot_id)
     }
   }
@@ -353,6 +527,50 @@ pub fn Context::define_global_function(
   callback : (HostCall) -> JsValue raise HostError,
 ) -> Unit raise EngineError {
   let h = self.new_function(name, arity~, callback)
+  try {
+    self.set_global(name, Function(h))
+    self.release_handle(h)
+  } catch {
+    EngineError(e) => {
+      self.release_handle(h)
+      raise EngineError(e)
+    }
+  }
+}
+
+///|
+/// Register a zero-root host function (String) -> String as a global function
+/// of arity 1. The function receives its first argument converted to a string
+/// (missing arguments become "") and returns a JS string. The temporary root
+/// handle used for installation is released before returning.
+pub fn Context::register_host_string_fn(
+  self : Context,
+  name : String,
+  callback : (String) -> String raise HostError,
+) -> Unit raise EngineError {
+  self.ensure_alive()
+  let idx = self.host_str_fns.length()
+  if idx >= 65536 {
+    raise EngineError({
+      kind: RangeError,
+      name: "RangeError",
+      message: "Host string function table capacity exceeded (max 65536 per context)",
+      filename: "<host>",
+      line: 0,
+      column: 0,
+      stack: "",
+    })
+  }
+  let (m, slot_id) = self.ensure_host_str_mod()
+  self.host_str_fns.push(callback)
+  let raw_fn = self.rt.new_native_with(
+    m,
+    idx.reinterpret_as_uint(),
+    name,
+    1U,
+    [@js.Value::int(slot_id), @js.Value::int(self.id)],
+  )
+  let h = self.root_handle(raw_fn, JsHandleKind::Function)
   try {
     self.set_global(name, Function(h))
     self.release_handle(h)
